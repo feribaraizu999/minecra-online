@@ -495,6 +495,40 @@
   #top-panel-chest { display: none; margin-bottom: 10px; }
   #chest-grid { max-height: 218px; overflow-y: auto; padding-right: 4px; }
   #top-panel-furnace, #top-panel-trade, #top-panel-enchant { display: none; margin-bottom: 10px; background: #b5b5b5; padding: 10px; border-top: 2px solid #373737; border-left: 2px solid #373737; border-right: 2px solid #fff; border-bottom: 2px solid #fff; }
+  #top-panel-anvil { display: none; margin-bottom: 10px; padding: 6px 4px 4px; background: transparent; color: #404040; }
+  .anvil-header-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .anvil-hammer-ico { width: 42px; height: 42px; flex-shrink: 0; image-rendering: pixelated; }
+  .anvil-title-col { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .anvil-title-txt { font-size: 13px; font-weight: bold; color: #404040; letter-spacing: 0.4px; }
+  #anvil-name-input {
+    width: 100%; height: 28px; box-sizing: border-box; padding: 3px 8px;
+    background: #8b7b65; color: #ffffff;
+    border-top: 2px solid #373737; border-left: 2px solid #373737;
+    border-right: 2px solid #ffffff; border-bottom: 2px solid #ffffff;
+    font-family: inherit; font-size: 13px; font-weight: bold;
+    text-shadow: 1px 1px 0 #262626; outline: none;
+    user-select: text; -webkit-user-select: text;
+  }
+  #anvil-name-input:disabled { background: #6b6b6b; color: #9c9c9c; text-shadow: none; cursor: not-allowed; }
+  .anvil-slots-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 4px 0 6px; }
+  .anvil-plus { font-size: 26px; font-weight: 900; color: #6b6b6b; line-height: 1; text-shadow: 1px 1px 0 #e0e0e0; user-select: none; }
+  .anvil-arrow-box { position: relative; width: 34px; height: 24px; display: flex; align-items: center; justify-content: center; user-select: none; }
+  .anvil-arrow-box svg { width: 30px; height: 22px; image-rendering: pixelated; }
+  .anvil-cross-x {
+    position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+    color: #e52222; font-size: 26px; font-weight: 900; line-height: 1;
+    text-shadow: 1px 1px 0 #4a0000, -1px -1px 0 #4a0000;
+  }
+  .anvil-arrow-box.invalid .anvil-cross-x { display: flex; }
+  .anvil-cost-row { display: flex; justify-content: flex-end; min-height: 22px; margin-top: 2px; }
+  #anvil-cost-banner {
+    display: none; padding: 2px 8px;
+    background: rgba(64, 64, 64, 0.72);
+    font-size: 13px; font-weight: bold;
+    text-shadow: 1px 1px 0 #000; letter-spacing: 0.3px;
+  }
+  #anvil-cost-banner.ok  { display: inline-block; color: #80ff20; }
+  #anvil-cost-banner.err { display: inline-block; color: #ff6060; }
   .furnace-layout { display: flex; align-items: center; justify-content: center; gap: 22px; padding: 6px 0; }
   .furnace-col { display: flex; flex-direction: column; align-items: center; gap: 6px; }
   .furnace-flame-wrap { position: relative; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; }
@@ -1140,6 +1174,35 @@
             <div class="mc-pixel-arrow"><svg viewBox="0 0 16 11" shape-rendering="crispEdges"><path fill="#8b8b8b" d="M0 4h10V1h1v1h1v1h1v1h1v1h1v1h-1v1h-1v1h-1v1h-1v1h-1V7H0z"/></svg></div>
             <div class="slot" id="craft3-out-slot" style="width:48px;height:48px;"></div>
           </div>
+        </div>
+      </div>
+
+      <div id="top-panel-anvil">
+        <div class="anvil-header-row">
+          <svg class="anvil-hammer-ico" viewBox="0 0 16 16" shape-rendering="crispEdges">
+            <path fill="#1b1b1b" d="M6 1h4v1h1v1h1v1h1v1h1v1h1v3h-1v1h-2v-1h-1v-1H9v1H8v1H7v1H6v1H5v1H4v1H2v-2h1v-1h1v-1h1v-1h1V9h1V8h1V7H7V6H6V5H5V2h1z"/>
+            <path fill="#f5f5f5" d="M7 2h2v1h1v1h1v1h1v1h1v1h1v1h-1v1h-1V8h-1V7h-1V6H9V5H8V4H7V3H6V2z"/>
+            <path fill="#d4d4d4" d="M6 3h1v1h1v1h1v1h1v1h1v1h1v1h-1V9h-1V8H9V7H8V6H7V5H6z"/>
+            <path fill="#9c6832" d="M7 8h1v1H7zM6 9h1v1H6zM5 10h1v1H5zM4 11h1v1H4zM3 12h1v1H3z"/>
+            <path fill="#6b441c" d="M8 9h1v1H8zM7 10h1v1H7zM6 11h1v1H6zM5 12h1v1H5zM4 13h1v1H4z"/>
+          </svg>
+          <div class="anvil-title-col">
+            <div class="anvil-title-txt">修繕・名付け</div>
+            <input id="anvil-name-input" type="text" maxlength="50" autocomplete="off" spellcheck="false" disabled />
+          </div>
+        </div>
+        <div class="anvil-slots-row">
+          <div class="slot" id="anvil-in-0" title="対象のアイテム"></div>
+          <div class="anvil-plus">+</div>
+          <div class="slot" id="anvil-in-1" title="素材・同じ装備・エンチャントの本"></div>
+          <div class="anvil-arrow-box" id="anvil-arrow-box">
+            <svg viewBox="0 0 22 15" shape-rendering="crispEdges"><path fill="#8b8b8b" d="M0 5h14V1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-1v-4H0z"/></svg>
+            <span class="anvil-cross-x">✕</span>
+          </div>
+          <div class="slot" id="anvil-out-slot" title="完成品"></div>
+        </div>
+        <div class="anvil-cost-row">
+          <span id="anvil-cost-banner"></span>
         </div>
       </div>
 
@@ -3557,7 +3620,29 @@ const ENCHANT_DEFS = {
   riptide:            { id: 'riptide',            name: '激流',             maxLv: 3, targets: ['trident'],                      desc: '水中で右長押しすると高速回転突進' },
   channeling:         { id: 'channeling',         name: '召雷',             maxLv: 1, targets: ['trident'],                      desc: 'トライデント命中時に雷撃を落とす' },
   impaling:           { id: 'impaling',           name: '水生特攻',         maxLv: 5, targets: ['trident'],                      desc: '水中の敵へ追加ダメージ' },
-  lunge:              { id: 'lunge',              name: '突進',             maxLv: 3, targets: ['spear'],                        desc: '槍の突き(左クリック)で前方へ水平突進（満腹度・耐久消費）' }
+  lunge:              { id: 'lunge',              name: '突進',             maxLv: 3, targets: ['spear'],                        desc: '槍の突き(左クリック)で前方へ水平突進（満腹度・耐久消費）' },
+  multishot:          { id: 'multishot',          name: '拡散',             maxLv: 1, targets: ['crossbow'],                     desc: 'クロスボウで3本の矢を同時発射' },
+  piercing:           { id: 'piercing',           name: '貫通',             maxLv: 4, targets: ['crossbow'],                     desc: '矢が敵や盾を貫通する' },
+  quick_charge:       { id: 'quick_charge',       name: '高速装填',         maxLv: 3, targets: ['crossbow'],                     desc: 'クロスボウの装填速度を大幅上昇' },
+  frost_walker:       { id: 'frost_walker',       name: '氷渡り',           maxLv: 2, targets: ['boots'],                        desc: '水面を歩くと薄氷が張る' },
+  luck_of_the_sea:    { id: 'luck_of_the_sea',    name: '宝釣り',           maxLv: 3, targets: ['fishing_rod'],                  desc: '釣りでお宝が釣れやすくなる' },
+  lure:               { id: 'lure',               name: '入れ食い',         maxLv: 3, targets: ['fishing_rod'],                  desc: '魚がかかるまでの時間を短縮' },
+  binding_curse:      { id: 'binding_curse',      name: '束縛の呪い',       maxLv: 1, targets: ['armor','elytra'],               desc: '装備すると外せなくなる呪い', curse: true },
+  vanishing_curse:    { id: 'vanishing_curse',    name: '消滅の呪い',       maxLv: 1, targets: ['sword','pickaxe','shovel','axe','hoe','bow','crossbow','armor','elytra','mace','trident','spear','shield','fishing_rod'], desc: '死亡時に消滅する呪い', curse: true }
+};
+// 本家Java版準拠の金床エンチャント乗数 [アイテム乗数, エンチャントの本乗数]
+const ENCHANT_ANVIL_MULT = {
+  protection: [1, 1], feather_falling: [2, 1], fire_protection: [2, 1], projectile_protection: [2, 1],
+  blast_protection: [4, 2], respiration: [4, 2], aqua_affinity: [4, 2], depth_strider: [4, 2],
+  frost_walker: [4, 2], soul_speed: [8, 4], swift_sneak: [8, 4], thorns: [8, 4],
+  sharpness: [1, 1], smite: [2, 1], bane_of_arthropods: [2, 1], knockback: [2, 1],
+  fire_aspect: [4, 2], looting: [4, 2], sweeping_edge: [4, 2],
+  efficiency: [1, 1], unbreaking: [2, 1], fortune: [4, 2], silk_touch: [8, 4], mending: [4, 2],
+  power: [1, 1], punch: [4, 2], flame: [4, 2], infinity: [8, 4],
+  quick_charge: [2, 1], piercing: [1, 1], multishot: [4, 2],
+  loyalty: [1, 1], impaling: [4, 2], riptide: [4, 2], channeling: [8, 4],
+  density: [2, 1], breach: [4, 2], wind_burst: [4, 2], lunge: [2, 1],
+  luck_of_the_sea: [4, 2], lure: [4, 2], binding_curse: [8, 4], vanishing_curse: [8, 4]
 };
 const ENCHANT_CONFLICTS = [
   ['silk_touch', 'fortune'],
@@ -3566,7 +3651,9 @@ const ENCHANT_CONFLICTS = [
   ['infinity', 'mending'],
   ['riptide', 'loyalty'],
   ['riptide', 'channeling'],
-  ['density', 'breach']
+  ['density', 'breach'],
+  ['depth_strider', 'frost_walker'],
+  ['multishot', 'piercing']
 ];
 function areEnchantsCompatible(a, b) {
   if (!a || !b || a === b) return false;
@@ -3683,6 +3770,28 @@ function playSound(type, mode = 'break') {
     const nb = getNoiseBuffers(ctx);
 
     // ── 自然で心地よい生音系ブロック破壊・掘削・設置サウンド（電子音ゼロ） ──
+    if (type === 'anvil' || type === 'anvil_land' || type === 'anvil_break') {
+      const p = 0.94 + Math.random() * 0.14;
+      if (type === 'anvil_break') {
+        playSoftBody(ctx, now, 0.18, 290 * p, 95 * p, 0.28, 'triangle');
+        playSoftBody(ctx, now + 0.02, 0.22, 540 * p, 170 * p, 0.20, 'sine');
+        playFilteredNoise(ctx, nb.pink, now, 0.22, 'bandpass', 1400 * p, 1.4, 0.30, 420 * p);
+        return;
+      }
+      if (type === 'anvil_land') {
+        playSoftBody(ctx, now, 0.14, 175 * p, 72 * p, 0.28, 'triangle');
+        playSoftBody(ctx, now, 0.24, 520 * p, 465 * p, 0.15, 'sine');
+        playFilteredNoise(ctx, nb.pink, now, 0.10, 'lowpass', 900 * p, 0.9, 0.22, 260 * p);
+        return;
+      }
+      // 本家金床「カンッ！」重厚な鉄打撃音（高次倍音＋短い衝撃音）
+      playSoftBody(ctx, now, 0.24, 920 * p, 890 * p, 0.18, 'sine');
+      playSoftBody(ctx, now, 0.18, 1385 * p, 1340 * p, 0.13, 'triangle');
+      playSoftBody(ctx, now, 0.10, 460 * p, 390 * p, 0.16, 'triangle');
+      playFilteredNoise(ctx, nb.pink, now, 0.045, 'bandpass', 2600 * p, 2.2, 0.18, 1400 * p);
+      return;
+    }
+
     if (type === 'stone' || type === 'bedrock') {
       const p = pitchVar * digPitch;
       if (type === 'bedrock') {
@@ -11565,10 +11674,48 @@ function checkSandGravityAt(wx, wy, wz) {
       else break;
     }
     if (ny < y) {
+      const fallDist = y - ny;
+      const oldAnvMeta = getMeta(wx, y, wz);
+      const savedDir = oldAnvMeta ? (oldAnvMeta.dir || 0) : 0;
       setBlockNumRaw(wx, y, wz, 0, true);
       const targetId = touchedWater ? CONCRETE_POWDER_MAP.get(bNum) : null;
       const finalId = targetId || NUM_TO_ID[bNum];
-      if (brokeOnNonFull && finalId) {
+      const isAnvilFall = (finalId === 'anvil' || finalId === 'chipped_anvil' || finalId === 'damaged_anvil');
+      if (isAnvilFall) {
+        // 本家Java版準拠：金床落下ダメージ min(40, (落下距離-1)*2) ＆ ヘルメット25%軽減
+        if (fallDist >= 2) {
+          const baseAnvDmg = Math.min(40, (fallDist - 1) * 2);
+          if (typeof player !== 'undefined' && Math.floor(player.x) === wx && Math.floor(player.z) === wz && player.y >= ny - 0.5 && player.y <= y + 0.5) {
+            const hasHelm = !!(typeof armorSlots !== 'undefined' && armorSlots[0]);
+            const pDmg = Math.max(1, Math.round(baseAnvDmg * (hasHelm ? 0.75 : 1.0)));
+            if (typeof damagePlayer === 'function') damagePlayer(pDmg, null, false, 'anvil');
+          }
+          if (typeof mobs !== 'undefined') {
+            for (const om of [...mobs]) {
+              if (om && om.hp > 0 && Math.floor(om.x) === wx && Math.floor(om.z) === wz && om.y >= ny - 0.5 && om.y <= y + 0.5) {
+                if (typeof damageMobByAmount === 'function') damageMobByAmount(om, baseAnvDmg, 0.2, 0, false);
+              }
+            }
+          }
+        }
+        // 本家Java版準拠：落下高さ2以上で (0.05 + 落下距離*0.05) の確率で1段階破損
+        let landId = finalId;
+        if (!brokeOnNonFull && fallDist >= 2 && Math.random() < (0.05 + fallDist * 0.05)) {
+          landId = (finalId === 'anvil') ? 'chipped_anvil' : ((finalId === 'chipped_anvil') ? 'damaged_anvil' : null);
+        }
+        if (brokeOnNonFull) {
+          spawnDroppedItem(wx + 0.5, ny + 0.35, wz + 0.5, finalId, 1);
+          playSound('anvil_land');
+        } else if (!landId) {
+          spawnBreakBurst(wx, ny, wz, 'anvil');
+          playSound('anvil_break');
+        } else {
+          const dstMeta = getMeta(wx, ny, wz);
+          dstMeta.dir = savedDir;
+          setBlockNumRaw(wx, ny, wz, BLOCK_NUM[landId], true);
+          playSound('anvil_land');
+        }
+      } else if (brokeOnNonFull && finalId) {
         const dropId = (ITEM_DEFS[finalId] && ITEM_DEFS[finalId].drop) ? ITEM_DEFS[finalId].drop : finalId;
         spawnDroppedItem(wx + 0.5, ny + 0.35, wz + 0.5, dropId, 1);
       } else {
@@ -12546,6 +12693,40 @@ function rebuildChunkMesh(cx, cz) {
       const bLight = fastFaceBright(lx, y, lz, wx, wz, 1.0);
       sVertCount = pushBoxFast(sPos, sNorm, sUv, sCol, sIdx, sVertCount, wx, y, wz,
         5/16, 11/16, 0, bh, 6/16, 10/16, () => uvs.top, bLight);
+      continue;
+    }
+
+    // 金床 (本家Java版4段立体シルエット: 台座12x4x12 + 段差10x1x8 + 首8x5x4 + 天板16x6x10)
+    if (bNum === BLOCK_NUM.anvil || bNum === BLOCK_NUM.chipped_anvil || bNum === BLOCK_NUM.damaged_anvil) {
+      const meta = getMeta(wx, y, wz);
+      const dir = (meta && meta.dir !== undefined) ? meta.dir : 0;
+      const alongX = (dir === 1 || dir === 3);
+      const bLight = fastFaceBright(lx, y + 1, lz, wx, wz, 1.0);
+      const bodyUv = () => uvs.side;
+      const topUv  = f => (f === 2 ? uvs.top : uvs.side);
+      // 1. 最下段ベース (12x4x12px)
+      sVertCount = pushBoxFast(sPos, sNorm, sUv, sCol, sIdx, sVertCount, wx, y, wz,
+        2/16, 14/16, 0, 4/16, 2/16, 14/16, bodyUv, bLight * 0.94);
+      // 2. 台座上段ステップ (長辺10px × 短辺8px × 高さ1px)
+      if (alongX) {
+        sVertCount = pushBoxFast(sPos, sNorm, sUv, sCol, sIdx, sVertCount, wx, y, wz,
+          3/16, 13/16, 4/16, 5/16, 4/16, 12/16, bodyUv, bLight * 0.96);
+        // 3. くびれ・首 (長辺8px × 短辺4px × 高さ5px)
+        sVertCount = pushBoxFast(sPos, sNorm, sUv, sCol, sIdx, sVertCount, wx, y, wz,
+          4/16, 12/16, 5/16, 10/16, 6/16, 10/16, bodyUv, bLight * 0.90);
+        // 4. 天板 (長辺16px × 短辺10px × 高さ6px)
+        sVertCount = pushBoxFast(sPos, sNorm, sUv, sCol, sIdx, sVertCount, wx, y, wz,
+          0, 1, 10/16, 1, 3/16, 13/16, topUv, bLight);
+      } else {
+        sVertCount = pushBoxFast(sPos, sNorm, sUv, sCol, sIdx, sVertCount, wx, y, wz,
+          4/16, 12/16, 4/16, 5/16, 3/16, 13/16, bodyUv, bLight * 0.96);
+        // 3. くびれ・首 (短辺4px × 長辺8px × 高さ5px)
+        sVertCount = pushBoxFast(sPos, sNorm, sUv, sCol, sIdx, sVertCount, wx, y, wz,
+          6/16, 10/16, 5/16, 10/16, 4/16, 12/16, bodyUv, bLight * 0.90);
+        // 4. 天板 (短辺10px × 長辺16px × 高さ6px)
+        sVertCount = pushBoxFast(sPos, sNorm, sUv, sCol, sIdx, sVertCount, wx, y, wz,
+          3/16, 13/16, 10/16, 1, 0, 1, topUv, bLight);
+      }
       continue;
     }
 
@@ -13603,6 +13784,349 @@ function match3x3Recipe() {
 }
 let offhandSlot = null;
 let enchantTargetSlot = null, enchantLapisSlot = null;
+let anvilInput0 = null, anvilInput1 = null, anvilRenameText = '', anvilActivePos = null, _anvilLastLeftRef = null;
+
+function isEnchantedBookItem(it) {
+  if (!it || !it.id) return false;
+  return it.id === 'enchanted_book' || it.id.startsWith('enchanted_book_');
+}
+
+function getItemEffectiveEnchants(it) {
+  if (!it) return {};
+  const res = {};
+  if (it.id && it.id.startsWith('enchanted_book_')) {
+    const m = it.id.match(/^enchanted_book_(.+)_(\d+)$/);
+    if (m && ENCHANT_DEFS[m[1]]) res[m[1]] = Number(m[2]);
+  }
+  if (it.enchants) {
+    for (const [k, v] of Object.entries(it.enchants)) {
+      if (ENCHANT_DEFS[k] && v > 0) res[k] = Math.max(res[k] || 0, v);
+    }
+  }
+  return res;
+}
+
+function isEnchantCompatibleWithItem(enchId, itemObj) {
+  const eDef = ENCHANT_DEFS[enchId];
+  if (!eDef || !itemObj) return false;
+  if (isEnchantedBookItem(itemObj)) return true;
+  const cat = (typeof getItemCategory === 'function') ? getItemCategory(itemObj) : null;
+  const tDef = ITEM_DEFS[itemObj.id];
+  const armorSub = (tDef && typeof tDef.armorSlot === 'number' && !tDef.isElytra) ? ['helmet', 'chestplate', 'leggings', 'boots'][tDef.armorSlot] : null;
+  return eDef.targets.includes(cat) || (armorSub && eDef.targets.includes(armorSub));
+}
+
+function isRepairMaterialFor(itemId, matId) {
+  if (!itemId || !matId) return false;
+  const def = ITEM_DEFS[itemId];
+  if (!def) return false;
+  const isWoodPlank = (matId === 'planks' || matId.endsWith('_planks'));
+  const isStoneMat = (matId === 'cobblestone' || matId === 'cobbled_deepslate' || matId === 'blackstone');
+  if (itemId === 'elytra') return matId === 'phantom_membrane';
+  if (itemId === 'turtle_helmet') return matId === 'turtle_scute';
+  if (itemId === 'mace') return matId === 'breeze_rod';
+  if (itemId === 'shield') return isWoodPlank;
+  const tier = def.tier;
+  if (tier === 'wood' || itemId.startsWith('wood_') || itemId.startsWith('wooden_')) return isWoodPlank;
+  if (tier === 'stone' || itemId.startsWith('stone_')) return isStoneMat;
+  if (tier === 'iron' || tier === 'chainmail' || itemId.startsWith('iron_') || itemId.startsWith('chainmail_')) return matId === 'iron_ingot';
+  if (tier === 'gold' || itemId.startsWith('gold_') || itemId.startsWith('golden_')) return matId === 'gold_ingot';
+  if (tier === 'diamond' || itemId.startsWith('diamond_')) return matId === 'diamond';
+  if (tier === 'netherite' || itemId.startsWith('netherite_')) return matId === 'netherite_ingot';
+  if (tier === 'leather' || itemId.startsWith('leather_')) return matId === 'leather';
+  return false;
+}
+
+function getPriorWorkPenalty(itemObj) {
+  const rc = (itemObj && typeof itemObj.repairCost === 'number' && itemObj.repairCost > 0) ? itemObj.repairCost : 0;
+  return rc >= 31 ? 1000000 : ((1 << rc) - 1);
+}
+
+// 本家Minecraft Java Edition 金床合成計算（耐久修繕＋12%ボーナス＋エンチャント合成＋乗数コスト＋事前作業ペナルティ＋名付け）
+function computeAnvilResult() {
+  if (!anvilInput0 || !ITEM_DEFS[anvilInput0.id]) {
+    return { output: null, cost: 0, matUsed: 0, invalid: false, tooExpensive: false };
+  }
+  const left = anvilInput0;
+  const right = anvilInput1;
+  const leftDef = ITEM_DEFS[left.id];
+  const baseDefaultName = leftDef.name || left.id;
+  const curDisplayName = (left.customName && left.customName.length > 0) ? left.customName : baseDefaultName;
+  const typedName = (anvilRenameText || '').trim();
+
+  let renameCost = 0;
+  let nextCustomName = left.customName || '';
+  if (typedName.length === 0) {
+    if (left.customName && left.customName.length > 0) {
+      nextCustomName = '';
+      renameCost = 1;
+    }
+  } else if (typedName !== curDisplayName) {
+    nextCustomName = (typedName === baseDefaultName) ? '' : typedName;
+    renameCost = 1;
+  }
+
+  let workCost = 0;
+  let matUsed = 0;
+  let out = cloneItemObj(left);
+  const leftMaxDur = getMaxDurability(left.id);
+  const leftIsBook = isEnchantedBookItem(left);
+  const leftEnchs = getItemEffectiveEnchants(left);
+  let outEnchs = { ...leftEnchs };
+  let didCombineOrRepair = false;
+
+  if (right && ITEM_DEFS[right.id]) {
+    const rightIsBook = isEnchantedBookItem(right);
+    const rightEnchs = getItemEffectiveEnchants(right);
+    const rightHasEnchs = Object.keys(rightEnchs).length > 0;
+
+    // 1. 素材修理 (左: 耐久装備 / 右: 対応素材)
+    if (leftMaxDur > 0 && isRepairMaterialFor(left.id, right.id)) {
+      const curDur = getItemDurability(left);
+      if (curDur >= leftMaxDur) {
+        return { output: null, cost: 0, matUsed: 0, invalid: true, tooExpensive: false };
+      }
+      const perUnit = Math.max(1, Math.floor(leftMaxDur / 4));
+      let newDur = curDur;
+      while (matUsed < right.count && newDur < leftMaxDur) {
+        newDur = Math.min(leftMaxDur, newDur + perUnit);
+        matUsed++;
+        workCost += 1;
+      }
+      out.durability = newDur;
+      didCombineOrRepair = true;
+    }
+    // 2. 同種アイテム合成 または エンチャントの本合成
+    else if (right.id === left.id || (rightIsBook && rightHasEnchs)) {
+      if (left.count > 1 && !leftIsBook) {
+        return { output: null, cost: 0, matUsed: 0, invalid: true, tooExpensive: false };
+      }
+      // 耐久合算（本家仕様: dur1 + dur2 + floor(maxDur * 0.12)）
+      if (!rightIsBook && leftMaxDur > 0 && right.id === left.id) {
+        const d1 = getItemDurability(left);
+        const d2 = getItemDurability(right);
+        if (d1 < leftMaxDur) {
+          const bonus = Math.floor(leftMaxDur * 0.12);
+          out.durability = Math.min(leftMaxDur, d1 + d2 + bonus);
+          workCost += 2;
+          didCombineOrRepair = true;
+        }
+      }
+      // エンチャント合成
+      let anyApplied = false;
+      let anyIncompatible = false;
+      for (const [ek, rLv] of Object.entries(rightEnchs)) {
+        const eDef = ENCHANT_DEFS[ek];
+        if (!eDef) continue;
+        const canApply = isEnchantCompatibleWithItem(ek, left) || (gameMode === 'creative' && !leftDef.isBlock);
+        if (!canApply) { anyIncompatible = true; continue; }
+
+        let conflict = false;
+        for (const existingKey of Object.keys(outEnchs)) {
+          if (existingKey !== ek && !areEnchantsCompatible(existingKey, ek)) {
+            conflict = true; break;
+          }
+        }
+        if (conflict) {
+          workCost += 1; // Java版仕様: 競合エンチャント1つにつきコスト+1
+          anyIncompatible = true;
+          continue;
+        }
+
+        const lLv = outEnchs[ek] || 0;
+        let finalLv = (lLv === rLv) ? Math.min(eDef.maxLv, lLv + 1) : Math.max(lLv, rLv);
+        if (finalLv > lLv) {
+          outEnchs[ek] = finalLv;
+          anyApplied = true;
+          didCombineOrRepair = true;
+        }
+        const multPair = ENCHANT_ANVIL_MULT[ek] || [2, 1];
+        const mult = rightIsBook ? multPair[1] : multPair[0];
+        workCost += finalLv * mult;
+      }
+      if (!didCombineOrRepair) {
+        return { output: null, cost: 0, matUsed: 0, invalid: true, tooExpensive: false };
+      }
+      matUsed = 1;
+      // 本同士の合成で複数エンチャントが付いた場合は基底IDを最初のエンチャントの本IDに正規化しつつ全エンチャントを保持
+      if (leftIsBook) {
+        const keys = Object.keys(outEnchs);
+        if (keys.length > 0) {
+          const firstK = keys[0], firstLv = outEnchs[firstK];
+          const candBookId = `enchanted_book_${firstK}_${firstLv}`;
+          if (ITEM_DEFS[candBookId]) out.id = candBookId;
+        }
+      }
+    } else {
+      return { output: null, cost: 0, matUsed: 0, invalid: true, tooExpensive: false };
+    }
+  } else if (renameCost === 0) {
+    return { output: null, cost: 0, matUsed: 0, invalid: false, tooExpensive: false };
+  }
+
+  // 事前作業ペナルティ加算（名付けのみの場合はペナルティは加算するが作業回数は増えない）
+  const leftPenalty = getPriorWorkPenalty(left);
+  const rightPenalty = right ? getPriorWorkPenalty(right) : 0;
+  let totalCost = leftPenalty + rightPenalty + workCost + renameCost;
+
+  // Java版仕様: 名付けのみの場合、総コストが40以上でも39レベルにクランプして実行可能
+  const isRenameOnly = (!right && renameCost > 0);
+  if (isRenameOnly && totalCost >= 40) totalCost = 39;
+  if (totalCost < 1) totalCost = 1;
+
+  // 出力アイテム仕上げ
+  if (Object.keys(outEnchs).length > 0) out.enchants = outEnchs;
+  else delete out.enchants;
+  if (nextCustomName) out.customName = nextCustomName;
+  else delete out.customName;
+
+  if (didCombineOrRepair) {
+    const lRC = (left.repairCost || 0), rRC = (right && right.repairCost) ? right.repairCost : 0;
+    out.repairCost = Math.max(lRC, rRC) + 1;
+  } else if (left.repairCost) {
+    out.repairCost = left.repairCost;
+  }
+
+  const tooExpensive = (totalCost >= 40 && gameMode !== 'creative');
+  return { output: tooExpensive ? null : out, cost: totalCost, matUsed, invalid: tooExpensive, tooExpensive };
+}
+
+function renderAnvilUI() {
+  const in0El = document.getElementById('anvil-in-0');
+  const in1El = document.getElementById('anvil-in-1');
+  const outEl = document.getElementById('anvil-out-slot');
+  const nameInp = document.getElementById('anvil-name-input');
+  const arrowBox = document.getElementById('anvil-arrow-box');
+  const costBanner = document.getElementById('anvil-cost-banner');
+  if (!in0El || !in1El || !outEl || !nameInp) return;
+
+  // 左スロットのアイテムが差し替わった時だけ入力欄のテキストを同期
+  if (anvilInput0 !== _anvilLastLeftRef) {
+    _anvilLastLeftRef = anvilInput0;
+    if (anvilInput0 && ITEM_DEFS[anvilInput0.id]) {
+      anvilRenameText = (anvilInput0.customName && anvilInput0.customName.length > 0) ? anvilInput0.customName : (ITEM_DEFS[anvilInput0.id].name || anvilInput0.id);
+      nameInp.value = anvilRenameText;
+      nameInp.disabled = false;
+    } else {
+      anvilRenameText = '';
+      nameInp.value = '';
+      nameInp.disabled = true;
+    }
+  }
+  if (!nameInp._anvilBound) {
+    nameInp._anvilBound = true;
+    ['keydown', 'keyup', 'keypress'].forEach(ev => nameInp.addEventListener(ev, e => {
+      if (e.code === 'Escape') { nameInp.blur(); return; }
+      e.stopPropagation();
+    }));
+    nameInp.addEventListener('input', () => {
+      anvilRenameText = nameInp.value;
+      renderAnvilUI();
+    });
+  }
+
+  const res = computeAnvilResult();
+  drawItemIntoSlot(in0El, anvilInput0, '');
+  drawItemIntoSlot(in1El, anvilInput1, '');
+  drawItemIntoSlot(outEl, res.output, '');
+
+  in0El.oncontextmenu = in1El.oncontextmenu = outEl.oncontextmenu = e => e.preventDefault();
+  in0El.onmousemove = e => showTooltip(e, anvilInput0);
+  in0El.onmouseleave = () => { tooltipEl.style.display = 'none'; };
+  in1El.onmousemove = e => showTooltip(e, anvilInput1);
+  in1El.onmouseleave = () => { tooltipEl.style.display = 'none'; };
+  outEl.onmousemove = e => showTooltip(e, res.output);
+  outEl.onmouseleave = () => { tooltipEl.style.display = 'none'; };
+
+  in0El.onmousedown = e => handleSlotClick(e, () => anvilInput0, v => { anvilInput0 = v; }, [0, 36, slots]);
+  in1El.onmousedown = e => handleSlotClick(e, () => anvilInput1, v => { anvilInput1 = v; }, [0, 36, slots]);
+
+  if (arrowBox) arrowBox.classList.toggle('invalid', !!(res.invalid || (anvilInput0 && anvilInput1 && !res.output)));
+  if (costBanner) {
+    if (res.tooExpensive) {
+      costBanner.className = 'err';
+      costBanner.textContent = 'コストが高すぎます！';
+    } else if (res.output && res.cost > 0) {
+      const canAfford = (gameMode === 'creative' || xpLevel >= res.cost);
+      costBanner.className = canAfford ? 'ok' : 'err';
+      costBanner.textContent = `エンチャントのコスト: ${res.cost}`;
+    } else {
+      costBanner.className = '';
+      costBanner.textContent = '';
+    }
+  }
+
+  outEl.onmousedown = e => {
+    e.preventDefault();
+    const curRes = computeAnvilResult();
+    if (!curRes.output) return;
+    if (gameMode !== 'creative' && xpLevel < curRes.cost) {
+      playSound('bedrock');
+      showPickupToast('anvil', 1, `⚠️ 経験値レベルが不足しています (必要: ${curRes.cost})`);
+      return;
+    }
+    // 取り出し先チェック（Shiftクリックでインベントリへ、通常クリックでカーソルへ）
+    if (e.shiftKey) {
+      const meta = {};
+      if (curRes.output.enchants) meta.enchants = curRes.output.enchants;
+      if (typeof curRes.output.durability === 'number') meta.durability = curRes.output.durability;
+      if (curRes.output.shulkerData) meta.shulkerData = curRes.output.shulkerData;
+      if (curRes.output.customName) meta.customName = curRes.output.customName;
+      if (curRes.output.repairCost) meta.repairCost = curRes.output.repairCost;
+      if (!addItemToInventory(curRes.output.id, curRes.output.count, Object.keys(meta).length ? meta : null)) return;
+    } else {
+      if (cursorHeld) {
+        if (!canItemsStack(cursorHeld, curRes.output) || cursorHeld.count + curRes.output.count > getMaxStackSize(curRes.output.id)) return;
+        cursorHeld.count += curRes.output.count;
+      } else {
+        cursorHeld = cloneItemObj(curRes.output);
+      }
+    }
+
+    // 経験値・素材を消費
+    if (gameMode !== 'creative') {
+      xpLevel = Math.max(0, xpLevel - curRes.cost);
+      updateXPBarDisplay();
+    }
+    anvilInput0 = null;
+    if (anvilInput1 && curRes.matUsed > 0) {
+      anvilInput1.count -= curRes.matUsed;
+      if (anvilInput1.count <= 0) anvilInput1 = null;
+    }
+    _anvilLastLeftRef = null;
+    anvilRenameText = '';
+
+    // 本家Java版準拠：クリエイティブ以外では使用ごとに12%の確率で金床が1段階破損
+    let anvilBroke = false;
+    if (gameMode !== 'creative' && anvilActivePos) {
+      const { x: ax, y: ay, z: az } = anvilActivePos;
+      const curAnvId = getBlock(ax, ay, az);
+      if ((curAnvId === 'anvil' || curAnvId === 'chipped_anvil' || curAnvId === 'damaged_anvil') && Math.random() < 0.12) {
+        const nextAnv = (curAnvId === 'anvil') ? 'chipped_anvil' : ((curAnvId === 'chipped_anvil') ? 'damaged_anvil' : null);
+        if (nextAnv) {
+          const prevDir = getMeta(ax, ay, az).dir || 0;
+          setBlock(ax, ay, az, nextAnv);
+          getMeta(ax, ay, az).dir = prevDir;
+          updateInfiniteChunks(player.x, player.z, true);
+        } else {
+          setBlock(ax, ay, az, null);
+          spawnBreakBurst(ax, ay, az, 'anvil');
+          updateInfiniteChunks(player.x, player.z, true);
+          anvilBroke = true;
+        }
+      }
+    }
+
+    playSound(anvilBroke ? 'anvil_break' : 'anvil');
+    if (typeof rebuildHandModel === 'function') rebuildHandModel(true);
+    if (anvilBroke) {
+      showPickupToast('damaged_anvil', 1, '💥 金床が壊れてしまった！');
+      toggleInventoryModal(false);
+    } else {
+      renderAllInventoryUI();
+    }
+  };
+}
 let selectedSlot = 0, cursorHeld = null, activeChestKey = null, activeModalMode = 'survival';
 const furnaceStorageMap = new Map();
 let activeFurnaceKey = null;
@@ -13705,6 +14229,8 @@ function cloneItemObj(it, overrideCount = null) {
   if (it.enchants && Object.keys(it.enchants).length > 0) out.enchants = { ...it.enchants };
   if (typeof it.durability === 'number') out.durability = it.durability;
   if (it.shulkerData) out.shulkerData = cloneContainerArray(it.shulkerData);
+  if (typeof it.customName === 'string' && it.customName.length > 0) out.customName = it.customName;
+  if (typeof it.repairCost === 'number' && it.repairCost > 0) out.repairCost = it.repairCost;
   return out;
 }
 function canItemsStack(a, b) {
@@ -13713,6 +14239,8 @@ function canItemsStack(a, b) {
   if (a.shulkerData || b.shulkerData) return false;
   if ((a.enchants && Object.keys(a.enchants).length > 0) || (b.enchants && Object.keys(b.enchants).length > 0)) return false;
   if (typeof a.durability === 'number' || typeof b.durability === 'number') return false;
+  if ((a.customName || '') !== (b.customName || '')) return false;
+  if ((a.repairCost || 0) !== (b.repairCost || 0)) return false;
   return true;
 }
 function getArmorEnchLevel(slotIdx, enchId) {
@@ -13758,11 +14286,15 @@ function addItemToInventory(id, count = 1, extraData = null) {
   const hasShulkerData = !!(extraData && extraData.shulkerData);
   const hasEnchants = !!(extraData && extraData.enchants && Object.keys(extraData.enchants).length > 0);
   const hasDurability = !!(extraData && typeof extraData.durability === 'number');
+  const hasCustomName = !!(extraData && typeof extraData.customName === 'string' && extraData.customName.length > 0);
+  const hasRepairCost = !!(extraData && typeof extraData.repairCost === 'number' && extraData.repairCost > 0);
   const hasUniqueMeta = hasShulkerData || hasEnchants || hasDurability;
   const maxSt = (hasUniqueMeta || isShulkerId(id)) ? 1 : getMaxStackSize(id);
   if (maxSt > 1 && !hasUniqueMeta) {
+    const tgtName = hasCustomName ? extraData.customName : '';
+    const tgtRC = hasRepairCost ? extraData.repairCost : 0;
     for (let i = 0; i < 36; i++) {
-      if (slots[i] && slots[i].id === id && !slots[i].shulkerData && !(slots[i].enchants && Object.keys(slots[i].enchants).length > 0) && typeof slots[i].durability !== 'number' && slots[i].count < maxSt) {
+      if (slots[i] && slots[i].id === id && !slots[i].shulkerData && !(slots[i].enchants && Object.keys(slots[i].enchants).length > 0) && typeof slots[i].durability !== 'number' && (slots[i].customName || '') === tgtName && (slots[i].repairCost || 0) === tgtRC && slots[i].count < maxSt) {
         const add = Math.min(count, maxSt - slots[i].count); slots[i].count += add; count -= add;
         if (count <= 0) { renderAllInventoryUI(); return true; }
       }
@@ -13777,6 +14309,8 @@ function addItemToInventory(id, count = 1, extraData = null) {
         if (hasShulkerData) obj.shulkerData = cloneContainerArray(extraData.shulkerData);
         if (hasEnchants) obj.enchants = { ...extraData.enchants };
         if (hasDurability) obj.durability = extraData.durability;
+        if (hasCustomName) obj.customName = extraData.customName;
+        if (hasRepairCost) obj.repairCost = extraData.repairCost;
         slots[i] = obj; count -= put; placed = true; break;
       }
     }
@@ -15212,7 +15746,24 @@ function rebuildHandModel(force = false) {
     return;
   }
   const def = ITEM_DEFS[curId];
-  if (def.isBlock && !isFlatHandBlock(curId)) {
+  if (curId === 'anvil' || curId === 'chipped_anvil' || curId === 'damaged_anvil') {
+    const ag = new THREE.Group();
+    const sMats = singleBlockMaterials[curId];
+    const sideMat = Array.isArray(sMats) ? sMats[0] : sMats;
+    const sc = 0.32;
+    const mkPart = (w, h, d, y, mats) => {
+      const mm = new THREE.Mesh(new THREE.BoxGeometry(w * sc, h * sc, d * sc), mats);
+      mm.position.set(0, (y - 0.5) * sc, 0);
+      ag.add(mm);
+    };
+    mkPart(12/16, 4/16, 12/16, 2/16, sideMat);
+    mkPart(10/16, 1/16, 8/16, 4.5/16, sideMat);
+    mkPart(8/16, 5/16, 4/16, 7.5/16, sideMat);
+    mkPart(1, 6/16, 10/16, 13/16, sMats);
+    ag.position.set(0.02, -0.02, -0.02);
+    ag.rotation.set(0.08, Math.PI * 0.25, 0.0);
+    handGroup.add(ag);
+  } else if (def.isBlock && !isFlatHandBlock(curId)) {
     // バニラJava版の45度アイソメトリックブロック持ち
     const m = new THREE.Mesh(new THREE.BoxGeometry(0.32, def.isSlab ? 0.16 : 0.32, 0.32), singleBlockMaterials[curId]);
     m.position.set(0.02, -0.02, -0.02);
@@ -15379,20 +15930,40 @@ function drawItemIntoSlot(slotDiv, itemObj, keyLabel = '', badgeText = '') {
 function showTooltip(e, itemObj) {
   if (!itemObj || !ITEM_DEFS[itemObj.id]) { tooltipEl.style.display = 'none'; return; }
   const def = ITEM_DEFS[itemObj.id];
+  const displayName = (itemObj.customName && itemObj.customName.length > 0) ? itemObj.customName : def.name;
+  const bookEnchs = (typeof getItemEffectiveEnchants === 'function') ? getItemEffectiveEnchants(itemObj) : (itemObj.enchants || {});
+  const hasEnch = Object.keys(bookEnchs).length > 0;
+  const titleColor = hasEnch ? '#55ffff' : '#ffffff';
+  const titleStyle = itemObj.customName ? 'font-style:italic;' : '';
+  let enchHtml = '';
+  if (hasEnch) {
+    enchHtml = Object.entries(bookEnchs).map(([k, lv]) => {
+      const ed = ENCHANT_DEFS[k];
+      if (!ed) return '';
+      const col = ed.curse ? '#ff5555' : '#aaaaaa';
+      const lvTxt = (ed.maxLv > 1) ? (' ' + (ROMAN_NUM[lv] || lv)) : '';
+      return `<div style="color:${col}; font-size:11.5px; margin-top:1px;">${ed.name}${lvTxt}</div>`;
+    }).join('');
+  }
+  let attrHtml = '';
+  if (def.toolType && def.attackDamage) {
+    const sharpLv = bookEnchs.sharpness || 0;
+    const totalAtk = def.attackDamage + (sharpLv > 0 ? (0.5 * sharpLv + 0.5) : 0);
+    const atkSpd = def.attackCooldown ? (1 / def.attackCooldown).toFixed(1) : '4.0';
+    attrHtml = `<div style="color:#aaaaaa; font-size:11px; margin-top:6px;">利き手に持ったとき:</div>`
+      + `<div style="color:#00aa00; font-size:11.5px; padding-left:6px;">攻撃力 ${Number.isInteger(totalAtk) ? totalAtk : totalAtk.toFixed(1)}</div>`
+      + `<div style="color:#00aa00; font-size:11.5px; padding-left:6px;">攻撃速度 ${atkSpd}</div>`;
+  }
   let sub = '';
-  if (typeof def.armorSlot === 'number') sub = `防具 (ダメージ -${def.defense}%軽減 | 右クリックで装備)`;
+  if (typeof def.armorSlot === 'number') sub = `防具 (防御力 +${def.armorPts || 0}${def.toughness ? ` / 防具強度 +${def.toughness}` : ''} | 右クリックで装備)`;
   else if (def.isBlock) sub = isFinite(def.hardness) ? `適正: ${TOOL_JP_NAME[def.preferredTool] || 'なし'}${def.minPickaxeTier ? ` | 要:${TIER_JP[def.minPickaxeTier]}以上` : ''}` : '破壊不能';
   else if (def.toolType === 'shield') sub = 'インベントリにあるだけで右長押しガード / 斧で5秒無効化';
   else if (def.toolType === 'fishing_rod') sub = '右クリックで発射→ヒットでノックバック＆再右クリックで引き寄せ';
-  else if (def.toolType === 'sword' || def.toolType === 'axe') sub = `攻撃力: ${def.attackDamage}${def.toolType === 'axe' ? ' (盾を5秒無効化！)' : ' (蜘蛛の巣を高速破壊)'}`;
   else if (def.foodHeal) sub = `右クリックで食べる (満腹度+${def.foodHeal} / 隠し満腹度+${(def.saturation || def.foodHeal * 1.2).toFixed(1)})`;
-  let enchHtml = '';
-  if (itemObj.enchants) {
-    enchHtml = Object.entries(itemObj.enchants).map(([k, lv]) => ENCHANT_DEFS[k] ? `<div style="color:#ea80fc; font-weight:bold; font-size:11px;">✨ ${ENCHANT_DEFS[k].name} ${ROMAN_NUM[lv]}</div>` : '').join('');
-  }
   const maxDur = getMaxDurability(itemObj.id);
   const durHtml = maxDur > 0 ? `<div class="tt-sub" style="color:${getItemDurability(itemObj) <= maxDur * 0.2 ? '#ff6b6b' : '#b2ff59'};">耐久値: ${getItemDurability(itemObj)} / ${maxDur}</div>` : '';
-  tooltipEl.innerHTML = `<div><b>${def.name}</b></div>${sub ? `<div class="tt-sub">${sub}</div>` : ''}${durHtml}${enchHtml}`;
+  const escName = displayName.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  tooltipEl.innerHTML = `<div style="color:${titleColor};${titleStyle}"><b>${escName}</b></div>${enchHtml}${attrHtml}${sub ? `<div class="tt-sub">${sub}</div>` : ''}${durHtml}`;
   if (itemObj && itemObj.shulkerData) {
     const filled = itemObj.shulkerData.filter(Boolean);
     if (filled.length > 0) {
@@ -15439,6 +16010,18 @@ function handleSlotClick(e, getFn, setFn, shiftTarget) {
   }
   if (e.shiftKey && cur && ITEM_DEFS[cur.id] && typeof ITEM_DEFS[cur.id].armorSlot === 'number') {
     const aIdx = ITEM_DEFS[cur.id].armorSlot; if (!armorSlots[aIdx]) { armorSlots[aIdx] = cur; setFn(null); renderAllInventoryUI(); return; }
+  }
+  if (e.shiftKey && cur && activeModalMode === 'anvil' && shiftTarget && !(shiftTarget[0] === 0 && shiftTarget[1] === 36)) {
+    if (!anvilInput0) {
+      anvilInput0 = cloneItemObj(cur); setFn(null); renderAllInventoryUI(); return;
+    } else if (!anvilInput1) {
+      anvilInput1 = cloneItemObj(cur); setFn(null); renderAllInventoryUI(); return;
+    } else if (canItemsStack(anvilInput1, cur) && anvilInput1.count < getMaxStackSize(cur.id)) {
+      const add = Math.min(cur.count, getMaxStackSize(cur.id) - anvilInput1.count);
+      anvilInput1.count += add; cur.count -= add;
+      if (cur.count <= 0) setFn(null);
+      renderAllInventoryUI(); return;
+    }
   }
   if (e.shiftKey && cur && activeModalMode === 'enchanting' && shiftTarget && !(shiftTarget[0] === 0 && shiftTarget[1] === 36)) {
     if (cur.id === 'lapis') {
@@ -16326,6 +16909,7 @@ function renderAllInventoryUI() {
       });
     }
     if (activeModalMode === 'enchanting') renderEnchantTableUI();
+    if (activeModalMode === 'anvil') renderAnvilUI();
 
     if (cursorHeld) {
       cursorItemEl.style.display = 'block';
@@ -19484,7 +20068,8 @@ function flashHotbarItemName() {
     el.classList.remove('visible');
     return;
   }
-  el.textContent = ITEM_DEFS[it.id].name || it.id;
+  el.textContent = (it.customName && it.customName.length > 0) ? it.customName : (ITEM_DEFS[it.id].name || it.id);
+  el.style.fontStyle = (it.customName && it.customName.length > 0) ? 'italic' : 'normal';
   el.classList.toggle('enchanted', !!(it.enchants && Object.keys(it.enchants).length > 0));
   el.classList.add('visible');
   if (hotbarNameTimer) clearTimeout(hotbarNameTimer);
@@ -19662,6 +20247,7 @@ function toggleInventoryModal(open, mode = 'survival', chestKey = null, containe
   inventoryOpen = open; activeModalMode = mode;
   const overlay = document.getElementById('inventory-overlay');
   const pSurv = document.getElementById('top-panel-survival'), pEnch = document.getElementById('top-panel-enchant');
+  const pAnvil = document.getElementById('top-panel-anvil');
   const pCraft3 = document.getElementById('top-panel-crafting3x3');
   const pTrade = document.getElementById('top-panel-trade'), pFurn = document.getElementById('top-panel-furnace');
   const pChest = document.getElementById('top-panel-chest'), winTitle = document.getElementById('win-title');
@@ -19673,6 +20259,7 @@ function toggleInventoryModal(open, mode = 'survival', chestKey = null, containe
     overlay.style.display = 'flex';
     pSurv.style.display = pEnch.style.display = pTrade.style.display = pFurn.style.display = pChest.style.display = 'none';
     if (pCraft3) pCraft3.style.display = 'none';
+    if (pAnvil) pAnvil.style.display = 'none';
     activeChestKey = null;
     const cSearch = document.getElementById('creative-search');
     if (cSearch) cSearch.style.display = 'block';
@@ -19708,6 +20295,7 @@ function toggleInventoryModal(open, mode = 'survival', chestKey = null, containe
     }
     else if (mode === 'trade') { winTitle.textContent = '🧑‍🌾 村人取引'; pTrade.style.display = 'block'; playSound('villager'); }
     else if (mode === 'enchanting') { winTitle.textContent = '✨ エンチャントテーブル (本棚連動3択)'; pEnch.style.display = 'block'; }
+    else if (mode === 'anvil') { winTitle.textContent = '修繕・名付け'; anvilActivePos = (chestKey && typeof chestKey === 'object') ? chestKey : null; _anvilLastLeftRef = Symbol('reset'); if (pAnvil) pAnvil.style.display = 'block'; }
     else if (mode === 'crafting_table') { winTitle.textContent = '作業台'; if (pCraft3) pCraft3.style.display = 'flex'; else pSurv.style.display = 'flex'; }
     else { winTitle.textContent = 'インベントリ'; pSurv.style.display = 'flex'; }
     const mcWinEl = document.getElementById('mc-window');
@@ -19723,6 +20311,8 @@ function toggleInventoryModal(open, mode = 'survival', chestKey = null, containe
       if (it.shulkerData) meta.shulkerData = it.shulkerData;
       if (it.enchants && Object.keys(it.enchants).length > 0) meta.enchants = it.enchants;
       if (typeof it.durability === 'number') meta.durability = it.durability;
+      if (typeof it.customName === 'string' && it.customName.length > 0) meta.customName = it.customName;
+      if (typeof it.repairCost === 'number' && it.repairCost > 0) meta.repairCost = it.repairCost;
       const extra = Object.keys(meta).length > 0 ? meta : null;
       if (!addItemToInventory(it.id, it.count, extra)) {
         spawnDroppedItem(player.x, player.y + 1.1, player.z, it.id, it.count, null, 0.5, false, extra);
@@ -19731,6 +20321,9 @@ function toggleInventoryModal(open, mode = 'survival', chestKey = null, containe
     if (cursorHeld) { returnOrDrop(cursorHeld); cursorHeld = null; }
     if (enchantTargetSlot) { returnOrDrop(enchantTargetSlot); enchantTargetSlot = null; }
     if (enchantLapisSlot) { returnOrDrop(enchantLapisSlot); enchantLapisSlot = null; }
+    if (anvilInput0) { returnOrDrop(anvilInput0); anvilInput0 = null; }
+    if (anvilInput1) { returnOrDrop(anvilInput1); anvilInput1 = null; }
+    anvilActivePos = null; _anvilLastLeftRef = null; anvilRenameText = '';
     for (let ci = 0; ci < 4; ci++) { if (craftGrid2x2[ci]) { returnOrDrop(craftGrid2x2[ci]); craftGrid2x2[ci] = null; } }
     for (let ci = 0; ci < 9; ci++) { if (craftGrid3x3[ci]) { returnOrDrop(craftGrid3x3[ci]); craftGrid3x3[ci] = null; } }
     tooltipEl.style.display = 'none'; overlay.style.display = 'none'; renderAllInventoryUI();
@@ -19815,6 +20408,10 @@ window.addEventListener('keydown', e => {
       tryCollect(() => enchantTargetSlot, v => { enchantTargetSlot = v; });
       tryCollect(() => enchantLapisSlot, v => { enchantLapisSlot = v; });
     }
+    if (activeModalMode === 'anvil') {
+      tryCollect(() => anvilInput0, v => { anvilInput0 = v; });
+      tryCollect(() => anvilInput1, v => { anvilInput1 = v; });
+    }
     tryCollect(() => cursorHeld, v => { cursorHeld = v; });
     if (movedAny) {
       playSound('pickup');
@@ -19870,7 +20467,7 @@ window.addEventListener('keydown', e => {
   keys[e.code] = true;
 });
 window.addEventListener('keyup', e => { keys[e.code] = false; if (e.code === 'KeyW') player.sprinting = false; });
-window.addEventListener('blur', () => { isRightMouseDown = false; isLeftMouseDown = false; Object.keys(keys).forEach(k => keys[k] = false); });
+window.addEventListener('blur', () => { isRightMouseDown = false; isLeftMouseDown = false; holdPlacingBlocks = false; lastPlacedBlockKey = null; Object.keys(keys).forEach(k => keys[k] = false); });
 window.addEventListener('wheel', e => { if (!titleScreenOpen && !pauseMenuOpen && !deathScreenOpen && !inventoryOpen && !settingsModalOpen && !worldManagerOpen) { selectedSlot = (selectedSlot + (e.deltaY > 0 ? 1 : 8)) % 9; renderAllInventoryUI(); flashHotbarItemName(); } });
 
 // ==========================================
@@ -20826,11 +21423,15 @@ function updatePlayerPhysics(dt) {
 // ==========================================
 const wireMesh = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.004, 1.004, 1.004)), new THREE.LineBasicMaterial({ color: 0x000000 }));
 wireMesh.visible = false; scene.add(wireMesh);
+const bridgeWireMesh = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.006, 1.006, 1.006)), new THREE.LineBasicMaterial({ color: 0x7ef9ff, transparent: true, opacity: 0.85 }));
+bridgeWireMesh.visible = false; scene.add(bridgeWireMesh);
 const crackMesh = new THREE.Mesh(new THREE.BoxGeometry(1.006, 1.006, 1.006), crackMaterials[0]);
 crackMesh.visible = false; scene.add(crackMesh);
 
 const mobRaycaster = new THREE.Raycaster(); mobRaycaster.near = 0.1; mobRaycaster.far = 3.0; // Java版サバイバル攻撃リーチ3.0
 let isLeftMouseDown = false, miningTargetKey = null, miningProgress = 0, hitChipTimer = 0;
+let holdPlacingBlocks = false, blockPlaceCooldown = 0, blockPlaceMinGap = 0;
+let lastPlacedBlockKey = null, lastPlacedBlockX = null, lastPlacedBlockZ = null;
 
 function getPlayerFacingDir() {
   const yaw = ((player.yaw % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
@@ -20952,6 +21553,7 @@ window.addEventListener('mouseup', e => {
   if (e.button === 0) { isLeftMouseDown = false; miningTargetKey = null; miningProgress = 0; crackMesh.visible = false; }
   if (e.button === 2) {
     isRightMouseDown = false;
+    holdPlacingBlocks = false; blockPlaceCooldown = 0; blockPlaceMinGap = 0; lastPlacedBlockKey = null;
     isEatingFood = false; eatingTimer = 0;
     if (isChargingSpear) { isChargingSpear = false; spearChargeTime = 0; spearChargeHitTimes.clear(); }
     if (isDrawingBow) {
@@ -21056,6 +21658,362 @@ function tryTriggerSpearLunge(held, chargeRatio) {
   playSound('bow');
   spawnCritParticles(player.x + hx * 0.9, player.y + 1.1, player.z + hz * 0.9, 6 + lLv * 3, false);
   return true;
+}
+
+function isInteractiveBlockId(id) {
+  if (!id) return false;
+  const hitWs = ITEM_DEFS[id] ? ITEM_DEFS[id].workstation : null;
+  return !!(
+    id === 'furnace' || id === 'blast_furnace' || id === 'smoker' || hitWs === 'furnace' ||
+    id === 'crafting_table' || hitWs === 'crafting_table' ||
+    id === 'chest' || id === 'ender_chest' || id === 'barrel' || isShulkerId(id) || hitWs === 'chest' ||
+    id === 'enchanting_table' || id === 'anvil' || id === 'chipped_anvil' || id === 'damaged_anvil' || id === 'bed' || id.endsWith('_bed') || id === 'tnt' ||
+    id === 'lever' || id === 'lever_on' || id === 'stone_button' ||
+    id === 'repeater' || id === 'repeater_on' || id === 'comparator' || id === 'comparator_on' ||
+    id === 'daylight_detector' || id === 'note_block' || id === 'dragon_egg' || hitWs === 'jukebox' || hitWs === 'respawn' ||
+    DOOR_NUMS.has(BLOCK_NUM[id]) || TRAPDOOR_NUMS.has(BLOCK_NUM[id]) || FENCE_GATE_NUMS.has(BLOCK_NUM[id]) || WOOD_BUTTON_NUMS.has(BLOCK_NUM[id])
+  );
+}
+
+function getHeldPlaceableSlot() {
+  const held = slots[selectedSlot];
+  if (held && ITEM_DEFS[held.id] && ITEM_DEFS[held.id].isBlock && BLOCK_NUM[held.id]) {
+    return { slot: held, usingOffhand: false };
+  }
+  if (held && ITEM_DEFS[held.id]) {
+    const hd = ITEM_DEFS[held.id];
+    const blocksOffhand = !!(
+      hd.foodHeal || hd.isPotion || typeof hd.armorSlot === 'number' ||
+      hd.toolType === 'spear' || hd.toolType === 'bow' ||
+      held.id === 'shield' || held.id === 'fishing_rod' || held.id === 'bucket' ||
+      held.id === 'water_bucket' || held.id === 'lava_bucket' || held.id === 'flint_and_steel' ||
+      held.id === 'ender_pearl' || held.id === 'ender_eye' || held.id === 'trident' ||
+      held.id === 'crossbow' || held.id === 'snowball' || held.id === 'firework_rocket' ||
+      held.id === 'painting' || held.id.endsWith('_spawn_egg')
+    );
+    if (blocksOffhand) return null;
+  }
+  if (offhandSlot && ITEM_DEFS[offhandSlot.id] && ITEM_DEFS[offhandSlot.id].isBlock && BLOCK_NUM[offhandSlot.id]) {
+    return { slot: offhandSlot, usingOffhand: true };
+  }
+  return null;
+}
+
+function checkBlockOverlapsEntities(px, py, pz, blockNum) {
+  const placedH = getBlockOccupiedHeight(blockNum);
+  if (placedH <= 0) return false;
+  const overlaps = (ex, ey, ez, hw, h) => (
+    (ex + hw > px) && (ex - hw < px + 1) &&
+    (ez + hw > pz) && (ez - hw < pz + 1) &&
+    (ey + h - 0.02 > py) && (ey + 0.02 < py + placedH)
+  );
+  if (overlaps(player.x, player.y, player.z, player.width / 2, player.height)) return true;
+  return mobs.some(m => overlaps(m.x, m.y, m.z, Math.max(0.25, m.radius || 0.35), Math.max(0.5, m.height || 1.8)));
+}
+
+// 統合版（Bedrock Edition）準拠：ブロックの側面を見なくても足元の前方・空中に連続設置できるターゲット探索
+function findBedrockBridgeTarget(normalHit) {
+  const heldInfo = getHeldPlaceableSlot();
+  if (!heldInfo) return null;
+  const placeNum = BLOCK_NUM[heldInfo.slot.id] || 0;
+  if (!placeNum) return null;
+
+  const eye = (cameraMode === 0) ? { x: camera.position.x, y: camera.position.y, z: camera.position.z } : getPlayerEyeOrigin();
+  const dir = (cameraMode === 0) ? new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion).normalize() : getPlayerLookDir();
+
+  // 上空を見上げている時、またはジャンプしながら真下積み（ピラー）している時は発動しない
+  if (dir.y > 0.25) return null;
+  if (!player.onGround && dir.y < -0.78) return null;
+  const hLen = Math.hypot(dir.x, dir.z);
+  if (hLen < 0.08) return null;
+  const fx = dir.x / hLen, fz = dir.z / hLen;
+
+  const maxReach = getBlockReach();
+  const isSupport = (x, y, z) => {
+    if (y < 0 || y >= WORLD_HEIGHT) return false;
+    const n = getBlockNum(x, y, z);
+    return n !== 0 && !isWaterNum(n) && !isLavaNum(n) && getBlockOccupiedHeight(n) > 0;
+  };
+  const isAirOrFluid = (x, y, z) => {
+    if (y < 0 || y >= WORLD_HEIGHT) return false;
+    const n = getBlockNum(x, y, z);
+    return n === 0 || isWaterNum(n) || isLavaNum(n);
+  };
+  const findSolidNeighbor = (x, y, z) => {
+    const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    let best = null, bestScore = -9;
+    for (const [ox, oz] of dirs) {
+      if (isSupport(x + ox, y, z + oz)) {
+        const score = -(ox * fx + oz * fz);
+        if (score > bestScore) { bestScore = score; best = { x: x + ox, y, z: z + oz }; }
+      }
+    }
+    return best;
+  };
+
+  const footX = Math.floor(player.x), footZ = Math.floor(player.z);
+  const baseFloorY = Math.floor(player.y - 0.06);
+  const candidateYs = [baseFloorY];
+  // ダッシュジャンプブリッジ対応：ジャンプ直後でも足元1段下のブリッジ高さに設置可能
+  if (!player.onGround && !player.flying && player.y - (baseFloorY - 1) <= 2.45) {
+    candidateYs.push(baseFloorY - 1);
+  }
+
+  let cand = null;
+  for (const fy of candidateYs) {
+    if (fy < 0 || fy >= WORLD_HEIGHT) continue;
+
+    // 1. すでにブロック端からはみ出して足元中心が空中にある場合（スニーク端立ち等）
+    if (isAirOrFluid(footX, fy, footZ)) {
+      const anc = findSolidNeighbor(footX, fy, footZ);
+      if (anc) {
+        const dEye = Math.hypot((footX + 0.5) - eye.x, (fy + 0.5) - eye.y, (footZ + 0.5) - eye.z);
+        if (dEye <= maxReach && !checkBlockOverlapsEntities(footX, fy, footZ, placeNum)) {
+          cand = {
+            x: anc.x, y: anc.y, z: anc.z, id: NUM_TO_ID[getBlockNum(anc.x, anc.y, anc.z)] || 'stone',
+            normal: { x: footX - anc.x, y: 0, z: footZ - anc.z },
+            px: footX, py: fy, pz: footZ, distance: dEye, isBridge: true
+          };
+          break;
+        }
+      }
+    }
+
+    // 2. 足元（または足元ヒットボックス直下）に支持ブロックがある場合、視線方向の2D-DDAで最初の前方空きマスを探す
+    let hasFootSupport = isSupport(footX, fy, footZ);
+    if (!hasFootSupport) {
+      const hw = player.width * 0.52;
+      for (const [sx, sz] of [[-hw, -hw], [hw, -hw], [-hw, hw], [hw, hw]]) {
+        if (isSupport(Math.floor(player.x + sx), fy, Math.floor(player.z + sz))) { hasFootSupport = true; break; }
+      }
+    }
+    if (!hasFootSupport) continue;
+
+    let cx = footX, cz = footZ;
+    const stepX = fx > 0 ? 1 : (fx < 0 ? -1 : 0);
+    const stepZ = fz > 0 ? 1 : (fz < 0 ? -1 : 0);
+    const tDX = fx === 0 ? Infinity : Math.abs(1 / fx);
+    const tDZ = fz === 0 ? Infinity : Math.abs(1 / fz);
+    let tMX = fx === 0 ? Infinity : (fx > 0 ? (cx + 1 - player.x) * tDX : (player.x - cx) * tDX);
+    let tMZ = fz === 0 ? Infinity : (fz > 0 ? (cz + 1 - player.z) * tDZ : (player.z - cz) * tDZ);
+    let prevSolid = isSupport(cx, fy, cz) ? { x: cx, z: cz } : null;
+    const maxHoriz = Math.min(3.5, maxReach - 0.3);
+
+    for (let step = 0; step < 8; step++) {
+      let d2d;
+      if (tMX < tMZ) { cx += stepX; d2d = tMX; tMX += tDX; }
+      else { cz += stepZ; d2d = tMZ; tMZ += tDZ; }
+      if (d2d > maxHoriz) break;
+
+      if (isSupport(cx, fy, cz)) {
+        prevSolid = { x: cx, z: cz };
+        continue;
+      }
+      if (isAirOrFluid(cx, fy, cz)) {
+        const anc = (prevSolid && Math.abs(cx - prevSolid.x) + Math.abs(cz - prevSolid.z) === 1)
+          ? { x: prevSolid.x, y: fy, z: prevSolid.z }
+          : findSolidNeighbor(cx, fy, cz);
+        if (anc) {
+          const dEye = Math.hypot((cx + 0.5) - eye.x, (fy + 0.5) - eye.y, (cz + 0.5) - eye.z);
+          if (dEye <= maxReach && !checkBlockOverlapsEntities(cx, fy, cz, placeNum)) {
+            cand = {
+              x: anc.x, y: anc.y, z: anc.z, id: NUM_TO_ID[getBlockNum(anc.x, anc.y, anc.z)] || 'stone',
+              normal: { x: cx - anc.x, y: 0, z: cz - anc.z },
+              px: cx, py: fy, pz: cz, distance: dEye, isBridge: true
+            };
+          }
+        }
+        break;
+      }
+      break;
+    }
+    if (cand) break;
+  }
+
+  if (!cand) return null;
+
+  // 通常レイキャスト（normalHit）との優先度判定
+  if (!normalHit) return cand;
+
+  // 自分の足元ブロック上面を見ていて、上に置くと自分に重なる場合（地上歩行中）は前方ブリッジにフォールバック
+  if (normalHit.y === cand.py && normalHit.normal.y === 1 && player.onGround && dir.y > -0.86) {
+    const nx = normalHit.x + normalHit.normal.x, ny = normalHit.y + normalHit.normal.y, nz = normalHit.z + normalHit.normal.z;
+    if (checkBlockOverlapsEntities(nx, ny, nz, placeNum)) return cand;
+  }
+
+  // 足元より低い段差・地面を見下ろしていても、手前のブリッジ位置が視線上に近く水平気味なら前方ブリッジを優先
+  if (normalHit.y < cand.py && dir.y > -0.74 && cand.distance < normalHit.distance - 0.35) {
+    return cand;
+  }
+
+  return null;
+}
+
+function executeBlockPlacement(placeSlot, usingOffhand, target, isRepeat = false) {
+  if (!placeSlot || !ITEM_DEFS[placeSlot.id] || !ITEM_DEFS[placeSlot.id].isBlock || !target) return false;
+  const { x, y, z, id, normal } = target;
+  const isBridge = !!target.isBridge;
+
+  // ハーフブロック2枚重ねでフルブロック合体
+  if (!isBridge && SLAB_TO_FULL[placeSlot.id] && id === placeSlot.id && normal.y === 1) {
+    const fullId = SLAB_TO_FULL[placeSlot.id];
+    const hwP = player.width / 2;
+    const playerInSlabTop = (player.x + hwP > x) && (player.x - hwP < x + 1) &&
+                            (player.z + hwP > z) && (player.z - hwP < z + 1) &&
+                            (player.y + player.height - 0.02 > y + 0.5) && (player.y + 0.02 < y + 1.0);
+    if (playerInSlabTop) return false;
+    setBlock(x, y, z, fullId);
+    updateInfiniteChunks(player.x, player.z, true); swingAnim = 1.0; playSound(ITEM_DEFS[fullId].sound || 'stone', 'place');
+    if (gameMode !== 'creative' && --placeSlot.count <= 0) { if (usingOffhand) offhandSlot = null; else slots[selectedSlot] = null; }
+    renderAllInventoryUI();
+    lastPlacedBlockKey = `${x},${y},${z}`; lastPlacedBlockX = x; lastPlacedBlockZ = z;
+    return true;
+  }
+
+  const px = isBridge ? target.px : (x + normal.x);
+  const py = isBridge ? target.py : (y + normal.y);
+  const pz = isBridge ? target.pz : (z + normal.z);
+  if (py < 0 || py >= WORLD_HEIGHT) return false;
+
+  // 本家Java版準拠：不透過フルブロック vs 透過ブロックの設置制限
+  const pidPlace = placeSlot.id;
+  const needsTopOpaque = (
+    pidPlace === 'redstone_wire' || pidPlace === 'repeater' || pidPlace === 'comparator' ||
+    pidPlace === 'pressure_plate' || pidPlace.endsWith('_pressure_plate') ||
+    pidPlace === 'rail' || pidPlace.endsWith('_rail')
+  );
+  if (needsTopOpaque && (normal.y !== 1 || !isOpaqueFullBlockAt(px, py - 1, pz))) {
+    if (!isRepeat) { playSound('bedrock'); showPickupToast(pidPlace, 1, '⚠️ 透過ブロックの上には置けません（不透過フルブロックの真上のみ）'); }
+    return false;
+  }
+  const needsAnyOpaque = (pidPlace === 'lever' || pidPlace === 'stone_button' || pidPlace.endsWith('_button'));
+  if (needsAnyOpaque && !isOpaqueFullBlockAt(x, y, z)) {
+    if (!isRepeat) { playSound('bedrock'); showPickupToast(pidPlace, 1, '⚠️ レバー・ボタンは不透過フルブロックにのみ設置できます'); }
+    return false;
+  }
+  const needsTorchOpaque = (pidPlace === 'torch' || pidPlace === 'soul_torch' || pidPlace === 'redstone_torch');
+  if (needsTorchOpaque && (normal.y === -1 || !isOpaqueFullBlockAt(x, y, z))) {
+    if (!isRepeat) { playSound('bedrock'); showPickupToast(pidPlace, 1, '⚠️ 松明は不透過フルブロックの上面・側面のみ設置できます'); }
+    return false;
+  }
+  if (placeSlot.id === 'cactus' && !canCactusSurviveAt(px, py, pz)) {
+    if (!isRepeat) { playSound('bedrock'); showPickupToast('cactus', 1, '🌵 サボテンは砂/サボテンの上で横にブロックがない場所のみ設置できます'); }
+    return false;
+  }
+
+  const existNum = getBlockNum(px, py, pz);
+  if (existNum !== 0 && !isWaterNum(existNum) && !isLavaNum(existNum)) return false;
+
+  const targetPlaceNum = BLOCK_NUM[placeSlot.id] || 0;
+  if (!targetPlaceNum) return false;
+  if (checkBlockOverlapsEntities(px, py, pz, targetPlaceNum)) return false;
+
+  const meta = getMeta(px, py, pz);
+  const _isAnvilPlace = (placeSlot.id === 'anvil' || placeSlot.id === 'chipped_anvil' || placeSlot.id === 'damaged_anvil');
+  meta.dir = _isAnvilPlace ? ((getPlayerFacingDir() + 1) % 4) : getPlayerFacingDir(); meta.extended = false; meta.sticky = (placeSlot.id === 'sticky_piston'); meta.lastObsNum = -1;
+
+  setBlock(px, py, pz, placeSlot.id);
+  if (isShulkerId(placeSlot.id)) {
+    const sk = `${px},${py},${pz}`;
+    chestStorageMap.set(sk, placeSlot.shulkerData ? cloneContainerArray(placeSlot.shulkerData) : new Array(STANDARD_CONTAINER_SLOTS).fill(null));
+  }
+  const placedNum = BLOCK_NUM[placeSlot.id];
+  if (CONCRETE_POWDER_MAP.has(placedNum)) {
+    const adjWater = isWaterNum(getBlockNum(px+1,py,pz)) || isWaterNum(getBlockNum(px-1,py,pz)) || isWaterNum(getBlockNum(px,py+1,pz)) || isWaterNum(getBlockNum(px,py-1,pz)) || isWaterNum(getBlockNum(px,py,pz+1)) || isWaterNum(getBlockNum(px,py,pz-1));
+    if (adjWater) setBlock(px, py, pz, CONCRETE_POWDER_MAP.get(placedNum));
+  }
+  if (GRAVITY_BLOCK_NUMS.has(placedNum)) setTimeout(() => checkSandGravityAt(px, py, pz), 80);
+  if (placeSlot.id === 'sponge' && BLOCK_NUM.wet_sponge && typeof isWaterNum === 'function') {
+    const q = [[px, py, pz, 0]], seen = new Set([`${px},${py},${pz}`]);
+    let absorbed = 0;
+    while (q.length > 0 && absorbed < 65) {
+      const [sx, sy, sz, dist] = q.shift();
+      if (dist >= 5) continue;
+      for (const [dx, dy, dz] of [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]) {
+        const nx = sx + dx, ny = sy + dy, nz = sz + dz, nk = `${nx},${ny},${nz}`;
+        if (seen.has(nk)) continue;
+        seen.add(nk);
+        if (isWaterNum(getBlockNum(nx, ny, nz))) {
+          setBlockNumRaw(nx, ny, nz, 0, true);
+          absorbed++;
+          q.push([nx, ny, nz, dist + 1]);
+        }
+      }
+    }
+    if (absorbed > 0) {
+      setBlockNumRaw(px, py, pz, BLOCK_NUM.wet_sponge, true);
+      if (typeof playSound === 'function') playSound('water');
+      showPickupToast('wet_sponge', 1, `🧽 スポンジが水を ${absorbed} ブロック吸収して濡れたスポンジになった！`);
+    }
+  }
+  if (currentDimension === 'nether' && placeSlot.id === 'wet_sponge' && BLOCK_NUM.sponge) {
+    setBlock(px, py, pz, 'sponge');
+    playSound('fuse');
+    if (typeof spawnFireParticle === 'function') {
+      for (let k = 0; k < 6; k++) spawnFireParticle(px + 0.2 + Math.random() * 0.6, py + 0.9, pz + 0.2 + Math.random() * 0.6);
+    }
+    showPickupToast('sponge', 1, '💨 ネザーの熱気でスポンジが瞬時に乾いた！');
+  }
+  const belowPlaced = getBlock(px, py - 1, pz);
+  if ((belowPlaced === 'dirt_path' || belowPlaced === 'farmland') && isOpaqueFullBlockAt(px, py, pz)) {
+    setBlock(px, py - 1, pz, 'dirt');
+  }
+  updateNearbyCacti(px, py, pz);
+  updateInfiniteChunks(player.x, player.z, true);
+  swingAnim = 1.0; playSound(ITEM_DEFS[placeSlot.id].sound || 'stone', 'place');
+  if (gameMode !== 'creative' && --placeSlot.count <= 0) { if (usingOffhand) offhandSlot = null; else slots[selectedSlot] = null; }
+  renderAllInventoryUI();
+  lastPlacedBlockKey = `${px},${py},${pz}`;
+  lastPlacedBlockX = px;
+  lastPlacedBlockZ = pz;
+  return true;
+}
+
+// 右クリック／タッチボタン長押しによる連続ブロック設置（統合版ブリッジ＆ピラー両対応）
+function updateBlockPlaceRepeat(dt) {
+  const mpModalEl = document.getElementById('mp-modal-overlay');
+  if (!isRightMouseDown || titleScreenOpen || pauseMenuOpen || deathScreenOpen || inventoryOpen || settingsModalOpen || worldManagerOpen ||
+      (mpModalEl && mpModalEl.style.display === 'flex') ||
+      isEatingFood || isDrawingBow || isChargingTrident || isChargingSpear || playerBlocking) {
+    holdPlacingBlocks = false;
+    blockPlaceCooldown = 0;
+    blockPlaceMinGap = 0;
+    return;
+  }
+  if (!holdPlacingBlocks) return;
+  if (blockPlaceCooldown > 0) blockPlaceCooldown = Math.max(0, blockPlaceCooldown - dt);
+  if (blockPlaceMinGap > 0) blockPlaceMinGap = Math.max(0, blockPlaceMinGap - dt);
+
+  const heldInfo = getHeldPlaceableSlot();
+  if (!heldInfo) { holdPlacingBlocks = false; return; }
+
+  const hit = raycastVoxelDDA(getBlockReach(), false, false);
+  const bridgeTarget = findBedrockBridgeTarget(hit);
+  let target = null;
+  if (bridgeTarget) {
+    target = bridgeTarget;
+  } else if (hit) {
+    if (!player.sneaking && isInteractiveBlockId(hit.id)) return;
+    target = {
+      x: hit.x, y: hit.y, z: hit.z, id: hit.id, normal: hit.normal,
+      px: hit.x + hit.normal.x, py: hit.y + hit.normal.y, pz: hit.z + hit.normal.z,
+      isBridge: false
+    };
+  }
+  if (!target) return;
+
+  const candKey = `${target.px},${target.py},${target.pz}`;
+  const movedHorizCol = (target.px !== lastPlacedBlockX || target.pz !== lastPlacedBlockZ);
+  // 横方向への連続設置（ブリッジ・壁張り）はダッシュ速度に追従、縦積みは4tick(0.19s)間隔
+  const ready = (candKey !== lastPlacedBlockKey && (target.isBridge || movedHorizCol))
+    ? (blockPlaceMinGap <= 0)
+    : (blockPlaceCooldown <= 0);
+  if (!ready) return;
+
+  if (executeBlockPlacement(heldInfo.slot, heldInfo.usingOffhand, target, true)) {
+    blockPlaceCooldown = 0.19;
+    blockPlaceMinGap = 0.08;
+  }
 }
 
 function handleRightClickAction() {
@@ -21283,7 +22241,7 @@ function handleRightClickAction() {
     hit.id === 'furnace' || hit.id === 'blast_furnace' || hit.id === 'smoker' || hitWs === 'furnace' ||
     hit.id === 'crafting_table' || hitWs === 'crafting_table' ||
     hit.id === 'chest' || hit.id === 'ender_chest' || hit.id === 'barrel' || isShulkerId(hit.id) || hitWs === 'chest' ||
-    hit.id === 'enchanting_table' || hit.id === 'bed' || (hit.id && hit.id.endsWith('_bed')) || hit.id === 'tnt' ||
+    hit.id === 'enchanting_table' || hit.id === 'anvil' || hit.id === 'chipped_anvil' || hit.id === 'damaged_anvil' || hit.id === 'bed' || (hit.id && hit.id.endsWith('_bed')) || hit.id === 'tnt' ||
     hit.id === 'lever' || hit.id === 'lever_on' || hit.id === 'stone_button' ||
     hit.id === 'repeater' || hit.id === 'repeater_on' || hit.id === 'comparator' || hit.id === 'comparator_on' ||
     hit.id === 'daylight_detector' || hit.id === 'note_block' || hit.id === 'dragon_egg' || hitWs === 'jukebox' || hitWs === 'respawn' ||
@@ -21337,6 +22295,27 @@ function handleRightClickAction() {
     if (held && held.id === 'shield') return;
   }
   if (!hit) {
+    // 統合版ブリッジ：空中を見ていても足元の前方にブロックを直接設置
+    const bridgeHit = findBedrockBridgeTarget(null);
+    const heldB = getHeldPlaceableSlot();
+    if (bridgeHit && heldB) {
+      if (executeBlockPlacement(heldB.slot, heldB.usingOffhand, bridgeHit, false)) {
+        holdPlacingBlocks = true;
+        blockPlaceCooldown = 0.20;
+        blockPlaceMinGap = 0.11;
+      } else {
+        holdPlacingBlocks = true;
+        blockPlaceCooldown = 0.08;
+        blockPlaceMinGap = 0.06;
+      }
+      return;
+    }
+    if (heldB) {
+      holdPlacingBlocks = true;
+      blockPlaceCooldown = 0.06;
+      blockPlaceMinGap = 0.06;
+      return;
+    }
     if (canCurrentItemAllowOffhandUse() && offhandSlot && ITEM_DEFS[offhandSlot.id]) {
       const off = offhandSlot;
       if (off.id === 'shield') return;
@@ -21474,6 +22453,7 @@ function handleRightClickAction() {
       showPickupToast(id, 1, `🔮 ネザーにリスポーン地点を設定！(残チャージ: ${charges}/4)`); return;
     }
     if (id === 'enchanting_table') { toggleInventoryModal(true, 'enchanting'); playLevelUpChime(); return; }
+    if (id === 'anvil' || id === 'chipped_anvil' || id === 'damaged_anvil') { toggleInventoryModal(true, 'anvil', { x, y, z }); return; }
     if (typeof window.__parityHandleBlockRightClick === 'function' && window.__parityHandleBlockRightClick(x, y, z, id, meta, held, normal)) { return; }
     if (id === 'redstone_wire' || id === 'redstone_wire_on') {
       meta.dot = !meta.dot;
@@ -21554,123 +22534,29 @@ function handleRightClickAction() {
     } else { return; }
   }
 
-  // ハーフブロック2枚重ねでフルブロック合体
-  if (SLAB_TO_FULL[placeSlot.id] && id === placeSlot.id && normal.y === 1) {
-    const fullId = SLAB_TO_FULL[placeSlot.id];
-    const hwP = player.width / 2;
-    const playerInSlabTop = (player.x + hwP > x) && (player.x - hwP < x + 1) &&
-                            (player.z + hwP > z) && (player.z - hwP < z + 1) &&
-                            (player.y + player.height - 0.02 > y + 0.5) && (player.y + 0.02 < y + 1.0);
-    if (playerInSlabTop) return;
-    setBlock(x, y, z, fullId);
-    updateInfiniteChunks(player.x, player.z, true); swingAnim = 1.0; playSound(ITEM_DEFS[fullId].sound || 'stone', 'place');
-    if (gameMode !== 'creative' && --placeSlot.count <= 0) { if (usingOffhand) offhandSlot = null; else slots[selectedSlot] = null; }
-    renderAllInventoryUI(); return;
-  }
-
-  const px = x + normal.x, py = y + normal.y, pz = z + normal.z;
-  if (py < 0 || py >= WORLD_HEIGHT) return;
-
-  // 本家Java版準拠：不透過フルブロック vs 透過ブロックの設置制限
-  const pidPlace = placeSlot.id;
-  const needsTopOpaque = (
-    pidPlace === 'redstone_wire' || pidPlace === 'repeater' || pidPlace === 'comparator' ||
-    pidPlace === 'pressure_plate' || pidPlace.endsWith('_pressure_plate') ||
-    pidPlace === 'rail' || pidPlace.endsWith('_rail')
-  );
-  if (needsTopOpaque && (normal.y !== 1 || !isOpaqueFullBlockAt(px, py - 1, pz))) {
-    playSound('bedrock'); showPickupToast(pidPlace, 1, '⚠️ 透過ブロックの上には置けません（不透過フルブロックの真上のみ）'); return;
-  }
-  const needsAnyOpaque = (pidPlace === 'lever' || pidPlace === 'stone_button' || pidPlace.endsWith('_button'));
-  if (needsAnyOpaque && !isOpaqueFullBlockAt(x, y, z)) {
-    playSound('bedrock'); showPickupToast(pidPlace, 1, '⚠️ レバー・ボタンは不透過フルブロックにのみ設置できます'); return;
-  }
-  const needsTorchOpaque = (pidPlace === 'torch' || pidPlace === 'soul_torch' || pidPlace === 'redstone_torch');
-  if (needsTorchOpaque && (normal.y === -1 || !isOpaqueFullBlockAt(x, y, z))) {
-    playSound('bedrock'); showPickupToast(pidPlace, 1, '⚠️ 松明は不透過フルブロックの上面・側面のみ設置できます'); return;
-  }
-  // サボテンは砂・赤い砂・サボテンの上で、横にブロックがない場所のみ設置可能（Java版準拠）
-  if (placeSlot.id === 'cactus' && !canCactusSurviveAt(px, py, pz)) {
-    playSound('bedrock'); showPickupToast('cactus', 1, '🌵 サボテンは砂/サボテンの上で横にブロックがない場所のみ設置できます'); return;
-  }
-
-  const existNum = getBlockNum(px, py, pz);
-  if (existNum !== 0 && !isWaterNum(existNum) && !isLavaNum(existNum)) return;
-
-  const meta = getMeta(px, py, pz);
-  meta.dir = getPlayerFacingDir(); meta.extended = false; meta.sticky = (placeSlot.id === 'sticky_piston'); meta.lastObsNum = -1;
-
-  const targetPlaceNum = BLOCK_NUM[placeSlot.id] || 0;
-  if (!targetPlaceNum) return;
-  const placedH = getBlockOccupiedHeight(targetPlaceNum);
-  const overlapsPlaced = (ex, ey, ez, hw, h) => {
-    if (placedH <= 0) return false;
-    return (ex + hw > px) && (ex - hw < px + 1) &&
-           (ez + hw > pz) && (ez - hw < pz + 1) &&
-           (ey + h - 0.02 > py) && (ey + 0.02 < py + placedH);
+  // 統合版ブリッジ優先チェック（足元上面や段差下の地面を見ている時も前方にブリッジ設置）
+  const bridgeOverride = findBedrockBridgeTarget(hit);
+  const placeTarget = bridgeOverride || {
+    x, y, z, id, normal,
+    px: x + normal.x, py: y + normal.y, pz: z + normal.z,
+    isBridge: false
   };
-  const hitsPlayer = overlapsPlaced(player.x, player.y, player.z, player.width / 2, player.height);
-  const hitsMob = mobs.some(m => overlapsPlaced(m.x, m.y, m.z, Math.max(0.25, m.radius || 0.35), Math.max(0.5, m.height || 1.8)));
-  if (hitsPlayer || hitsMob) return;
-  setBlock(px, py, pz, placeSlot.id);
-  if (isShulkerId(placeSlot.id)) {
-    const sk = `${px},${py},${pz}`;
-    chestStorageMap.set(sk, placeSlot.shulkerData ? cloneContainerArray(placeSlot.shulkerData) : new Array(STANDARD_CONTAINER_SLOTS).fill(null));
+  const didPlace = executeBlockPlacement(placeSlot, usingOffhand, placeTarget, false);
+  holdPlacingBlocks = true;
+  if (didPlace) {
+    blockPlaceCooldown = 0.20;
+    blockPlaceMinGap = 0.11;
+  } else {
+    blockPlaceCooldown = 0.06;
+    blockPlaceMinGap = 0.06;
   }
-  const placedNum = BLOCK_NUM[placeSlot.id];
-  if (CONCRETE_POWDER_MAP.has(placedNum)) {
-    const adjWater = isWaterNum(getBlockNum(px+1,py,pz)) || isWaterNum(getBlockNum(px-1,py,pz)) || isWaterNum(getBlockNum(px,py+1,pz)) || isWaterNum(getBlockNum(px,py-1,pz)) || isWaterNum(getBlockNum(px,py,pz+1)) || isWaterNum(getBlockNum(px,py,pz-1));
-    if (adjWater) setBlock(px, py, pz, CONCRETE_POWDER_MAP.get(placedNum));
-  }
-  if (GRAVITY_BLOCK_NUMS.has(placedNum)) setTimeout(() => checkSandGravityAt(px, py, pz), 80);
-  // 本家Java版準拠：ネザーに濡れたスポンジを置くと瞬時に乾いたスポンジになる
-  if (placeSlot.id === 'sponge' && BLOCK_NUM.wet_sponge && typeof isWaterNum === 'function') {
-    const q = [[px, py, pz, 0]], seen = new Set([`${px},${py},${pz}`]);
-    let absorbed = 0;
-    while (q.length > 0 && absorbed < 65) {
-      const [sx, sy, sz, dist] = q.shift();
-      if (dist >= 5) continue;
-      for (const [dx, dy, dz] of [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]) {
-        const nx = sx + dx, ny = sy + dy, nz = sz + dz, nk = `${nx},${ny},${nz}`;
-        if (seen.has(nk)) continue;
-        seen.add(nk);
-        if (isWaterNum(getBlockNum(nx, ny, nz))) {
-          setBlockNumRaw(nx, ny, nz, 0, true);
-          absorbed++;
-          q.push([nx, ny, nz, dist + 1]);
-        }
-      }
-    }
-    if (absorbed > 0) {
-      setBlockNumRaw(px, py, pz, BLOCK_NUM.wet_sponge, true);
-      if (typeof playSound === 'function') playSound('water');
-      showPickupToast('wet_sponge', 1, `🧽 スポンジが水を ${absorbed} ブロック吸収して濡れたスポンジになった！`);
-    }
-  }
-  if (currentDimension === 'nether' && placeSlot.id === 'wet_sponge' && BLOCK_NUM.sponge) {
-    setBlock(px, py, pz, 'sponge');
-    playSound('fuse');
-    if (typeof spawnFireParticle === 'function') {
-      for (let k = 0; k < 6; k++) spawnFireParticle(px + 0.2 + Math.random() * 0.6, py + 0.9, pz + 0.2 + Math.random() * 0.6);
-    }
-    showPickupToast('sponge', 1, '💨 ネザーの熱気でスポンジが瞬時に乾いた！');
-  }
-  // 本家Java版準拠：土の道・畑の上に不透過ブロックを置くと土に戻る
-  const belowPlaced = getBlock(px, py - 1, pz);
-  if ((belowPlaced === 'dirt_path' || belowPlaced === 'farmland') && isOpaqueFullBlockAt(px, py, pz)) {
-    setBlock(px, py - 1, pz, 'dirt');
-  }
-  updateNearbyCacti(px, py, pz);
-  updateInfiniteChunks(player.x, player.z, true);
-  swingAnim = 1.0; playSound(ITEM_DEFS[placeSlot.id].sound || 'stone', 'place');
-  if (gameMode !== 'creative' && --placeSlot.count <= 0) { if (usingOffhand) offhandSlot = null; else slots[selectedSlot] = null; }
-  renderAllInventoryUI();
 }
 
 function updateMining(dt) {
   const reachDist = (gameMode === 'creative') ? 5.0 : 4.5;
   const mHit = raycastMob(), hit = raycastVoxelDDA(reachDist, false, false);
   const tInfo = document.getElementById('target-info');
+  bridgeWireMesh.visible = false;
 
   if (mHit && (!hit || mHit.distance <= hit.distance + 0.3) && !inventoryOpen && !settingsModalOpen) {
     wireMesh.visible = false; crackMesh.visible = false;
@@ -21678,9 +22564,18 @@ function updateMining(dt) {
     tInfo.textContent = `ターゲット(モブ): ${m.name} [HP: ${m.hp}/${m.maxHP}]`;
     return;
   }
+
+  const bridgePreview = (!inventoryOpen && !settingsModalOpen && !pauseMenuOpen && !titleScreenOpen && !deathScreenOpen)
+    ? findBedrockBridgeTarget(hit) : null;
+  if (bridgePreview) {
+    bridgeWireMesh.position.set(bridgePreview.px + 0.5, bridgePreview.py + 0.5, bridgePreview.pz + 0.5);
+    bridgeWireMesh.visible = true;
+  }
+
   if (!hit || inventoryOpen || settingsModalOpen) {
     wireMesh.visible = false; crackMesh.visible = false; miningTargetKey = null; miningProgress = 0;
-    tInfo.textContent = 'ターゲット: なし'; return;
+    tInfo.textContent = bridgePreview ? 'ターゲット: 🧱 前方設置 (統合版ブリッジ)' : 'ターゲット: なし';
+    return;
   }
 
   const { x, y, z, id, normal, point } = hit, bDef = ITEM_DEFS[id], bNum = getBlockNum(x, y, z);
@@ -22235,6 +23130,7 @@ if (setBtnSkinUp && setInputSkin) {
       e.preventDefault(); e.stopPropagation();
       bUse.classList.remove('pressed');
       isRightMouseDown = false;
+      holdPlacingBlocks = false; blockPlaceCooldown = 0; blockPlaceMinGap = 0; lastPlacedBlockKey = null;
       isEatingFood = false; eatingTimer = 0;
       if (isChargingSpear) { isChargingSpear = false; spearChargeTime = 0; spearChargeHitTimes.clear(); }
       if (isDrawingBow) {
@@ -23794,6 +24690,7 @@ function animate(now) {
   updateMobs(dt);
   updateInfiniteChunks(player.x, player.z, false);
   updateMining(dt);
+  updateBlockPlaceRepeat(dt);
   updateParticlesAndDrops(dt);
   updateEnderPearls(dt);
   if (typeof window.__parityTick === 'function') window.__parityTick(dt);
@@ -24768,7 +25665,7 @@ requestAnimationFrame(animate);
   window.__parityHandleBlockRightClick = function(x, y, z, id, meta, held, normal) {
     // 1. Anvil
     if (id === 'anvil' || id === 'chipped_anvil' || id === 'damaged_anvil') {
-      openAnvilModal();
+      if (typeof toggleInventoryModal === 'function') toggleInventoryModal(true, 'anvil', { x, y, z });
       return true;
     }
     // 2. Grindstone (disenchant held item + refund XP)
