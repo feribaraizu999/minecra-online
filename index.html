@@ -20713,7 +20713,11 @@ function updatePlayerPhysics(dt) {
   const targetVx = moveX * baseSpeed + flow.x * 2.0;
   const targetVz = moveZ * baseSpeed + flow.z * 2.0;
   if (!player.gliding) {
-    const accel = (player.onGround || player.flying) ? (onIce && !player.flying ? (onBlueIce ? 2.6 : 5.5) : 18.0) : 7.5;
+    let accel = (player.onGround || player.flying) ? (onIce && !player.flying ? (onBlueIce ? 2.6 : 5.5) : 18.0) : 7.5;
+    if (spearLungeBoostTimer > 0 && !player.flying && !inWater && !inWeb) {
+      // 突進(Lunge)中の本家準拠の滑らかな慣性減衰（地上・空中ともに距離がしっかり伸びる）
+      accel = player.onGround ? 4.2 : 1.85;
+    }
     player.vx += (targetVx - player.vx) * Math.min(1, dt * accel);
     player.vz += (targetVz - player.vz) * Math.min(1, dt * accel);
   }
@@ -20832,24 +20836,28 @@ function updatePlayerPhysics(dt) {
     }
   }
 
-  // X軸移動＋0.5段差自動ステップアップ
+  // X/Z軸移動＋0.5段差自動ステップアップ（高速突進時の壁抜け防止サブステップ対応）
   let hitWallX = false, hitWallZ = false;
-  const nextX = player.x + player.vx * dt;
-  if (!collidesAABB(nextX, player.y, player.z)) {
-    if (!player.flying && player.sneaking && player.onGround && !inWater && !collidesAABB(nextX, player.y - 0.15, player.z)) player.vx = 0;
-    else player.x = nextX;
-  } else if (player.onGround && !collidesAABB(nextX, player.y + 0.51, player.z)) {
-    player.y = findHighestSupportY(nextX, player.y + 0.51, player.z); player.x = nextX;
-  } else { hitWallX = true; player.vx = 0; }
+  const horizStepDist = Math.hypot(player.vx * dt, player.vz * dt);
+  const moveSubSteps = Math.max(1, Math.min(8, Math.ceil(horizStepDist / 0.32)));
+  const subDt = dt / moveSubSteps;
+  for (let ms = 0; ms < moveSubSteps; ms++) {
+    const nextX = player.x + player.vx * subDt;
+    if (!collidesAABB(nextX, player.y, player.z)) {
+      if (!player.flying && player.sneaking && player.onGround && !inWater && !collidesAABB(nextX, player.y - 0.15, player.z)) player.vx = 0;
+      else player.x = nextX;
+    } else if (player.onGround && !collidesAABB(nextX, player.y + 0.51, player.z)) {
+      player.y = findHighestSupportY(nextX, player.y + 0.51, player.z); player.x = nextX;
+    } else { hitWallX = true; player.vx = 0; }
 
-  // Z軸移動＋0.5段差自動ステップアップ
-  const nextZ = player.z + player.vz * dt;
-  if (!collidesAABB(player.x, player.y, nextZ)) {
-    if (!player.flying && player.sneaking && player.onGround && !inWater && !collidesAABB(player.x, player.y - 0.15, nextZ)) player.vz = 0;
-    else player.z = nextZ;
-  } else if (player.onGround && !collidesAABB(player.x, player.y + 0.51, nextZ)) {
-    player.y = findHighestSupportY(player.x, player.y + 0.51, nextZ); player.z = nextZ;
-  } else { hitWallZ = true; player.vz = 0; }
+    const nextZ = player.z + player.vz * subDt;
+    if (!collidesAABB(player.x, player.y, nextZ)) {
+      if (!player.flying && player.sneaking && player.onGround && !inWater && !collidesAABB(player.x, player.y - 0.15, nextZ)) player.vz = 0;
+      else player.z = nextZ;
+    } else if (player.onGround && !collidesAABB(player.x, player.y + 0.51, nextZ)) {
+      player.y = findHighestSupportY(player.x, player.y + 0.51, nextZ); player.z = nextZ;
+    } else { hitWallZ = true; player.vz = 0; }
+  }
 
   // 正面衝突時はJava版と同様にダッシュ解除
   if (player.sprinting && !player.flying && (hitWallX && hitWallZ || (Math.hypot(player.x - oldX, player.z - oldZ) < dt * 0.6 && (hitWallX || hitWallZ)))) {
@@ -21641,20 +21649,21 @@ function tryTriggerSpearLunge(held, chargeRatio) {
     updateStatusBars();
     damageSlotItem(() => slots[selectedSlot], v => { slots[selectedSlot] = v; }, 1, false);
   }
-  // 本家仕様：視線の水平方向へ高速ダッシュ（Lv.1/2/3で飛距離・速度が大きく伸びる）
+  // 本家仕様：視線の水平方向へ高速ダッシュ（Lv.1=約3〜6m / Lv.2=約6〜10m / Lv.3=約9〜14m）
   const look = getPlayerLookDir();
   const hLen = Math.hypot(look.x, look.z);
   const hx = hLen > 0.001 ? look.x / hLen : -Math.sin(player.yaw);
   const hz = hLen > 0.001 ? look.z / hLen : -Math.cos(player.yaw);
-  const dashSpd = 7.5 + lLv * 4.0;
+  const curFwd = Math.max(0, player.vx * hx + player.vz * hz);
+  const dashSpd = Math.min(curFwd * 0.55, 5.0) + lLv * 10.2;
   player.vx = hx * dashSpd;
   player.vz = hz * dashSpd;
   if (player.onGround) {
-    player.vy = Math.max(player.vy, 1.45);
+    player.vy = Math.max(player.vy, 2.35);
     player.onGround = false;
   }
   spearLungeCooldown = 0.65;
-  spearLungeBoostTimer = 0.65;
+  spearLungeBoostTimer = 0.58;
   playSound('bow');
   spawnCritParticles(player.x + hx * 0.9, player.y + 1.1, player.z + hz * 0.9, 6 + lLv * 3, false);
   return true;
