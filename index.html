@@ -20715,8 +20715,8 @@ function updatePlayerPhysics(dt) {
   if (!player.gliding) {
     let accel = (player.onGround || player.flying) ? (onIce && !player.flying ? (onBlueIce ? 2.6 : 5.5) : 18.0) : 7.5;
     if (spearLungeBoostTimer > 0 && !player.flying && !inWater && !inWeb) {
-      // 突進(Lunge)中の本家準拠の滑らかな慣性減衰（地上・空中ともに距離がしっかり伸びる）
-      accel = player.onGround ? 4.2 : 1.85;
+      // 突進(Lunge)中の滑らかな慣性減衰（地上・空中ともに距離が大きく伸びる）
+      accel = player.onGround ? 2.6 : 1.15;
     }
     player.vx += (targetVx - player.vx) * Math.min(1, dt * accel);
     player.vz += (targetVz - player.vz) * Math.min(1, dt * accel);
@@ -20839,7 +20839,7 @@ function updatePlayerPhysics(dt) {
   // X/Z軸移動＋0.5段差自動ステップアップ（高速突進時の壁抜け防止サブステップ対応）
   let hitWallX = false, hitWallZ = false;
   const horizStepDist = Math.hypot(player.vx * dt, player.vz * dt);
-  const moveSubSteps = Math.max(1, Math.min(8, Math.ceil(horizStepDist / 0.32)));
+  const moveSubSteps = Math.max(1, Math.min(16, Math.ceil(horizStepDist / 0.25)));
   const subDt = dt / moveSubSteps;
   for (let ms = 0; ms < moveSubSteps; ms++) {
     const nextX = player.x + player.vx * subDt;
@@ -21649,21 +21649,21 @@ function tryTriggerSpearLunge(held, chargeRatio) {
     updateStatusBars();
     damageSlotItem(() => slots[selectedSlot], v => { slots[selectedSlot] = v; }, 1, false);
   }
-  // 本家仕様：視線の水平方向へ高速ダッシュ（Lv.1=約3〜6m / Lv.2=約6〜10m / Lv.3=約9〜14m）
+  // 本家仕様：視線の水平方向へ大距離ダッシュ（Lv.1=約6〜12m / Lv.2=約10〜18m / Lv.3=約15〜24m）
   const look = getPlayerLookDir();
   const hLen = Math.hypot(look.x, look.z);
   const hx = hLen > 0.001 ? look.x / hLen : -Math.sin(player.yaw);
   const hz = hLen > 0.001 ? look.z / hLen : -Math.cos(player.yaw);
   const curFwd = Math.max(0, player.vx * hx + player.vz * hz);
-  const dashSpd = Math.min(curFwd * 0.55, 5.0) + lLv * 10.2;
+  const dashSpd = Math.min(curFwd * 0.65, 6.0) + (8.0 + lLv * 10.5);
   player.vx = hx * dashSpd;
   player.vz = hz * dashSpd;
   if (player.onGround) {
-    player.vy = Math.max(player.vy, 2.35);
+    player.vy = Math.max(player.vy, 2.8 + lLv * 0.45);
     player.onGround = false;
   }
   spearLungeCooldown = 0.65;
-  spearLungeBoostTimer = 0.58;
+  spearLungeBoostTimer = 0.72;
   playSound('bow');
   spawnCritParticles(player.x + hx * 0.9, player.y + 1.1, player.z + hz * 0.9, 6 + lLv * 3, false);
   return true;
@@ -22012,16 +22012,15 @@ function updateBlockPlaceRepeat(dt) {
   if (!target) return;
 
   const candKey = `${target.px},${target.py},${target.pz}`;
-  const movedHorizCol = (target.px !== lastPlacedBlockX || target.pz !== lastPlacedBlockZ);
-  // 横方向への連続設置（ブリッジ・壁張り）はダッシュ速度に追従、縦積みは4tick(0.19s)間隔
-  const ready = (candKey !== lastPlacedBlockKey && (target.isBridge || movedHorizCol))
+  // 統合版ブリッジはダッシュ速度に合う0.18秒間隔、通常の長押し設置は暴発しない0.25秒間隔
+  const ready = (target.isBridge && candKey !== lastPlacedBlockKey)
     ? (blockPlaceMinGap <= 0)
     : (blockPlaceCooldown <= 0);
   if (!ready) return;
 
   if (executeBlockPlacement(heldInfo.slot, heldInfo.usingOffhand, target, true)) {
-    blockPlaceCooldown = 0.19;
-    blockPlaceMinGap = 0.08;
+    blockPlaceCooldown = 0.25;
+    blockPlaceMinGap = 0.18;
   }
 }
 
@@ -22310,19 +22309,19 @@ function handleRightClickAction() {
     if (bridgeHit && heldB) {
       if (executeBlockPlacement(heldB.slot, heldB.usingOffhand, bridgeHit, false)) {
         holdPlacingBlocks = true;
-        blockPlaceCooldown = 0.20;
-        blockPlaceMinGap = 0.11;
+        blockPlaceCooldown = 0.28;
+        blockPlaceMinGap = 0.22;
       } else {
         holdPlacingBlocks = true;
-        blockPlaceCooldown = 0.08;
-        blockPlaceMinGap = 0.06;
+        blockPlaceCooldown = 0.14;
+        blockPlaceMinGap = 0.14;
       }
       return;
     }
     if (heldB) {
       holdPlacingBlocks = true;
-      blockPlaceCooldown = 0.06;
-      blockPlaceMinGap = 0.06;
+      blockPlaceCooldown = 0.14;
+      blockPlaceMinGap = 0.14;
       return;
     }
     if (canCurrentItemAllowOffhandUse() && offhandSlot && ITEM_DEFS[offhandSlot.id]) {
@@ -22553,11 +22552,11 @@ function handleRightClickAction() {
   const didPlace = executeBlockPlacement(placeSlot, usingOffhand, placeTarget, false);
   holdPlacingBlocks = true;
   if (didPlace) {
-    blockPlaceCooldown = 0.20;
-    blockPlaceMinGap = 0.11;
+    blockPlaceCooldown = 0.28;
+    blockPlaceMinGap = 0.24;
   } else {
-    blockPlaceCooldown = 0.06;
-    blockPlaceMinGap = 0.06;
+    blockPlaceCooldown = 0.14;
+    blockPlaceMinGap = 0.14;
   }
 }
 
