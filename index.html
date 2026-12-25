@@ -1,5 +1,3 @@
-0
-.0
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -224,7 +222,7 @@
     width: 36px; height: 28px; box-sizing: border-box; padding: 0;
     background: #777777; border: 2px solid #000; border-bottom: none;
     box-shadow: inset 2px 2px 0 #a8a8a8, inset -2px 0 0 #444444;
-++                                                                                                                                                                                   
+    display: flex; align-items: center; justify-content: center;
     cursor: pointer; color: #ffffff; font-weight: bold; font-size: 14px;
     text-shadow: 1px 1px 0 #222;
   }
@@ -15297,6 +15295,30 @@ function showRecipeTooltip(e, recipe, hasMat, tableLocked, isTrade = false) {
 
 function handleSlotClick(e, getFn, setFn, shiftTarget) {
   e.preventDefault(); const cur = getFn();
+  // Shift + 右クリック: 半分取る（空きスロットなら手持ちの半分を置く）
+  if (e.shiftKey && e.button === 2) {
+    if (!cursorHeld && cur) {
+      const half = Math.ceil(cur.count / 2);
+      cursorHeld = cloneItemObj(cur, half);
+      cur.count -= half;
+      if (cur.count <= 0) setFn(null);
+    } else if (cursorHeld && cur && canItemsStack(cursorHeld, cur)) {
+      const maxSt = getMaxStackSize(cursorHeld.id);
+      const take = Math.min(Math.ceil(cur.count / 2), maxSt - cursorHeld.count);
+      if (take > 0) {
+        cursorHeld.count += take;
+        cur.count -= take;
+        if (cur.count <= 0) setFn(null);
+      }
+    } else if (cursorHeld && !cur) {
+      const half = Math.ceil(cursorHeld.count / 2);
+      setFn(cloneItemObj(cursorHeld, half));
+      cursorHeld.count -= half;
+      if (cursorHeld.count <= 0) cursorHeld = null;
+    }
+    renderAllInventoryUI();
+    return;
+  }
   if (e.shiftKey && cur && ITEM_DEFS[cur.id] && typeof ITEM_DEFS[cur.id].armorSlot === 'number') {
     const aIdx = ITEM_DEFS[cur.id].armorSlot; if (!armorSlots[aIdx]) { armorSlots[aIdx] = cur; setFn(null); renderAllInventoryUI(); return; }
   }
@@ -15914,30 +15936,118 @@ function renderAllInventoryUI() {
     }
 
     // 2×2 手元クラフトスロット（手に持っているアイテムはクリック/タップで1個ずつ配置）
-    for (let ci = 0; ci < 4; ci++) {
-      const cEl = document.getElementById(`craft-in-${ci}`);
-      if (!cEl) continue;
-      drawItemIntoSlot(cEl, craftGrid2x2[ci]);
-      cEl.oncontextmenu = e => e.preventDefault();
-      cEl.onmousedown = e => {
-        if (!e.shiftKey && cursorHeld) {
-          e.preventDefault();
-          const cur = craftGrid2x2[ci];
-          const maxSt = getMaxStackSize(cursorHeld.id);
+    const handleCraftGridClick = (e, grid, ci) => {
+      if (!e.shiftKey && cursorHeld) {
+        e.preventDefault();
+        const cur = grid[ci];
+        const maxSt = getMaxStackSize(cursorHeld.id);
+        if (e.button === 2) {
+          // 右クリック: クラフト枠に全部置く
           if (!cur) {
-            craftGrid2x2[ci] = cloneItemObj(cursorHeld, 1);
+            grid[ci] = cursorHeld;
+            cursorHeld = null;
+          } else if (canItemsStack(cur, cursorHeld) && cur.count < maxSt) {
+            const add = Math.min(cursorHeld.count, maxSt - cur.count);
+            cur.count += add;
+            cursorHeld.count -= add;
+            if (cursorHeld.count <= 0) cursorHeld = null;
+          } else {
+            const tmp = cur; grid[ci] = cursorHeld; cursorHeld = tmp;
+          }
+        } else {
+          // 左クリック: クラフト枠に1個ずつ置く
+          if (!cur) {
+            grid[ci] = cloneItemObj(cursorHeld, 1);
             if (--cursorHeld.count <= 0) cursorHeld = null;
           } else if (canItemsStack(cur, cursorHeld) && cur.count < maxSt) {
             cur.count++;
             if (--cursorHeld.count <= 0) cursorHeld = null;
           } else {
-            const tmp = cur; craftGrid2x2[ci] = cursorHeld; cursorHeld = tmp;
+            const tmp = cur; grid[ci] = cursorHeld; cursorHeld = tmp;
           }
-          renderAllInventoryUI();
-          return;
         }
-        handleSlotClick(e, () => craftGrid2x2[ci], v => { craftGrid2x2[ci] = v; }, [0, 36, slots]);
-      };
+        renderAllInventoryUI();
+        return;
+      }
+      handleSlotClick(e, () => grid[ci], v => { grid[ci] = v; }, [0, 36, slots]);
+    };
+
+    const hasInventorySpaceFor = (id, count, extraData = null) => {
+      if (!ITEM_DEFS[id]) return false;
+      const hasUnique = !!(extraData && (extraData.shulkerData || (extraData.enchants && Object.keys(extraData.enchants).length > 0) || typeof extraData.durability === 'number'));
+      const maxSt = (hasUnique || isShulkerId(id)) ? 1 : getMaxStackSize(id);
+      let rem = count;
+      if (maxSt > 1 && !hasUnique) {
+        for (let i = 0; i < 36; i++) {
+          if (slots[i] && slots[i].id === id && !slots[i].shulkerData && !(slots[i].enchants && Object.keys(slots[i].enchants).length > 0) && typeof slots[i].durability !== 'number' && slots[i].count < maxSt) {
+            rem -= (maxSt - slots[i].count);
+            if (rem <= 0) return true;
+          }
+        }
+      }
+      for (let i = 0; i < 36; i++) {
+        if (!slots[i]) {
+          rem -= maxSt;
+          if (rem <= 0) return true;
+        }
+      }
+      return rem <= 0;
+    };
+
+    const handleCraftOutputClick = (e, grid, matchFn) => {
+      e.preventDefault();
+      if (e.shiftKey) {
+        let crafted = false;
+        for (let iter = 0; iter < 64; iter++) {
+          const r = matchFn();
+          if (!r) break;
+          const repExtra = {};
+          if (typeof r.out.durability === 'number') repExtra.durability = r.out.durability;
+          if (r.out.enchants && Object.keys(r.out.enchants).length > 0) repExtra.enchants = { ...r.out.enchants };
+          const hasExtra = Object.keys(repExtra).length > 0;
+          if (!hasInventorySpaceFor(r.out.id, r.out.count, hasExtra ? repExtra : null)) {
+            if (!crafted) {
+              for (let i = 0; i < grid.length; i++) {
+                if (grid[i]) { grid[i].count -= 1; if (grid[i].count <= 0) grid[i] = null; }
+              }
+              spawnDroppedItem(player.x, player.y + 1.1, player.z, r.out.id, r.out.count, null, 0.5, false, hasExtra ? repExtra : null);
+              crafted = true;
+            }
+            break;
+          }
+          for (let i = 0; i < grid.length; i++) {
+            if (grid[i]) { grid[i].count -= 1; if (grid[i].count <= 0) grid[i] = null; }
+          }
+          addItemToInventory(r.out.id, r.out.count, hasExtra ? repExtra : null);
+          crafted = true;
+          if (r.isRepair) break;
+        }
+        if (crafted) { playSound('pickup'); renderAllInventoryUI(); }
+        return;
+      }
+      const r = matchFn();
+      if (!r) return;
+      const maxOut = getMaxStackSize(r.out.id);
+      const canTake = !cursorHeld || (!r.isRepair && cursorHeld.id === r.out.id && cursorHeld.count + r.out.count <= maxOut);
+      if (!canTake) return;
+      for (let i = 0; i < grid.length; i++) {
+        if (grid[i]) { grid[i].count -= 1; if (grid[i].count <= 0) grid[i] = null; }
+      }
+      const repExtra = {};
+      if (typeof r.out.durability === 'number') repExtra.durability = r.out.durability;
+      if (r.out.enchants && Object.keys(r.out.enchants).length > 0) repExtra.enchants = { ...r.out.enchants };
+      if (!cursorHeld) cursorHeld = { id: r.out.id, count: r.out.count, ...repExtra };
+      else cursorHeld.count += r.out.count;
+      playSound('pickup');
+      renderAllInventoryUI();
+    };
+
+    for (let ci = 0; ci < 4; ci++) {
+      const cEl = document.getElementById(`craft-in-${ci}`);
+      if (!cEl) continue;
+      drawItemIntoSlot(cEl, craftGrid2x2[ci]);
+      cEl.oncontextmenu = e => e.preventDefault();
+      cEl.onmousedown = e => handleCraftGridClick(e, craftGrid2x2, ci);
       cEl.onmousemove = e => showTooltip(e, craftGrid2x2[ci]);
       cEl.onmouseleave = () => { tooltipEl.style.display = 'none'; };
     }
@@ -15945,65 +16055,20 @@ function renderAllInventoryUI() {
     if (cOutEl) {
       const matchedR = match2x2Recipe();
       drawItemIntoSlot(cOutEl, matchedR ? matchedR.out : null);
+      cOutEl.oncontextmenu = e => e.preventDefault();
       cOutEl.onmousemove = e => showTooltip(e, matchedR ? matchedR.out : null);
       cOutEl.onmouseleave = () => { tooltipEl.style.display = 'none'; };
-      cOutEl.onmousedown = e => {
-        e.preventDefault();
-        const r = match2x2Recipe();
-        if (!r) return;
-        const maxOut2 = getMaxStackSize(r.out.id);
-        const canTake = !cursorHeld || (!r.isRepair && cursorHeld.id === r.out.id && cursorHeld.count + r.out.count <= maxOut2);
-        if (!canTake) return;
-        for (let i = 0; i < 4; i++) {
-          if (craftGrid2x2[i]) {
-            craftGrid2x2[i].count -= 1;
-            if (craftGrid2x2[i].count <= 0) craftGrid2x2[i] = null;
-          }
-        }
-        const repExtra2 = {};
-        if (typeof r.out.durability === 'number') repExtra2.durability = r.out.durability;
-        if (r.out.enchants && Object.keys(r.out.enchants).length > 0) repExtra2.enchants = { ...r.out.enchants };
-        const hasExtra2 = Object.keys(repExtra2).length > 0;
-        if (e.shiftKey) {
-          if (!addItemToInventory(r.out.id, r.out.count, hasExtra2 ? repExtra2 : null)) {
-            spawnDroppedItem(player.x, player.y + 1.1, player.z, r.out.id, r.out.count, null, 0.5, false, hasExtra2 ? repExtra2 : null);
-          }
-        } else if (!cursorHeld) {
-          cursorHeld = { id: r.out.id, count: r.out.count, ...repExtra2 };
-        } else {
-          cursorHeld.count += r.out.count;
-        }
-        playSound('pickup');
-        renderAllInventoryUI();
-      };
+      cOutEl.onmousedown = e => handleCraftOutputClick(e, craftGrid2x2, match2x2Recipe);
     }
 
-    // 3×3 作業台クラフトスロット（手に持っているアイテムはクリック/タップで1個ずつ配置）
+    // 3×3 作業台クラフトスロット（左クリック: 1個ずつ / 右クリック: 全部 / Shift+右: 半分 / R: 自動回収）
     if (activeModalMode === 'crafting_table') {
       for (let ci = 0; ci < 9; ci++) {
         const c3El = document.getElementById(`craft3-in-${ci}`);
         if (!c3El) continue;
         drawItemIntoSlot(c3El, craftGrid3x3[ci]);
         c3El.oncontextmenu = e => e.preventDefault();
-        c3El.onmousedown = e => {
-          if (!e.shiftKey && cursorHeld) {
-            e.preventDefault();
-            const cur = craftGrid3x3[ci];
-            const maxSt = getMaxStackSize(cursorHeld.id);
-            if (!cur) {
-              craftGrid3x3[ci] = cloneItemObj(cursorHeld, 1);
-              if (--cursorHeld.count <= 0) cursorHeld = null;
-            } else if (canItemsStack(cur, cursorHeld) && cur.count < maxSt) {
-              cur.count++;
-              if (--cursorHeld.count <= 0) cursorHeld = null;
-            } else {
-              const tmp = cur; craftGrid3x3[ci] = cursorHeld; cursorHeld = tmp;
-            }
-            renderAllInventoryUI();
-            return;
-          }
-          handleSlotClick(e, () => craftGrid3x3[ci], v => { craftGrid3x3[ci] = v; }, [0, 36, slots]);
-        };
+        c3El.onmousedown = e => handleCraftGridClick(e, craftGrid3x3, ci);
         c3El.onmousemove = e => showTooltip(e, craftGrid3x3[ci]);
         c3El.onmouseleave = () => { tooltipEl.style.display = 'none'; };
       }
@@ -16011,37 +16076,10 @@ function renderAllInventoryUI() {
       if (c3OutEl) {
         const matched3 = match3x3Recipe();
         drawItemIntoSlot(c3OutEl, matched3 ? matched3.out : null);
+        c3OutEl.oncontextmenu = e => e.preventDefault();
         c3OutEl.onmousemove = e => showTooltip(e, matched3 ? matched3.out : null);
         c3OutEl.onmouseleave = () => { tooltipEl.style.display = 'none'; };
-        c3OutEl.onmousedown = e => {
-          e.preventDefault();
-          const r = match3x3Recipe();
-          if (!r) return;
-          const maxOut = getMaxStackSize(r.out.id);
-          const canTake = !cursorHeld || (!r.isRepair && cursorHeld.id === r.out.id && cursorHeld.count + r.out.count <= maxOut);
-          if (!canTake) return;
-          for (let i = 0; i < 9; i++) {
-            if (craftGrid3x3[i]) {
-              craftGrid3x3[i].count -= 1;
-              if (craftGrid3x3[i].count <= 0) craftGrid3x3[i] = null;
-            }
-          }
-          const repExtra3 = {};
-          if (typeof r.out.durability === 'number') repExtra3.durability = r.out.durability;
-          if (r.out.enchants && Object.keys(r.out.enchants).length > 0) repExtra3.enchants = { ...r.out.enchants };
-          const hasExtra3 = Object.keys(repExtra3).length > 0;
-          if (e.shiftKey) {
-            if (!addItemToInventory(r.out.id, r.out.count, hasExtra3 ? repExtra3 : null)) {
-              spawnDroppedItem(player.x, player.y + 1.1, player.z, r.out.id, r.out.count, null, 0.5, false, hasExtra3 ? repExtra3 : null);
-            }
-          } else if (!cursorHeld) {
-            cursorHeld = { id: r.out.id, count: r.out.count, ...repExtra3 };
-          } else {
-            cursorHeld.count += r.out.count;
-          }
-          playSound('pickup');
-          renderAllInventoryUI();
-        };
+        c3OutEl.onmousedown = e => handleCraftOutputClick(e, craftGrid3x3, match3x3Recipe);
       }
     }
 
@@ -16056,6 +16094,7 @@ function renderAllInventoryUI() {
     if (invOff) {
       drawItemIntoSlot(invOff, offhandSlot, '');
       if (!offhandSlot) invOff.innerHTML = '<span class="mc-slot-ghost">' + MC_GHOST_SVGS.shield + '</span>';
+      invOff.oncontextmenu = e => e.preventDefault();
       invOff.onmousedown = e => handleSlotClick(e, () => offhandSlot, v => { offhandSlot = v; }, [0, 36, slots]);
       invOff.onmousemove = e => showTooltip(e, offhandSlot);
       invOff.onmouseleave = () => { tooltipEl.style.display = 'none'; };
@@ -16077,7 +16116,7 @@ function renderAllInventoryUI() {
       const s = document.createElement('div'); s.className = 'slot'; drawItemIntoSlot(s, slots[i]);
       const st = activeCArr ? [0, activeCArr.length, activeCArr] : [0, 9, slots];
       s.addEventListener('mousedown', e => {
-        if (e.shiftKey && activeContainerType === 'shulker' && slots[i] && isShulkerId(slots[i].id)) {
+        if (e.shiftKey && e.button !== 2 && activeContainerType === 'shulker' && slots[i] && isShulkerId(slots[i].id)) {
           showPickupToast(slots[i].id, 1, '⚠️ シュルカーボックスの中にシュルカーは入れられません'); return;
         }
         handleSlotClick(e, () => slots[i], v => { slots[i] = v; }, st);
@@ -16090,7 +16129,7 @@ function renderAllInventoryUI() {
       const s = document.createElement('div'); s.className = 'slot' + (i === selectedSlot ? ' active' : ''); drawItemIntoSlot(s, slots[i], String(i + 1));
       const st = activeCArr ? [0, activeCArr.length, activeCArr] : [9, 36, slots];
       s.addEventListener('mousedown', e => {
-        if (e.shiftKey && activeContainerType === 'shulker' && slots[i] && isShulkerId(slots[i].id)) {
+        if (e.shiftKey && e.button !== 2 && activeContainerType === 'shulker' && slots[i] && isShulkerId(slots[i].id)) {
           showPickupToast(slots[i].id, 1, '⚠️ シュルカーボックスの中にシュルカーは入れられません'); return;
         }
         handleSlotClick(e, () => slots[i], v => { slots[i] = v; }, st);
@@ -17534,52 +17573,112 @@ function makeMobFaceMat(type, baseHex) {
 }
 
 function buildMobModel(type) {
-  const root = new THREE.Group(), parts = [], legs = [];
-  const addBox = (w, h, d, color, x, y, z, parent = root) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ color })); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; parent.add(m); parts.push(m); return m; };
-  const addHead = (w, h, d, color, x, y, z, parent = root) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), makeMobFaceMat(type, color)); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; parent.add(m); parts.push(m); return m; };
+  const root = new THREE.Group(), parts = [], legs = [], arms = [];
+  let headPivot = null;
+  const addBox = (w, h, d, color, x, y, z, parent = root) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ color }));
+    m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; parent.add(m); parts.push(m); return m;
+  };
+  const addHeadBox = (w, h, d, color, x, y, z, parent = root) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), makeMobFaceMat(type, color));
+    m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; parent.add(m); parts.push(m); return m;
+  };
+  const addHeadPivot = (w, h, d, color, px, py, pz, ox, oy, oz) => {
+    const piv = new THREE.Group();
+    piv.position.set(px, py, pz);
+    root.add(piv);
+    const mesh = addHeadBox(w, h, d, color, ox, oy, oz, piv);
+    headPivot = piv;
+    return { piv, mesh };
+  };
+  const addLimbPivot = (w, h, d, color, px, py, pz, ox, oy, oz, list = null, parent = root) => {
+    const piv = new THREE.Group();
+    piv.position.set(px, py, pz);
+    parent.add(piv);
+    const mesh = addBox(w, h, d, color, ox, oy, oz, piv);
+    if (list) list.push(piv);
+    return { piv, mesh };
+  };
 
   if (type === 'pvp_bot') {
-    const head = addHead(0.48,0.48,0.48,0xc4906e,0,1.56,0);
-    addBox(0.52,0.18,0.52,0x3eeaf5,0,0.19,0,head);
-    addBox(0.50,0.68,0.28,0x3eeaf5,0,0.98,0);
-    const rA = addBox(0.20,0.62,0.20,0x00acc1,-0.36,0.98,0.12), sw = create3DToolMesh('diamond_sword'); sw.position.set(0,-0.22,0.26); sw.rotation.x = 1.2; rA.add(sw);
-    const lA = addBox(0.20,0.62,0.20,0x00acc1,0.36,0.98,0.12), sh = build3DShieldMesh(); sh.scale.set(0.68,0.68,0.68); sh.position.set(0.10,-0.12,0.22); lA.add(sh);
-    legs.push(addBox(0.22,0.64,0.24,0x26c6da,-0.13,0.32,0), addBox(0.22,0.64,0.24,0x26c6da,0.13,0.32,0));
+    const { piv: hPiv } = addHeadPivot(0.48, 0.48, 0.48, 0xc4906e, 0, 1.32, 0, 0, 0.24, 0);
+    addBox(0.52, 0.18, 0.52, 0x3eeaf5, 0, 0.43, 0, hPiv);
+    addBox(0.50, 0.68, 0.28, 0x3eeaf5, 0, 0.98, 0);
+    const rA = addLimbPivot(0.20, 0.62, 0.20, 0x00acc1, -0.35, 1.28, 0, 0, -0.26, 0, arms);
+    const sw = create3DToolMesh('diamond_sword');
+    if (sw) { sw.position.set(0, -0.52, 0.24); sw.rotation.x = 1.2; rA.piv.add(sw); }
+    const lA = addLimbPivot(0.20, 0.62, 0.20, 0x00acc1, 0.35, 1.28, 0, 0, -0.26, 0, arms);
+    const sh = build3DShieldMesh();
+    if (sh) { sh.scale.set(0.68, 0.68, 0.68); sh.position.set(0.10, -0.34, 0.22); lA.piv.add(sh); }
+    addLimbPivot(0.22, 0.64, 0.24, 0x26c6da, -0.13, 0.64, 0, 0, -0.32, 0, legs);
+    addLimbPivot(0.22, 0.64, 0.24, 0x26c6da,  0.13, 0.64, 0, 0, -0.32, 0, legs);
     root.userData.botShield = sh;
   } else if (type === 'villager') {
-    const h = addHead(0.48,0.56,0.48,0xd49c78,0,1.58,0);
-    addBox(0.54,0.10,0.54,0xf5d76e,0,0.26,0,h);
-    addBox(0.12,0.22,0.14,0xb87e5c,0,-0.08,0.28,h);
-    addBox(0.52,0.78,0.34,0x795548,0,0.92,0); addBox(0.22,0.74,0.36,0x00b248,0,0.92,0);
-    legs.push(addBox(0.21,0.52,0.24,0x4e342e,-0.13,0.26,0), addBox(0.21,0.52,0.24,0x4e342e,0.13,0.26,0));
+    const { piv: hPiv } = addHeadPivot(0.48, 0.56, 0.48, 0xd49c78, 0, 1.30, 0, 0, 0.28, 0);
+    addBox(0.54, 0.10, 0.54, 0xf5d76e, 0, 0.54, 0, hPiv);
+    addBox(0.12, 0.22, 0.14, 0xb87e5c, 0, 0.20, 0.28, hPiv);
+    addBox(0.52, 0.78, 0.34, 0x795548, 0, 0.91, 0);
+    addBox(0.22, 0.74, 0.36, 0x00b248, 0, 0.91, 0);
+    // 村人特有の組んだ腕
+    const folded = addBox(0.64, 0.20, 0.20, 0x6d4c41, 0, 1.00, 0.20);
+    folded.rotation.x = -0.45;
+    addLimbPivot(0.21, 0.52, 0.24, 0x4e342e, -0.13, 0.52, 0, 0, -0.26, 0, legs);
+    addLimbPivot(0.21, 0.52, 0.24, 0x4e342e,  0.13, 0.52, 0, 0, -0.26, 0, legs);
   } else if (type === 'pig') {
-    addBox(0.64,0.50,0.94,0xf7a8bc,0,0.52,0);
-    const h = addHead(0.48,0.46,0.48,0xf7a8bc,0,0.72,0.56);
-    addBox(0.24,0.16,0.08,0xf29bb0,0,-0.06,0.27,h);
-    [[-0.19,0.16,0.30],[0.19,0.16,0.30],[-0.19,0.16,-0.30],[0.19,0.16,-0.30]].forEach(([lx,ly,lz]) => legs.push(addBox(0.19,0.32,0.19,0xf29bb0,lx,ly,lz)));
+    addBox(0.64, 0.50, 0.94, 0xf7a8bc, 0, 0.54, 0);
+    const { piv: hPiv } = addHeadPivot(0.48, 0.46, 0.48, 0xf7a8bc, 0, 0.68, 0.42, 0, 0.04, 0.14);
+    addBox(0.24, 0.16, 0.08, 0xf29bb0, 0, -0.02, 0.41, hPiv);
+    [[-0.19, 0.32, 0.30], [0.19, 0.32, 0.30], [-0.19, 0.32, -0.30], [0.19, 0.32, -0.30]].forEach(([lx, ly, lz]) => {
+      addLimbPivot(0.19, 0.32, 0.19, 0xf29bb0, lx, ly, lz, 0, -0.16, 0, legs);
+    });
   } else if (type === 'sheep') {
-    addBox(0.76,0.62,1.00,0xfafafa,0,0.68,0);
-    addHead(0.44,0.42,0.46,0xd7bfa6,0,0.88,0.58);
-    [[-0.20,0.22,0.32],[0.20,0.22,0.32],[-0.20,0.22,-0.32],[0.20,0.22,-0.32]].forEach(([lx,ly,lz]) => legs.push(addBox(0.18,0.44,0.18,0xd7bfa6,lx,ly,lz)));
+    addBox(0.76, 0.62, 1.00, 0xfafafa, 0, 0.72, 0);
+    addHeadPivot(0.44, 0.42, 0.46, 0xd7bfa6, 0, 0.86, 0.44, 0, 0.02, 0.14);
+    [[-0.20, 0.44, 0.32], [0.20, 0.44, 0.32], [-0.20, 0.44, -0.32], [0.20, 0.44, -0.32]].forEach(([lx, ly, lz]) => {
+      addLimbPivot(0.18, 0.44, 0.18, 0xd7bfa6, lx, ly, lz, 0, -0.22, 0, legs);
+    });
   } else if (type === 'zombie') {
-    addHead(0.48,0.48,0.48,0x4e8c45,0,1.56,0);
-    addBox(0.48,0.68,0.26,0x00acc1,0,0.98,0); addBox(0.20,0.20,0.66,0x4e8c45,-0.34,1.20,0.24); addBox(0.20,0.20,0.66,0x4e8c45,0.34,1.20,0.24);
-    legs.push(addBox(0.22,0.64,0.24,0x3949ab,-0.13,0.32,0), addBox(0.22,0.64,0.24,0x3949ab,0.13,0.32,0));
+    addHeadPivot(0.48, 0.48, 0.48, 0x4e8c45, 0, 1.32, 0, 0, 0.24, 0);
+    addBox(0.48, 0.68, 0.26, 0x00acc1, 0, 0.98, 0);
+    const rA = addLimbPivot(0.20, 0.66, 0.20, 0x4e8c45, -0.34, 1.24, 0, 0, -0.28, 0, arms);
+    const lA = addLimbPivot(0.20, 0.66, 0.20, 0x4e8c45,  0.34, 1.24, 0, 0, -0.28, 0, arms);
+    rA.piv.rotation.x = -Math.PI * 0.48; lA.piv.rotation.x = -Math.PI * 0.48;
+    addLimbPivot(0.22, 0.64, 0.24, 0x3949ab, -0.13, 0.64, 0, 0, -0.32, 0, legs);
+    addLimbPivot(0.22, 0.64, 0.24, 0x3949ab,  0.13, 0.64, 0, 0, -0.32, 0, legs);
   } else if (type === 'skeleton') {
-    addHead(0.46,0.46,0.46,0xeeeeee,0,1.56,0);
-    addBox(0.38,0.66,0.20,0xe0e0e0,0,0.98,0);
-    const rA = addBox(0.10,0.10,0.58,0xeeeeee,-0.26,1.18,0.22);
-    const bowM = create3DToolMesh('bow'); bowM.scale.set(0.85,0.85,0.85); bowM.position.set(0,0,0.32); rA.add(bowM);
-    addBox(0.10,0.10,0.58,0xeeeeee,0.26,1.18,0.22);
-    legs.push(addBox(0.11,0.64,0.11,0xe6e6e6,-0.12,0.32,0), addBox(0.11,0.64,0.11,0xe6e6e6,0.12,0.32,0));
+    addHeadPivot(0.46, 0.46, 0.46, 0xeeeeee, 0, 1.33, 0, 0, 0.23, 0);
+    addBox(0.38, 0.66, 0.20, 0xe0e0e0, 0, 0.98, 0);
+    const rA = addLimbPivot(0.10, 0.60, 0.10, 0xeeeeee, -0.25, 1.24, 0, 0, -0.26, 0, arms);
+    const bowM = create3DToolMesh('bow');
+    if (bowM) { bowM.scale.set(0.85, 0.85, 0.85); bowM.position.set(0, -0.52, 0.12); bowM.rotation.x = Math.PI * 0.5; rA.piv.add(bowM); }
+    addLimbPivot(0.10, 0.60, 0.10, 0xeeeeee,  0.25, 1.24, 0, 0, -0.26, 0, arms);
+    addLimbPivot(0.11, 0.64, 0.11, 0xe6e6e6, -0.12, 0.64, 0, 0, -0.32, 0, legs);
+    addLimbPivot(0.11, 0.64, 0.11, 0xe6e6e6,  0.12, 0.64, 0, 0, -0.32, 0, legs);
   } else if (type === 'spider') {
-    addBox(0.62,0.44,0.68,0x1f1a1d,0,0.42,-0.32);
-    addHead(0.42,0.34,0.38,0x362d32,0,0.38,0.38);
-    [[-0.44,0.22,0.22],[0.44,0.22,0.22],[-0.48,0.22,-0.02],[0.48,0.22,-0.02],[-0.44,0.22,-0.26],[0.44,0.22,-0.26],[-0.38,0.22,-0.46],[0.38,0.22,-0.46]].forEach(([lx,ly,lz]) => legs.push(addBox(0.42,0.09,0.09,0x262024,lx,ly,lz)));
+    addBox(0.62, 0.44, 0.68, 0x1f1a1d, 0, 0.40, -0.34);
+    addBox(0.36, 0.30, 0.34, 0x2b2428, 0, 0.38, 0.06);
+    addHeadPivot(0.42, 0.34, 0.38, 0x362d32, 0, 0.38, 0.26, 0, 0, 0.14);
+    // クモの8本脚：胴体側面を関節ピボットにして外下向きに配置
+    const legSpecs = [
+      [-1, 0.20, 0.45], [1, 0.20, 0.45],
+      [-1, 0.04, 0.16], [1, 0.04, 0.16],
+      [-1, -0.12, -0.16], [1, -0.12, -0.16],
+      [-1, -0.28, -0.45], [1, -0.28, -0.45]
+    ];
+    legSpecs.forEach(([side, lz, baseYaw]) => {
+      const { piv } = addLimbPivot(0.52, 0.09, 0.09, 0x262024, side * 0.20, 0.34, lz, side * 0.26, 0, 0, legs);
+      piv.userData.side = side;
+      piv.userData.baseYaw = side * baseYaw;
+      piv.userData.baseRoll = -side * 0.46;
+      piv.rotation.y = piv.userData.baseYaw;
+      piv.rotation.z = piv.userData.baseRoll;
+    });
   } else if (type === 'creeper') {
-    addHead(0.44,0.44,0.44,0x55c447,0,1.26,0);
-    addBox(0.38,0.68,0.24,0x4caf50,0,0.70,0);
-    [[-0.15,0.18,0.18],[0.15,0.18,0.18],[-0.15,0.18,-0.18],[0.15,0.18,-0.18]].forEach(([lx,ly,lz]) => legs.push(addBox(0.18,0.36,0.18,0x388e3c,lx,ly,lz)));
+    addHeadPivot(0.44, 0.44, 0.44, 0x55c447, 0, 1.04, 0, 0, 0.22, 0);
+    addBox(0.38, 0.68, 0.24, 0x4caf50, 0, 0.70, 0);
+    [[-0.14, 0.36, 0.16], [0.14, 0.36, 0.16], [-0.14, 0.36, -0.16], [0.14, 0.36, -0.16]].forEach(([lx, ly, lz]) => {
+      addLimbPivot(0.18, 0.36, 0.18, 0x388e3c, lx, ly, lz, 0, -0.18, 0, legs);
+    });
   } else if (type === 'shulker') {
     // 本家シュルカー：紫色の下部殻＋開閉する上部蓋＋中の黄色い頭
     addBox(0.96, 0.50, 0.96, 0x8e569c, 0, 0.25, 0);
@@ -17591,28 +17690,33 @@ function buildMobModel(type) {
     root.userData.shulkerHead = head;
     root.userData.shulkerEyes = [eyeL, eyeR];
   } else if (type === 'iron_golem') {
-    // 本家アイアンゴーレム（白鉄の巨体＋ツタ模様＋長い腕＋太い鼻）
-    const head = addHead(0.54, 0.62, 0.54, 0xd8dcd8, 0, 2.36, 0.08);
-    addBox(0.14, 0.24, 0.14, 0xbec4be, 0, -0.10, 0.30, head);
+    // 本家アイアンゴーレム（肩・股関節・首ピボット完全再現）
+    const { piv: hPiv } = addHeadPivot(0.54, 0.62, 0.54, 0xd8dcd8, 0, 2.05, 0.06, 0, 0.31, 0.02);
+    addBox(0.14, 0.24, 0.14, 0xbec4be, 0, 0.21, 0.32, hPiv);
     addBox(1.12, 0.88, 0.62, 0xe0e4e0, 0, 1.62, 0);
     addBox(0.68, 0.36, 0.44, 0xc8ccc8, 0, 1.04, 0);
     addBox(0.18, 0.52, 0.64, 0x558b2f, 0.32, 1.68, 0.01); // ツタ装飾
-    addBox(0.26, 1.48, 0.30, 0xd4d8d4, -0.72, 1.32, 0.04);
-    addBox(0.26, 1.48, 0.30, 0xd4d8d4,  0.72, 1.32, 0.04);
-    legs.push(addBox(0.32, 0.88, 0.34, 0xcfd3cf, -0.24, 0.44, 0), addBox(0.32, 0.88, 0.34, 0xcfd3cf, 0.24, 0.44, 0));
+    // 両腕（肩ピボット y=2.02 から下にぶら下がる長い腕）
+    addLimbPivot(0.26, 1.48, 0.30, 0xd4d8d4, -0.70, 2.02, 0.02, 0, -0.70, 0, arms);
+    addLimbPivot(0.26, 1.48, 0.30, 0xd4d8d4,  0.70, 2.02, 0.02, 0, -0.70, 0, arms);
+    // 両脚（股関節ピボット y=0.88 から下に伸びる太い脚）
+    addLimbPivot(0.32, 0.88, 0.34, 0xcfd3cf, -0.24, 0.88, 0, 0, -0.44, 0, legs);
+    addLimbPivot(0.32, 0.88, 0.34, 0xcfd3cf,  0.24, 0.88, 0, 0, -0.44, 0, legs);
   } else if (type === 'zombified_piglin') {
-    // 本家ゾンビピグリン（ピンク＆腐肉グリーンの頭部＋金の剣）
-    const head = addHead(0.48, 0.48, 0.48, 0xe89eb0, 0, 1.56, 0);
-    addBox(0.20, 0.14, 0.08, 0xd98a9a, 0, -0.06, 0.26, head);
+    // 本家ゾンビピグリン（首・肩・股関節ピボット＋金の剣）
+    const { piv: hPiv } = addHeadPivot(0.48, 0.48, 0.48, 0xe89eb0, 0, 1.32, 0, 0, 0.24, 0);
+    addBox(0.20, 0.14, 0.08, 0xd98a9a, 0, 0.18, 0.26, hPiv);
     addBox(0.48, 0.68, 0.26, 0x9c6a4a, 0, 0.98, 0);
     addBox(0.48, 0.24, 0.28, 0x5a7f3c, 0, 1.18, 0);
-    const rA = addBox(0.20, 0.20, 0.64, 0xe096a8, -0.34, 1.20, 0.22);
+    const rA = addLimbPivot(0.20, 0.64, 0.20, 0xe096a8, -0.34, 1.24, 0, 0, -0.28, 0, arms);
     const gSw = create3DToolMesh('golden_sword');
-    if (gSw) { gSw.position.set(0, -0.06, 0.34); gSw.rotation.x = 1.2; rA.add(gSw); }
-    addBox(0.20, 0.20, 0.64, 0x5d8c3e, 0.34, 1.20, 0.22);
-    legs.push(addBox(0.22, 0.64, 0.24, 0x7b4e33, -0.13, 0.32, 0), addBox(0.22, 0.64, 0.24, 0x5d8c3e, 0.13, 0.32, 0));
+    if (gSw) { gSw.position.set(0, -0.54, 0.22); gSw.rotation.x = 1.2; rA.piv.add(gSw); }
+    const lA = addLimbPivot(0.20, 0.64, 0.20, 0x5d8c3e,  0.34, 1.24, 0, 0, -0.28, 0, arms);
+    rA.piv.rotation.x = -Math.PI * 0.48; lA.piv.rotation.x = -Math.PI * 0.48;
+    addLimbPivot(0.22, 0.64, 0.24, 0x7b4e33, -0.13, 0.64, 0, 0, -0.32, 0, legs);
+    addLimbPivot(0.22, 0.64, 0.24, 0x5d8c3e,  0.13, 0.64, 0, 0, -0.32, 0, legs);
   }
-  return { root, parts, legs };
+  return { root, parts, legs, arms, headPivot };
 }
 
 function spawnMob(type, x, y, z) {
@@ -17620,7 +17724,16 @@ function spawnMob(type, x, y, z) {
   const model = buildMobModel(type); model.root.position.set(x, y, z); scene.add(model.root);
   const hb = new THREE.Mesh(new THREE.BoxGeometry(def.radius * 2.1, def.height, def.radius * 2.1), new THREE.MeshBasicMaterial({ visible: false }));
   hb.position.set(0, def.height / 2, 0); model.root.add(hb);
-  const mob = { type, name: def.name, hp: def.maxHP, maxHP: def.maxHP, hostile: def.hostile, speed: def.speed, height: def.height, radius: def.radius, x, y, z, vx: 0, vy: 0, vz: 0, yaw: Math.random() * Math.PI * 2, onGround: false, root: model.root, parts: model.parts, legs: model.legs, hitbox: hb, walkTime: 0, aiTimer: 0, panicTimer: 0, hurtFlashTimer: 0, attackCooldown: 1.2, fuseTimer: 0, sunBurnTimer: 0, fireTimer: 0, isBlocking: false, shieldDisabled: 0, strafeDir: 1, strafeTimer: 1.2 };
+  const initYaw = Math.random() * Math.PI * 2;
+  const mob = {
+    type, name: def.name, hp: def.maxHP, maxHP: def.maxHP, hostile: def.hostile, speed: def.speed,
+    height: def.height, radius: def.radius, x, y, z, visualY: y, vx: 0, vy: 0, vz: 0,
+    yaw: initYaw, visualYaw: initYaw, headYaw: 0, headPitch: 0, onGround: false,
+    root: model.root, parts: model.parts, legs: model.legs, arms: model.arms, headPivot: model.headPivot, hitbox: hb,
+    walkTime: 0, walkAmp: 0, idleTime: Math.random() * 10, attackAnim: 0,
+    aiTimer: 0, panicTimer: 0, hurtFlashTimer: 0, attackCooldown: 1.2, fuseTimer: 0,
+    sunBurnTimer: 0, fireTimer: 0, isBlocking: false, shieldDisabled: 0, strafeDir: 1, strafeTimer: 1.2
+  };
   hb.userData.mob = mob; mobs.push(mob); mobHitboxes.push(hb); return mob;
 }
 
@@ -17690,7 +17803,7 @@ function killMobWithDrops(mob, lootingLv = 0) {
   removeMob(mob);
 }
 
-function damageMobByAmount(mob, dmg, kbMult = 1.0, armorPiercePct = 0, fromPlayer = true) {
+function damageMobByAmount(mob, dmg, kbMult = 1.0, armorPiercePct = 0, fromPlayer = true, sourcePos = null) {
   if ((mob.invulnTimer || 0) > 0) return;
   mob.invulnTimer = 0.5;
   if (fromPlayer) mob._lastHitByPlayer = performance.now();
@@ -17711,9 +17824,15 @@ function damageMobByAmount(mob, dmg, kbMult = 1.0, armorPiercePct = 0, fromPlaye
   }
   mob.hp -= finalDmg; mob.hurtFlashTimer = 0.26;
   setMobEmissive(mob, 0xaa1111);
-  const dx = mob.x - player.x, dz = mob.z - player.z, len = Math.hypot(dx, dz) || 1;
-  if (mob.type !== 'shulker') {
-    mob.vx = (dx / len) * (5.2 * kbMult); mob.vz = (dz / len) * (5.2 * kbMult); mob.vy = 4.4; mob.onGround = false;
+  const sx = sourcePos ? sourcePos.x : player.x;
+  const sz = sourcePos ? sourcePos.z : player.z;
+  const dx = mob.x - sx, dz = mob.z - sz, len = Math.hypot(dx, dz) || 1;
+  if (mob.type === 'iron_golem') {
+    // Java版準拠：アイアンゴーレムはノックバック耐性100%（吹き飛ばずどっしり構える）
+    mob.vx *= 0.25; mob.vz *= 0.25;
+  } else if (mob.type !== 'shulker') {
+    mob.vx = (dx / len) * (5.2 * kbMult); mob.vz = (dz / len) * (5.2 * kbMult);
+    if (kbMult > 0) { mob.vy = 4.4; mob.onGround = false; }
   } else if (mob.hp > 0 && mob.hp <= mob.maxHP * 0.5 && Math.random() < 0.25) {
     for (let t = 0; t < 16; t++) {
       const tx = Math.floor(mob.x) + Math.floor(Math.random() * 17) - 8;
@@ -17721,13 +17840,21 @@ function damageMobByAmount(mob, dmg, kbMult = 1.0, armorPiercePct = 0, fromPlaye
       const tz = Math.floor(mob.z) + Math.floor(Math.random() * 17) - 8;
       if (getBlockNum(tx, ty, tz) === 0 && isSolidAt(tx, ty - 1, tz)) {
         spawnCritParticles(mob.x, mob.y + 0.5, mob.z, 10, true);
-        mob.x = tx + 0.5; mob.y = ty; mob.z = tz + 0.5;
+        mob.x = tx + 0.5; mob.y = ty; mob.visualY = ty; mob.z = tz + 0.5;
         playSound('portal'); break;
       }
     }
   }
-  if (!mob.hostile) { mob.panicTimer = 3.5; mob.yaw = Math.atan2(dx, dz); playSound(mob.type === 'villager' ? 'villager' : 'pig'); }
-  else playSound('mob_hit');
+  if (mob.type === 'iron_golem') {
+    playSound('stone');
+  } else if (mob.type === 'zombified_piglin') {
+    playSound('mob_hit');
+  } else if (!mob.hostile) {
+    mob.panicTimer = 3.5; mob.yaw = Math.atan2(dx, dz);
+    playSound(mob.type === 'villager' ? 'villager' : 'pig');
+  } else {
+    playSound('mob_hit');
+  }
   if (mob.hp <= 0) killMobWithDrops(mob);
 }
 
@@ -18022,6 +18149,13 @@ function findNearestDryShoreYaw(m) {
   return null;
 }
 
+function normalizeAngleDiff(a) {
+  let d = a;
+  while (d > Math.PI) d -= Math.PI * 2;
+  while (d < -Math.PI) d += Math.PI * 2;
+  return d;
+}
+
 function updateMobs(dt) {
   for (let i = mobs.length - 1; i >= 0; i--) {
     const m = mobs[i], distP = Math.hypot(player.x - m.x, player.z - m.z);
@@ -18030,6 +18164,8 @@ function updateMobs(dt) {
     if ((m.invulnTimer || 0) > 0) m.invulnTimer = Math.max(0, m.invulnTimer - dt);
     if (m.hurtFlashTimer > 0 && (m.hurtFlashTimer -= dt) <= 0) setMobEmissive(m, 0x000000);
     if (m.attackCooldown > 0) m.attackCooldown -= dt;
+    if ((m.attackAnim || 0) > 0) m.attackAnim = Math.max(0, m.attackAnim - dt * (m.type === 'iron_golem' ? 2.1 : 3.2));
+    m.idleTime = (m.idleTime || 0) + dt;
 
     // マグマ・炎上・日光炎上
     const mInLava = isEntityInLava(m.x, m.y, m.z, m.height), mInWater = isWaterNum(getBlockNum(Math.floor(m.x), Math.floor(m.y + 0.05), Math.floor(m.z))) || isWaterNum(getBlockNum(Math.floor(m.x), Math.floor(m.y + 0.35), Math.floor(m.z)));
@@ -18052,6 +18188,8 @@ function updateMobs(dt) {
     let moveSpd = 0;
     let moveYaw = m.yaw;
     let lookYaw = null;
+    let lookTargetPos = null;
+    let isAimingBow = false;
     const canAggroPlayer = (gameMode !== 'creative' && !deathScreenOpen);
 
     if (m.type === 'shulker') {
@@ -18081,8 +18219,19 @@ function updateMobs(dt) {
     } else if (m.type === 'villager') {
       const hx = (typeof m.homeX === 'number') ? m.homeX : -3;
       const hz = (typeof m.homeZ === 'number') ? m.homeZ : 5;
-      if (distP < 4.5) { m.yaw = Math.atan2(player.x - m.x, player.z - m.z); lookYaw = m.yaw; }
-      else { if ((m.aiTimer -= dt) <= 0) { m.aiTimer = 2.5 + Math.random() * 3; m.yaw = Math.hypot(hx - m.x, hz - m.z) > 14 ? Math.atan2(hx - m.x, hz - m.z) : Math.random() * Math.PI * 2; m.isWalking = Math.random() < 0.55; } moveSpd = m.isWalking ? m.speed : 0; moveYaw = m.yaw; }
+      if (distP < 5.0) {
+        lookYaw = Math.atan2(player.x - m.x, player.z - m.z);
+        lookTargetPos = { x: player.x, y: player.y + 1.62, z: player.z };
+        moveSpd = 0;
+      } else {
+        if ((m.aiTimer -= dt) <= 0) {
+          m.aiTimer = 2.8 + Math.random() * 3.5;
+          m.yaw = Math.hypot(hx - m.x, hz - m.z) > 14 ? Math.atan2(hx - m.x, hz - m.z) : Math.random() * Math.PI * 2;
+          m.isWalking = Math.random() < 0.52;
+        }
+        moveSpd = m.isWalking ? m.speed : 0;
+        moveYaw = m.yaw;
+      }
     } else if (m.type === 'iron_golem') {
       // 村の守護者：敵対モブを優先的に攻撃、プレイヤーに攻撃された場合のみ反撃
       let targetMob = null, bestD = 16;
@@ -18093,19 +18242,29 @@ function updateMobs(dt) {
         }
       }
       if (targetMob) {
-        m.yaw = Math.atan2(targetMob.x - m.x, targetMob.z - m.z); lookYaw = m.yaw; moveYaw = m.yaw;
-        moveSpd = bestD > 2.0 ? m.speed * 1.15 : 0;
-        if (bestD < 2.4 && m.attackCooldown <= 0) {
-          m.attackCooldown = 1.1;
-          damageMobByAmount(targetMob, 14, 1.4, 0, false);
-          targetMob.vy = 7.2; targetMob.onGround = false;
+        const toT = Math.atan2(targetMob.x - m.x, targetMob.z - m.z);
+        lookYaw = toT;
+        lookTargetPos = { x: targetMob.x, y: targetMob.y + targetMob.height * 0.78, z: targetMob.z };
+        m.yaw = (m.avoidTimer > 0 && m.avoidYaw !== undefined) ? m.avoidYaw : toT;
+        moveYaw = m.yaw;
+        moveSpd = bestD > 1.9 ? m.speed * 1.12 : 0;
+        if (bestD < 2.55 && Math.abs(targetMob.y - m.y) < 2.5 && m.attackCooldown <= 0) {
+          m.attackCooldown = 1.15;
+          m.attackAnim = 1.0;
+          damageMobByAmount(targetMob, 14, 1.4, 0, false, { x: m.x, z: m.z });
+          targetMob.vy = 7.4; targetMob.onGround = false;
           playSound('mob_hit');
         }
       } else if (m.provoked && canAggroPlayer && distP < 24) {
-        m.yaw = Math.atan2(player.x - m.x, player.z - m.z); lookYaw = m.yaw; moveYaw = m.yaw;
-        moveSpd = distP > 2.1 ? m.speed * 1.15 : 0;
-        if (distP < 2.5 && Math.abs(player.y - m.y) < 2.4 && m.attackCooldown <= 0) {
-          m.attackCooldown = 1.1;
+        const toP = Math.atan2(player.x - m.x, player.z - m.z);
+        lookYaw = toP;
+        lookTargetPos = { x: player.x, y: player.y + 1.62, z: player.z };
+        m.yaw = (m.avoidTimer > 0 && m.avoidYaw !== undefined) ? m.avoidYaw : toP;
+        moveYaw = m.yaw;
+        moveSpd = distP > 2.0 ? m.speed * 1.12 : 0;
+        if (distP < 2.65 && Math.abs(player.y - m.y) < 2.5 && m.attackCooldown <= 0) {
+          m.attackCooldown = 1.15;
+          m.attackAnim = 1.0;
           damagePlayer(10, { x: m.x, z: m.z }, false);
           player.vy = 8.2; player.onGround = false;
           playSound('mob_hit');
@@ -18114,34 +18273,45 @@ function updateMobs(dt) {
         const hx = (typeof m.homeX === 'number') ? m.homeX : m.x;
         const hz = (typeof m.homeZ === 'number') ? m.homeZ : m.z;
         if ((m.aiTimer -= dt) <= 0) {
-          m.aiTimer = 3.0 + Math.random() * 3.5;
+          m.aiTimer = 3.6 + Math.random() * 4.2;
           m.yaw = Math.hypot(hx - m.x, hz - m.z) > 16 ? Math.atan2(hx - m.x, hz - m.z) : Math.random() * Math.PI * 2;
-          m.isWalking = Math.random() < 0.55;
+          m.isWalking = Math.random() < 0.48;
         }
-        moveSpd = m.isWalking ? m.speed * 0.7 : 0; moveYaw = m.yaw;
+        if (distP < 7.0) {
+          lookTargetPos = { x: player.x, y: player.y + 1.62, z: player.z };
+          if (!m.isWalking) lookYaw = Math.atan2(player.x - m.x, player.z - m.z);
+        }
+        moveSpd = m.isWalking ? m.speed * 0.68 : 0;
+        moveYaw = m.yaw;
       }
     } else if (m.type === 'zombified_piglin') {
       if ((m.angerTimer || 0) > 0) { m.angerTimer -= dt; if (m.angerTimer <= 0) m.provoked = false; }
       if (m.provoked && canAggroPlayer && distP < 32) {
-        m.yaw = Math.atan2(player.x - m.x, player.z - m.z); lookYaw = m.yaw; moveYaw = m.yaw;
+        const toP = Math.atan2(player.x - m.x, player.z - m.z);
+        lookYaw = toP;
+        lookTargetPos = { x: player.x, y: player.y + 1.62, z: player.z };
+        m.yaw = (m.avoidTimer > 0 && m.avoidYaw !== undefined) ? m.avoidYaw : toP;
+        moveYaw = m.yaw;
         moveSpd = distP > 1.55 ? m.speed * 1.25 : 0;
         if (distP < 2.0 && Math.abs(player.y - m.y) < 1.9 && m.attackCooldown <= 0) {
           m.attackCooldown = 0.95;
+          m.attackAnim = 1.0;
           damagePlayer(6, { x: m.x, z: m.z }, false);
           playSound('mob_hit');
         }
       } else {
-        if ((m.aiTimer -= dt) <= 0) { m.aiTimer = 2.0 + Math.random() * 3.0; m.yaw = Math.random() * Math.PI * 2; m.isWalking = Math.random() < 0.5; }
+        if ((m.aiTimer -= dt) <= 0) { m.aiTimer = 2.4 + Math.random() * 3.2; m.yaw = Math.random() * Math.PI * 2; m.isWalking = Math.random() < 0.48; }
         moveSpd = m.isWalking ? m.speed * 0.55 : 0; moveYaw = m.yaw;
       }
     } else if (m.type === 'pvp_bot') {
       if (m.shieldDisabled > 0) m.shieldDisabled = Math.max(0, m.shieldDisabled - dt);
       const toP = Math.atan2(player.x - m.x, player.z - m.z);
       m.yaw = toP; lookYaw = toP; moveYaw = toP;
+      lookTargetPos = { x: player.x, y: player.y + 1.62, z: player.z };
       moveSpd = distP > 1.7 ? m.speed : 0;
       if ((m.strafeTimer -= dt) <= 0) { m.strafeTimer = 0.8 + Math.random() * 1.4; m.strafeDir = Math.random() < 0.5 ? 1 : -1; m.isBlocking = (m.shieldDisabled <= 0) && distP < 7.0 && Math.random() < 0.45; }
       const shM = m.root.userData.botShield;
-      if (shM) { shM.visible = m.shieldDisabled <= 0; shM.position.x = m.isBlocking ? -0.12 : 0.10; shM.position.z = m.isBlocking ? 0.36 : 0.22; }
+      if (shM) { shM.visible = m.shieldDisabled <= 0; shM.position.x = m.isBlocking ? -0.10 : 0.10; shM.position.z = m.isBlocking ? 0.34 : 0.22; }
       if (distP < 6.5 && distP > 1.8 && !isEntityInCobweb(m.x, m.y, m.z, m.height)) {
         const fwd = distP > 2.8 ? 1.0 : 0.15;
         const st = (m.strafeDir || 1) * 0.75;
@@ -18149,7 +18319,7 @@ function updateMobs(dt) {
         moveSpd = m.speed * 0.92;
       }
       if (distP < 2.2 && Math.abs(player.y - m.y) < 1.8 && m.attackCooldown <= 0) {
-        m.attackCooldown = 1.05; m.isBlocking = false;
+        m.attackCooldown = 1.05; m.attackAnim = 1.0; m.isBlocking = false;
         const axeBreak = playerBlocking && Math.random() < 0.35;
         damagePlayer(axeBreak ? 5 : 4, { x: m.x, z: m.z }, axeBreak); playSound('mob_hit');
       }
@@ -18159,6 +18329,7 @@ function updateMobs(dt) {
       if (canAggroPlayer && !spiderNeutral && distP < aggroRange) {
         const toP = Math.atan2(player.x - m.x, player.z - m.z);
         lookYaw = toP;
+        lookTargetPos = { x: player.x, y: player.y + 1.62, z: player.z };
         m.yaw = (m.avoidTimer > 0 && m.avoidYaw !== undefined) ? m.avoidYaw : toP;
         moveYaw = m.yaw;
         moveSpd = (distP > 1.15) ? m.speed : 0;
@@ -18175,12 +18346,12 @@ function updateMobs(dt) {
             m.fuseTimer = 0; m.root.scale.set(1, 1, 1); setMobEmissive(m, 0x000000);
           }
         } else if (m.type === 'skeleton') {
+          isAimingBow = true;
           if ((m.strafeTimer = (m.strafeTimer || 0) - dt) <= 0) {
             m.strafeTimer = 1.2 + Math.random() * 1.2;
             m.strafeDir = Math.random() < 0.5 ? 1 : -1;
           }
           if (distP < 11.5 && m.avoidTimer <= 0) {
-            // Java版準拠: 近すぎたら後退＋横移動、中距離は横移動で引き撃ち（脚アニメも自然に連動）
             const back = distP < 4.8 ? -0.85 : (distP > 9.0 ? 0.45 : 0.0);
             const st = (m.strafeDir || 1) * 0.85;
             moveYaw = toP + Math.atan2(st, back);
@@ -18188,13 +18359,13 @@ function updateMobs(dt) {
           }
           if (distP < 15.5 && m.attackCooldown <= 0) {
             m.attackCooldown = 2.0;
+            m.attackAnim = 0.6;
             const dx = player.x - m.x, dy = (player.y + 1.15) - (m.y + 1.35), dz = player.z - m.z;
             const dL = Math.hypot(dx, dy, dz) || 1;
             const arcUp = Math.min(0.18, distP * 0.012);
             shootArrow(m.x, m.y + 1.35, m.z, dx / dL, (dy / dL) + arcUp, dz / dL, false);
           }
         } else if (m.type === 'spider') {
-          // Java版準拠: クモは2〜4.2ブロック距離でプレイヤーへ飛びかかる
           if (m.onGround && distP > 2.0 && distP < 4.2 && m.leapCooldown <= 0 && Math.abs(player.y - m.y) < 2.2) {
             m.leapCooldown = 2.4;
             m.vy = 5.4;
@@ -18206,14 +18377,14 @@ function updateMobs(dt) {
             m.attackCooldown = 1.0; damagePlayer(2, { x: m.x, z: m.z }, false); playSound('zombie');
           }
         } else if (distP < 1.55 && Math.abs(player.y - m.y) < 1.6 && m.attackCooldown <= 0) {
-          m.attackCooldown = 1.0; damagePlayer(3, { x: m.x, z: m.z }, false); playSound('zombie');
+          m.attackCooldown = 1.0; m.attackAnim = 1.0; damagePlayer(3, { x: m.x, z: m.z }, false); playSound('zombie');
         }
       } else {
         if (m.type === 'creeper' && m.fuseTimer > 0 && !m.forcedFuse) { m.fuseTimer = 0; m.root.scale.set(1, 1, 1); setMobEmissive(m, 0x000000); }
         if ((m.aiTimer -= dt) <= 0) {
-          m.aiTimer = 2.2 + Math.random() * 3.5;
+          m.aiTimer = 2.4 + Math.random() * 3.5;
           m.yaw = Math.random() * Math.PI * 2;
-          m.isWalking = Math.random() < 0.55;
+          m.isWalking = Math.random() < 0.52;
         }
         moveYaw = m.yaw;
         moveSpd = m.isWalking ? m.speed * 0.45 : 0;
@@ -18221,15 +18392,29 @@ function updateMobs(dt) {
     } else {
       const holdingWheat = slots[selectedSlot] && slots[selectedSlot].id === 'wheat';
       if (m.panicTimer > 0) { m.panicTimer -= dt; moveYaw = m.yaw; moveSpd = m.speed * 1.75; }
-      else if (m.type === 'sheep' && holdingWheat && distP < 10.0) { m.yaw = Math.atan2(player.x - m.x, player.z - m.z); moveYaw = m.yaw; lookYaw = m.yaw; moveSpd = distP > 2.0 ? m.speed : 0; }
-      else { if ((m.aiTimer -= dt) <= 0) { m.aiTimer = 2 + Math.random() * 3.5; m.yaw = Math.random() * Math.PI * 2; m.isWalking = Math.random() < 0.65; } moveYaw = m.yaw; moveSpd = m.isWalking ? m.speed : 0; }
+      else if (m.type === 'sheep' && holdingWheat && distP < 10.0) {
+        m.yaw = Math.atan2(player.x - m.x, player.z - m.z);
+        moveYaw = m.yaw; lookYaw = m.yaw;
+        lookTargetPos = { x: player.x, y: player.y + 1.62, z: player.z };
+        moveSpd = distP > 2.0 ? m.speed : 0;
+      } else {
+        if ((m.aiTimer -= dt) <= 0) { m.aiTimer = 2.4 + Math.random() * 3.6; m.yaw = Math.random() * Math.PI * 2; m.isWalking = Math.random() < 0.60; }
+        if (distP < 5.5 && !m.isWalking) lookTargetPos = { x: player.x, y: player.y + 1.62, z: player.z };
+        moveYaw = m.yaw; moveSpd = m.isWalking ? m.speed * 0.85 : 0;
+      }
+    }
+
+    // 壁迂回タイマーが有効な間は全モブで迂回方向を維持（壁張り付き・ガクガク防止）
+    if (m.avoidTimer > 0 && m.avoidYaw !== undefined && moveSpd > 0) {
+      moveYaw = m.avoidYaw;
+      m.yaw = m.avoidYaw;
     }
 
     // 震え防止タイマー（毎フレームの方向転換・振動を完全抑制）
     if ((m.turnCooldown || 0) > 0) m.turnCooldown = Math.max(0, m.turnCooldown - dt);
     if ((m.shoreScanCooldown || 0) > 0) m.shoreScanCooldown = Math.max(0, m.shoreScanCooldown - dt);
 
-    // 水・マグマ回避AI：クールダウン付きで滑らかに進路変更（60Hz振動を防止）
+    // 水・マグマ回避AI：moveYawも確実に更新して水辺のガクガク振動を防止
     if (mInWater) {
       if ((m.shoreScanCooldown || 0) <= 0) {
         m.shoreScanCooldown = 0.45;
@@ -18238,23 +18423,28 @@ function updateMobs(dt) {
       }
       if (m.cachedShoreYaw !== undefined && m.cachedShoreYaw !== null) {
         m.yaw = m.cachedShoreYaw;
+        moveYaw = m.cachedShoreYaw;
         moveSpd = Math.max(moveSpd, m.speed * 1.02);
       }
     } else if (moveSpd > 0) {
       m.cachedShoreYaw = null;
-      const lx1 = m.x + Math.sin(m.yaw) * 0.85, lz1 = m.z + Math.cos(m.yaw) * 0.85;
-      const lx2 = m.x + Math.sin(m.yaw) * 1.65, lz2 = m.z + Math.cos(m.yaw) * 1.65;
+      const lx1 = m.x + Math.sin(moveYaw) * 0.85, lz1 = m.z + Math.cos(moveYaw) * 0.85;
+      const lx2 = m.x + Math.sin(moveYaw) * 1.65, lz2 = m.z + Math.cos(moveYaw) * 1.65;
       if (isWaterOrLavaAt(lx1, m.y, lz1) || isWaterOrLavaAt(lx2, m.y, lz2)) {
         if ((m.turnCooldown || 0) <= 0) {
-          const dry = pickDryYaw(m, m.yaw);
+          const dry = pickDryYaw(m, moveYaw);
           m.turnCooldown = 0.75;
           if (dry.found) {
             m.yaw = dry.yaw;
-            if (!m.hostile || m.type === 'villager') m.aiTimer = Math.max(m.aiTimer, 1.8);
+            moveYaw = dry.yaw;
+            m.avoidYaw = dry.yaw;
+            m.avoidTimer = 0.85;
+            if (!m.hostile || m.type === 'villager' || m.type === 'iron_golem') m.aiTimer = Math.max(m.aiTimer, 1.8);
           } else {
             moveSpd = 0;
             m.vx *= 0.25; m.vz *= 0.25;
             m.yaw += Math.PI * (0.75 + Math.random() * 0.5);
+            moveYaw = m.yaw;
           }
         } else {
           moveSpd = 0;
@@ -18270,7 +18460,8 @@ function updateMobs(dt) {
     } else m._magmaTick = 0;
     const mHeadWater = isWaterNum(getBlockNum(Math.floor(m.x), Math.floor(m.y + m.height * 0.85), Math.floor(m.z)));
     const isUndeadMob = (m.type === 'zombie' || m.type === 'skeleton');
-    if (mHeadWater && !isUndeadMob && m.type !== 'shulker') {
+    // Java版準拠：アイアンゴーレム・アンデッド・シュルカーは溺死しない
+    if (mHeadWater && !isUndeadMob && m.type !== 'shulker' && m.type !== 'iron_golem') {
       m._airTimer = (m._airTimer === undefined ? 15.0 : m._airTimer) - dt;
       if (m._airTimer <= 0) { m._airTimer = 1.0; damageMobByAmount(m, 2, 0.0, 0, false); if (m.hp <= 0) continue; }
     } else m._airTimer = 15.0;
@@ -18286,7 +18477,7 @@ function updateMobs(dt) {
           if (zd < zDist) { zDist = zd; nearestZ = om; }
         }
       }
-      if (nearestZ) { moveYaw = Math.atan2(m.x - nearestZ.x, m.z - nearestZ.z); moveSpd = m.speed * 1.45; }
+      if (nearestZ) { moveYaw = Math.atan2(m.x - nearestZ.x, m.z - nearestZ.z); lookYaw = moveYaw; moveSpd = m.speed * 1.45; }
     }
     if (m.type === 'sheep' && m.sheared) {
       m._grazeTimer = (m._grazeTimer || 0) + dt;
@@ -18303,21 +18494,44 @@ function updateMobs(dt) {
     if ((m.type === 'sheep' || m.type === 'pig') && distP < 10.0 && distP > 2.2) {
       const hTempt = slots[selectedSlot];
       const wantsFollow = (m.type === 'sheep' && hTempt && hTempt.id === 'wheat') || (m.type === 'pig' && hTempt && (hTempt.id === 'apple' || hTempt.id === 'wheat'));
-      if (wantsFollow) { moveYaw = Math.atan2(player.x - m.x, player.z - m.z); lookYaw = moveYaw; moveSpd = m.speed * 1.1; }
+      if (wantsFollow) {
+        moveYaw = Math.atan2(player.x - m.x, player.z - m.z);
+        lookYaw = moveYaw;
+        lookTargetPos = { x: player.x, y: player.y + 1.62, z: player.z };
+        moveSpd = m.speed * 1.1;
+      }
     }
     if (isTouchingCactus(m.x, m.y, m.z, m.radius, m.height)) {
       m._cactusTick = (m._cactusTick || 0) + dt;
       if (m._cactusTick >= 0.5) { m._cactusTick = 0; damageMobByAmount(m, 1, 0.35, 0, false); if (m.hp <= 0) continue; }
     } else m._cactusTick = 0;
+
+    // モブ同士の重なり防止（ソフト押し出し）
+    let sepX = 0, sepZ = 0;
+    for (let j = 0; j < mobs.length; j++) {
+      if (i === j) continue;
+      const om = mobs[j];
+      if (!om || Math.abs(om.y - m.y) > 1.8) continue;
+      const minDist = (m.radius + om.radius) * 0.92;
+      const dxS = m.x - om.x, dzS = m.z - om.z;
+      const dSq = dxS * dxS + dzS * dzS;
+      if (dSq > 0.0001 && dSq < minDist * minDist) {
+        const dS = Math.sqrt(dSq);
+        const push = (minDist - dS) / minDist;
+        sepX += (dxS / dS) * push * 1.8;
+        sepZ += (dzS / dS) * push * 1.8;
+      }
+    }
+
     const inWeb = (m.type !== 'spider') && isEntityInCobweb(m.x, m.y, m.z, m.height);
     const slowMult = (m.slowTimer > 0) ? 0.40 : 1.0;
     const webMult = (inWeb ? 0.25 : (mInLava ? 0.48 : (mInWater ? 0.80 : 1.0))) * slowMult;
     const flow = getWaterFlowVector(Math.floor(m.x), Math.floor(m.y + 0.2), Math.floor(m.z));
-    const accelMob = m.onGround ? 9.5 : 3.2;
-    m.vx += (Math.sin(moveYaw) * moveSpd * webMult + flow.x * 2.0 - m.vx) * Math.min(1, dt * accelMob);
-    m.vz += (Math.cos(moveYaw) * moveSpd * webMult + flow.z * 2.0 - m.vz) * Math.min(1, dt * accelMob);
-    if (Math.abs(m.vx) < 0.025 && moveSpd === 0) m.vx = 0;
-    if (Math.abs(m.vz) < 0.025 && moveSpd === 0) m.vz = 0;
+    const accelMob = m.onGround ? (m.type === 'iron_golem' ? 7.0 : 9.5) : 3.2;
+    m.vx += (Math.sin(moveYaw) * moveSpd * webMult + flow.x * 2.0 + sepX - m.vx) * Math.min(1, dt * accelMob);
+    m.vz += (Math.cos(moveYaw) * moveSpd * webMult + flow.z * 2.0 + sepZ - m.vz) * Math.min(1, dt * accelMob);
+    if (Math.abs(m.vx) < 0.025 && moveSpd === 0 && Math.abs(sepX) < 0.01) m.vx = 0;
+    if (Math.abs(m.vz) < 0.025 && moveSpd === 0 && Math.abs(sepZ) < 0.01) m.vz = 0;
     m.vy -= (inWeb ? 4.0 : (mInWater ? 6.5 : 24)) * dt;
     if (inWeb && m.vy < -0.5) m.vy = -0.5;
 
@@ -18326,6 +18540,8 @@ function updateMobs(dt) {
       unstuckMobFromBlocks(m);
     }
 
+    // アイアンゴーレムはJava版準拠でステップ高さ1.0（1ブロック段差をぴょんぴょん跳ねずに滑らかに登る）
+    const stepH = (m.type === 'iron_golem') ? 1.04 : 0.52;
     const tryX = m.x + m.vx * dt, tryZ = m.z + m.vz * dt;
     const allowWaterStep = mInWater || m.hurtFlashTimer > 0;
     const waterBlockX = !allowWaterStep && Math.abs(m.vx) > 0.05 && isWaterOrLavaAt(tryX + Math.sign(m.vx) * (m.radius + 0.25), m.y, m.z);
@@ -18333,36 +18549,37 @@ function updateMobs(dt) {
     let blockedX = false, blockedZ = false;
     if (waterBlockX) {
       m.vx = 0;
-      if ((m.turnCooldown || 0) <= 0) { m.yaw += Math.PI * 0.65; m.turnCooldown = 0.75; }
+      if ((m.turnCooldown || 0) <= 0) { m.yaw += Math.PI * 0.65; m.avoidYaw = m.yaw; m.avoidTimer = 0.7; m.turnCooldown = 0.75; }
     } else if (!mobCollidesAABB(tryX, m.y, m.z, m.radius, m.height)) {
       m.x = tryX;
-    } else if ((m.onGround || mInWater) && !mobCollidesAABB(tryX, m.y + 0.52, m.z, m.radius, m.height)) {
-      m.x = tryX; m.y += 0.52;
+    } else if ((m.onGround || mInWater) && !mobCollidesAABB(tryX, m.y + stepH, m.z, m.radius, m.height)) {
+      m.x = tryX;
+      const supStepX = findMobSupportY(tryX, m.y + stepH, m.z, m.radius);
+      m.y = (isFinite(supStepX) && supStepX > m.y) ? supStepX + 0.001 : m.y + stepH;
     } else { blockedX = true; }
 
     if (waterBlockZ) {
       m.vz = 0;
-      if ((m.turnCooldown || 0) <= 0) { m.yaw += Math.PI * 0.65; m.turnCooldown = 0.75; }
+      if ((m.turnCooldown || 0) <= 0) { m.yaw += Math.PI * 0.65; m.avoidYaw = m.yaw; m.avoidTimer = 0.7; m.turnCooldown = 0.75; }
     } else if (!mobCollidesAABB(m.x, m.y, tryZ, m.radius, m.height)) {
       m.z = tryZ;
-    } else if ((m.onGround || mInWater) && !mobCollidesAABB(m.x, m.y + 0.52, tryZ, m.radius, m.height)) {
-      m.z = tryZ; m.y += 0.52;
+    } else if ((m.onGround || mInWater) && !mobCollidesAABB(m.x, m.y + stepH, tryZ, m.radius, m.height)) {
+      m.z = tryZ;
+      const supStepZ = findMobSupportY(m.x, m.y + stepH, tryZ, m.radius);
+      m.y = (isFinite(supStepZ) && supStepZ > m.y) ? supStepZ + 0.001 : m.y + stepH;
     } else { blockedZ = true; }
 
     if (blockedX || blockedZ) {
       const jumpX = blockedX ? tryX : m.x, jumpZ = blockedZ ? tryZ : m.z;
       if (m.type === 'spider') {
-        // Java版クモの壁登り（約2.0m/sで滑らかに登る）
         m.vy = Math.max(m.vy, 2.2); m.onGround = false;
-      } else if ((m.onGround || mInWater) && !mobCollidesAABB(jumpX, m.y + 1.08, jumpZ, m.radius, m.height) && !mobCollidesAABB(m.x, m.y + 1.08, m.z, m.radius, m.height)) {
-        // 1ブロック段差を確実に乗り越えるジャンプ＋前進推進
+      } else if (m.type !== 'iron_golem' && (m.onGround || mInWater) && !mobCollidesAABB(jumpX, m.y + 1.08, jumpZ, m.radius, m.height) && !mobCollidesAABB(m.x, m.y + 1.08, m.z, m.radius, m.height)) {
         m.vy = 8.4; m.onGround = false;
         m.vx = Math.sin(moveYaw) * Math.max(moveSpd, 1.8);
         m.vz = Math.cos(moveYaw) * Math.max(moveSpd, 1.8);
       } else {
         if (blockedX) m.vx = 0;
         if (blockedZ) m.vz = 0;
-        // 2ブロック以上の壁にぶつかったら左右の空いている方向へ自動迂回（壁押し張り付き防止）
         if ((m.turnCooldown || 0) <= 0) {
           const baseY = moveYaw;
           const tryAngles = [Math.PI * 0.45, -Math.PI * 0.45, Math.PI * 0.72, -Math.PI * 0.72];
@@ -18380,10 +18597,10 @@ function updateMobs(dt) {
       }
     }
 
-    // 水面での上下バウンド振動を防ぐ滑らかな浮力補間（Java 1.13+ アンデッドは水中で沈む）
+    // 水面での上下バウンド振動を防ぐ滑らかな浮力補間（Java 1.13+ アンデッド・ゴーレムは水中で沈む）
     if (mInWater) {
       const subWater = isWaterNum(getBlockNum(Math.floor(m.x), Math.floor(m.y + 0.35), Math.floor(m.z)));
-      const targetVy = isUndeadMob ? -1.4 : (subWater ? 2.4 : 0.15);
+      const targetVy = (isUndeadMob || m.type === 'iron_golem') ? -1.4 : (subWater ? 2.4 : 0.15);
       m.vy += (targetVy - m.vy) * Math.min(1, dt * 6.5);
       m.fallStartY = null;
     }
@@ -18399,7 +18616,7 @@ function updateMobs(dt) {
       const supY = findMobSupportY(m.x, m.y, m.z, m.radius);
       m.y = isFinite(supY) ? supY + 0.001 : Math.floor(m.y) + 0.001;
       m.vy = 0; m.onGround = true;
-      if (m.fallStartY !== null && m.fallStartY !== undefined) {
+      if (m.type !== 'iron_golem' && m.fallStartY !== null && m.fallStartY !== undefined) {
         const fDist = m.fallStartY - m.y;
         if (fDist > 3.0) {
           const fDmg = Math.ceil(fDist - 3.0);
@@ -18414,21 +18631,110 @@ function updateMobs(dt) {
       m.y = nextY; m.onGround = false;
     }
 
-    // 滑らかな向き補間（visualYaw）＆4足対角線歩行（トロット）
-    const targetVisualYaw = (lookYaw !== null && m.avoidTimer <= 0) ? lookYaw : moveYaw;
-    if (m.visualYaw === undefined) m.visualYaw = targetVisualYaw;
-    let yawDiff = ((targetVisualYaw - m.visualYaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
-    m.visualYaw += yawDiff * Math.min(1, dt * 9.0);
+    // 滑らかなY補間（段差ステップアップ時の瞬間ワープを防止）
+    if (m.visualY === undefined) m.visualY = m.y;
+    if (Math.abs(m.y - m.visualY) > 2.2) m.visualY = m.y;
+    else m.visualY += (m.y - m.visualY) * Math.min(1, dt * 16.0);
 
+    // 滑らかな向き補間（正しい角度正規化で360度スピンを完全防止）
     const spd = Math.hypot(m.vx, m.vz);
-    m.walkAmp = (m.walkAmp || 0) + ((spd > 0.16 ? 1 : 0) - (m.walkAmp || 0)) * Math.min(1, dt * 9.5);
-    if (spd > 0.10) m.walkTime += dt * Math.min(spd, 5.0) * 3.6;
-    const isQuad = (m.legs.length === 4);
-    m.legs.forEach((leg, idx) => {
-      const phase = isQuad ? ((idx === 0 || idx === 3) ? 0 : Math.PI) : ((idx % 2 === 0) ? 0 : Math.PI);
-      leg.rotation.x = Math.sin(m.walkTime + phase) * 0.58 * m.walkAmp;
-    });
-    m.root.position.set(m.x, m.y, m.z);
+    const bodyTargetYaw = (spd > 0.18 && (m.type !== 'skeleton' && m.type !== 'pvp_bot'))
+      ? Math.atan2(m.vx, m.vz)
+      : ((lookYaw !== null && m.avoidTimer <= 0) ? lookYaw : moveYaw);
+    if (m.visualYaw === undefined) m.visualYaw = bodyTargetYaw;
+    const yawDiff = normalizeAngleDiff(bodyTargetYaw - m.visualYaw);
+    const turnRate = (m.type === 'iron_golem') ? 5.5 : 8.5;
+    m.visualYaw = normalizeAngleDiff(m.visualYaw + yawDiff * Math.min(1, dt * turnRate));
+
+    // 首（頭）の独立視線トラッキング（本家Java版のように近くにいる対象を見る）
+    if (m.headPivot) {
+      let targetHeadYaw = 0, targetHeadPitch = 0;
+      if (lookTargetPos) {
+        const worldLookYaw = Math.atan2(lookTargetPos.x - m.x, lookTargetPos.z - m.z);
+        targetHeadYaw = Math.max(-0.78, Math.min(0.78, normalizeAngleDiff(worldLookYaw - m.visualYaw)));
+        const hDist = Math.hypot(lookTargetPos.x - m.x, lookTargetPos.z - m.z) || 0.01;
+        const headWorldY = m.y + m.height * 0.82;
+        targetHeadPitch = Math.max(-0.52, Math.min(0.52, -Math.atan2(lookTargetPos.y - headWorldY, hDist)));
+      }
+      m.headYaw = (m.headYaw || 0) + (targetHeadYaw - (m.headYaw || 0)) * Math.min(1, dt * 9.0);
+      m.headPitch = (m.headPitch || 0) + (targetHeadPitch - (m.headPitch || 0)) * Math.min(1, dt * 9.0);
+      m.headPivot.rotation.order = 'YXZ';
+      m.headPivot.rotation.y = m.headYaw;
+      m.headPivot.rotation.x = m.headPitch;
+    }
+
+    // 歩行サイクル＆種別ごとの自然な四肢アニメーション
+    const targetAmp = spd > 0.14 ? Math.min(1, spd / Math.max(1.2, m.speed * 0.75)) : 0;
+    m.walkAmp = (m.walkAmp || 0) + (targetAmp - (m.walkAmp || 0)) * Math.min(1, dt * 9.0);
+    const cadence = (m.type === 'iron_golem') ? 2.5 : (m.type === 'spider' ? 6.2 : (m.legs.length === 4 ? 4.4 : 3.5));
+    if (spd > 0.08) m.walkTime += dt * Math.min(spd, 5.0) * cadence;
+
+    const swingBase = Math.sin(m.walkTime);
+    if (m.type === 'spider') {
+      // クモ：8本脚の交互ワシャワシャ歩行
+      m.legs.forEach((leg, idx) => {
+        const side = leg.userData.side || ((idx % 2 === 0) ? -1 : 1);
+        const pair = Math.floor(idx / 2);
+        const phase = ((pair + (side > 0 ? 1 : 0)) % 2 === 0) ? 0 : Math.PI;
+        const s = Math.sin(m.walkTime + phase) * m.walkAmp;
+        const c = Math.max(0, Math.cos(m.walkTime + phase)) * m.walkAmp;
+        leg.rotation.y = (leg.userData.baseYaw || 0) + s * 0.34;
+        leg.rotation.z = (leg.userData.baseRoll || 0) + side * c * 0.24;
+      });
+    } else if (m.type === 'iron_golem') {
+      // アイアンゴーレム：重厚な大股歩行＋逆位相の大きな腕振り＋両腕叩き上げ攻撃モーション
+      if (m.legs.length === 2) {
+        m.legs[0].rotation.x =  swingBase * 0.50 * m.walkAmp;
+        m.legs[1].rotation.x = -swingBase * 0.50 * m.walkAmp;
+      }
+      if (m.arms && m.arms.length === 2) {
+        if ((m.attackAnim || 0) > 0) {
+          const slam = Math.sin(m.attackAnim * Math.PI);
+          m.arms[0].rotation.x = -2.05 * slam;
+          m.arms[1].rotation.x = -2.05 * slam;
+        } else {
+          const idleArm = Math.sin(m.idleTime * 1.6) * 0.03;
+          m.arms[0].rotation.x = -swingBase * 0.62 * m.walkAmp + idleArm;
+          m.arms[1].rotation.x =  swingBase * 0.62 * m.walkAmp - idleArm;
+        }
+      }
+      // 重たい巨体のわずかな左右揺れ
+      m.root.rotation.z = swingBase * 0.025 * m.walkAmp;
+    } else {
+      // 4足（ブタ・ヒツジ・クリーパー）は対角トロット、2足（村人・ゾンビ・スケルトン等）は交互歩行
+      const isQuad = (m.legs.length === 4);
+      const legMax = (m.type === 'creeper') ? 0.52 : (isQuad ? 0.56 : 0.60);
+      m.legs.forEach((leg, idx) => {
+        const phase = isQuad ? ((idx === 0 || idx === 3) ? 0 : Math.PI) : ((idx % 2 === 0) ? 0 : Math.PI);
+        leg.rotation.x = Math.sin(m.walkTime + phase) * legMax * m.walkAmp;
+      });
+      if (m.arms && m.arms.length === 2) {
+        const atkSwing = (m.attackAnim || 0) > 0 ? Math.sin(m.attackAnim * Math.PI) * 1.15 : 0;
+        const idleBreath = Math.sin(m.idleTime * 2.2) * 0.04;
+        if (m.type === 'zombie' || m.type === 'zombified_piglin') {
+          // ゾンビ系：両腕を前に突き出しつつ軽く揺れる＋攻撃時振り下ろし
+          m.arms[0].rotation.x = -Math.PI * 0.48 + idleBreath + swingBase * 0.08 * m.walkAmp + atkSwing * 0.7;
+          m.arms[1].rotation.x = -Math.PI * 0.48 - idleBreath - swingBase * 0.08 * m.walkAmp + atkSwing * 0.7;
+        } else if (m.type === 'skeleton') {
+          if (isAimingBow) {
+            m.arms[0].rotation.x = -Math.PI * 0.48 + idleBreath * 0.5 - atkSwing * 0.2;
+            m.arms[1].rotation.x = -Math.PI * 0.44 - idleBreath * 0.5;
+          } else {
+            m.arms[0].rotation.x = -swingBase * 0.45 * m.walkAmp + idleBreath;
+            m.arms[1].rotation.x =  swingBase * 0.45 * m.walkAmp - idleBreath;
+          }
+        } else if (m.type === 'pvp_bot') {
+          m.arms[0].rotation.x = -swingBase * 0.55 * m.walkAmp - atkSwing;
+          m.arms[1].rotation.x = m.isBlocking ? -0.95 : (swingBase * 0.55 * m.walkAmp - idleBreath);
+        } else {
+          m.arms[0].rotation.x = -swingBase * 0.55 * m.walkAmp + idleBreath;
+          m.arms[1].rotation.x =  swingBase * 0.55 * m.walkAmp - idleBreath;
+        }
+      }
+      m.root.rotation.z = 0;
+    }
+
+    m.root.position.set(m.x, m.visualY, m.z);
     m.root.rotation.y = m.visualYaw;
   }
 }
@@ -19355,6 +19661,58 @@ window.addEventListener('keydown', e => {
   if (e.code === 'KeyU' && !inventoryOpen && !settingsModalOpen) { spawnPvPBot(); return; }
   if (e.code === 'KeyV' && e.shiftKey) { warpBedrockOrSurface(); return; }
   if (e.code === 'KeyM') { gameConfig.soundEnabled = !(gameConfig.soundEnabled !== false); syncLightAndPerfSettings(); showPickupToast('note_block', 1, soundEnabled ? '🔊 効果音 ON' : '🔇 効果音 OFF'); return; }
+  if (inventoryOpen && !settingsModalOpen && e.code === 'KeyR' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    e.preventDefault();
+    const collectToInv = (it) => {
+      if (!it || it.count <= 0) return null;
+      const maxSt = getMaxStackSize(it.id);
+      if (maxSt > 1) {
+        for (let i = 0; i < 36; i++) {
+          if (slots[i] && canItemsStack(slots[i], it) && slots[i].count < maxSt) {
+            const add = Math.min(it.count, maxSt - slots[i].count);
+            slots[i].count += add;
+            it.count -= add;
+            if (it.count <= 0) return null;
+          }
+        }
+      }
+      while (it.count > 0) {
+        let emptyIdx = -1;
+        for (let i = 0; i < 36; i++) { if (!slots[i]) { emptyIdx = i; break; } }
+        if (emptyIdx === -1) return it;
+        const put = Math.min(it.count, maxSt);
+        slots[emptyIdx] = cloneItemObj(it, put);
+        it.count -= put;
+      }
+      return null;
+    };
+    let movedAny = false;
+    let leftover = false;
+    const tryCollect = (getIt, setIt) => {
+      const it = getIt();
+      if (!it || it.count <= 0) return;
+      const before = it.count;
+      const rem = collectToInv(it);
+      setIt(rem);
+      if (!rem || rem.count < before) movedAny = true;
+      if (rem && rem.count > 0) leftover = true;
+    };
+    for (let ci = 0; ci < 4; ci++) tryCollect(() => craftGrid2x2[ci], v => { craftGrid2x2[ci] = v; });
+    for (let ci = 0; ci < 9; ci++) tryCollect(() => craftGrid3x3[ci], v => { craftGrid3x3[ci] = v; });
+    if (activeModalMode === 'enchanting') {
+      tryCollect(() => enchantTargetSlot, v => { enchantTargetSlot = v; });
+      tryCollect(() => enchantLapisSlot, v => { enchantLapisSlot = v; });
+    }
+    tryCollect(() => cursorHeld, v => { cursorHeld = v; });
+    if (movedAny) {
+      playSound('pickup');
+      renderAllInventoryUI();
+      showPickupToast('crafting_table', 1, leftover ? '↩️ 空き枠まで回収しました（インベントリ満杯）' : '↩️ クラフト枠のアイテムを自動回収しました');
+    } else if (leftover) {
+      showPickupToast('chest', 1, '⚠️ インベントリがいっぱいで回収できません');
+    }
+    return;
+  }
   if (inventoryOpen || settingsModalOpen) return;
   if (e.code.startsWith('Digit')) {
     const n = parseInt(e.code.replace('Digit', ''), 10);
@@ -20898,8 +21256,7 @@ function handleRightClickAction() {
     if (pid.endsWith('_spawn_egg')) {
       const sx = x + normal.x + 0.5, sy = y + normal.y + 0.1, sz = z + normal.z + 0.5;
       const mobKey = pid.replace('_spawn_egg', '');
-      const knownMobs = ['zombie','skeleton','creeper','spider','pig','cow','sheep','chicken','villager','enderman','wolf'];
-      const chosenType = knownMobs.includes(mobKey) ? mobKey : (mobKey.includes('zombie') ? 'zombie' : mobKey.includes('skeleton') ? 'skeleton' : mobKey.includes('spider') ? 'spider' : 'pig');
+      const chosenType = MOB_DEFS[mobKey] ? mobKey : (mobKey.includes('golem') ? 'iron_golem' : mobKey.includes('piglin') ? 'zombified_piglin' : mobKey.includes('shulker') ? 'shulker' : mobKey.includes('zombie') ? 'zombie' : mobKey.includes('skeleton') ? 'skeleton' : mobKey.includes('spider') ? 'spider' : mobKey.includes('villager') ? 'villager' : mobKey.includes('sheep') ? 'sheep' : mobKey.includes('creeper') ? 'creeper' : 'pig');
       if (typeof spawnMob === 'function') spawnMob(chosenType, sx, sy, sz);
       swingAnim = 1.0; playSound('pickup');
       showPickupToast(pid, 1, `🥚 ${ITEM_DEFS[pid].name} を使用しました`);
