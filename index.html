@@ -529,6 +529,55 @@
   }
   #anvil-cost-banner.ok  { display: inline-block; color: #80ff20; }
   #anvil-cost-banner.err { display: inline-block; color: #ff6060; }
+  #japan-hud-badge {
+    display: none; position: fixed; top: 10px; left: 10px; z-index: 26;
+    background: rgba(12, 20, 32, 0.76); color: #f0f9ff;
+    border: 1px solid rgba(125, 211, 252, 0.45); border-radius: 6px;
+    padding: 5px 10px; font-size: 12px; line-height: 1.45;
+    text-shadow: 1px 1px 0 #000; pointer-events: auto; cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.45);
+  }
+  #japan-hud-badge:hover { background: rgba(18, 34, 54, 0.88); }
+  #japan-hud-badge .jp-elev { color: #fde047; font-weight: bold; }
+  #japan-hud-badge .jp-src  { color: #86efac; font-size: 11px; }
+  #japan-modal-overlay {
+    display: none; position: fixed; inset: 0; z-index: 72;
+    background: rgba(8, 12, 20, 0.74); align-items: center; justify-content: center;
+    padding: 14px; box-sizing: border-box;
+  }
+  #japan-modal-box {
+    width: min(620px, 95vw); max-height: 90vh; overflow-y: auto;
+    background: #c6c6c6; color: #1e1e1e;
+    border-top: 3px solid #ffffff; border-left: 3px solid #ffffff;
+    border-right: 3px solid #555555; border-bottom: 3px solid #555555;
+    box-shadow: 0 12px 34px rgba(0,0,0,0.72);
+    padding: 14px 16px; box-sizing: border-box;
+  }
+  .jp-modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; border-bottom: 2px solid #8b8b8b; padding-bottom: 6px; }
+  .jp-modal-title { font-size: 16px; font-weight: 800; color: #1e1e1e; }
+  .jp-close-btn { background: #8b8b8b; color: #fff; border: 2px solid #373737; font-weight: bold; width: 28px; height: 28px; cursor: pointer; font-size: 16px; line-height: 1; }
+  .jp-close-btn:hover { background: #a84836; }
+  .jp-sec-title { font-size: 12px; font-weight: 800; color: #373737; margin: 10px 0 6px; }
+  .jp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 6px; }
+  .jp-btn {
+    background: #6f6f6f; color: #fff; font-family: inherit; font-size: 12px; font-weight: bold;
+    padding: 8px 10px; cursor: pointer; text-align: left; text-shadow: 1px 1px 0 #222;
+    border-top: 2px solid #a8a8a8; border-left: 2px solid #a8a8a8;
+    border-right: 2px solid #3a3a3a; border-bottom: 2px solid #3a3a3a;
+  }
+  .jp-btn:hover { background: #5a8f3a; border-top-color: #9be070; border-left-color: #9be070; }
+  .jp-btn.active { background: #3b7a2a; border-top-color: #9be070; border-left-color: #9be070; }
+  .jp-btn.warn { background: #8b3a3a; }
+  .jp-btn.warn:hover { background: #a94444; }
+  .jp-btn small { display: block; font-weight: normal; font-size: 10.5px; color: #e2e8f0; margin-top: 2px; }
+  .jp-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .jp-row .jp-btn { text-align: center; flex: 1 1 auto; padding: 6px 8px; }
+  .jp-input {
+    flex: 1 1 110px; padding: 6px 8px; font-family: inherit; font-size: 13px;
+    background: #2b2b2b; color: #fff; border: 2px solid #555; outline: none;
+    user-select: text; -webkit-user-select: text;
+  }
+  .jp-note { font-size: 11px; color: #3f3f3f; background: #dcdcdc; border: 1px solid #999; padding: 6px 8px; margin-top: 10px; line-height: 1.45; }
   .furnace-layout { display: flex; align-items: center; justify-content: center; gap: 22px; padding: 6px 0; }
   .furnace-col { display: flex; flex-direction: column; align-items: center; gap: 6px; }
   .furnace-flame-wrap { position: relative; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; }
@@ -932,86 +981,161 @@
 
 </style>
 <style>
-/* ===== スーパーフラット設定パネル ===== */
-#wm-flat-panel {
-  display: none;
-  margin-top: 8px;
-  padding: 8px;
-  background: rgba(0, 0, 0, 0.35);
-  border: 2px solid #555;
-  border-radius: 3px;
+/* === ホーム画面クイック設定・ワールド選択・ワールド設定画面 === */
+.mc-home-quick-panel {
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px 12px;
+  background: rgba(20, 20, 24, 0.72);
+  border: 2px solid #000;
+  box-shadow: inset 1px 1px 0 rgba(255,255,255,0.16), 0 4px 14px rgba(0,0,0,0.45);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  box-sizing: border-box;
 }
-.wm-flat-presets {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin-bottom: 8px;
-}
-.wm-flat-preset-btn {
-  background: #3d3d3d;
-  color: #f0f0f0;
-  border: 1px solid #6b6b6b;
-  padding: 3px 7px;
-  font-size: 11px;
-  cursor: pointer;
-  border-radius: 2px;
-}
-.wm-flat-preset-btn:hover { background: #525252; border-color: #9ae6b4; }
-#wm-flat-layers-list {
-  max-height: 145px;
-  overflow-y: auto;
+.mc-home-qitem {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  margin-bottom: 6px;
 }
-.wm-flat-layer-row {
+.mc-home-qlabel {
   display: flex;
-  align-items: center;
-  gap: 5px;
-  background: rgba(255,255,255,0.06);
-  border: 1px solid #4a4a4a;
-  padding: 3px 6px;
-  font-size: 11.5px;
-  color: #eee;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #f3f4f6;
+  text-shadow: 1px 1px 0 #111;
+  font-weight: bold;
 }
-.wm-flat-layer-row.locked {
-  background: rgba(80,80,80,0.28);
-  border-style: dashed;
-  color: #ccc;
-}
-.wm-flat-layer-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.wm-flat-layer-cnt {
-  width: 64px;
-  background: #1b1b1b;
-  color: #fff;
-  border: 1px solid #666;
-  padding: 2px 4px;
-  font-size: 11.5px;
-  text-align: right;
-}
-.wm-flat-mini-btn {
-  background: #333;
-  color: #ddd;
-  border: 1px solid #5a5a5a;
-  padding: 1px 5px;
-  font-size: 10.5px;
+.mc-home-qitem input[type="range"] {
+  width: 100%;
+  accent-color: #5ec44f;
   cursor: pointer;
 }
-.wm-flat-mini-btn:hover { background: #555; color: #fff; }
-.wm-flat-add-row {
-  display: flex;
-  gap: 5px;
+#play-mode-overlay, #world-setup-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 420;
+  display: none;
+  flex-direction: column;
   align-items: center;
+  justify-content: center;
+  background: rgba(12, 14, 18, 0.82);
+  backdrop-filter: blur(4px);
+  padding: 16px;
+  box-sizing: border-box;
+}
+#world-setup-overlay { z-index: 430; }
+.mc-flow-card {
+  width: min(520px, 94vw);
+  max-height: 90vh;
+  overflow-y: auto;
+  background: linear-gradient(180deg, rgba(36, 38, 44, 0.96), rgba(24, 26, 30, 0.98));
+  border: 3px solid #000;
+  box-shadow: inset 2px 2px 0 rgba(255,255,255,0.18), inset -2px -2px 0 rgba(0,0,0,0.6), 0 12px 36px rgba(0,0,0,0.75);
+  padding: 20px 22px;
+  color: #fff;
+  box-sizing: border-box;
+}
+.mc-flow-title {
+  font-size: 20px;
+  font-weight: bold;
+  text-align: center;
+  margin-bottom: 6px;
+  text-shadow: 2px 2px 0 #111;
+  letter-spacing: 0.04em;
+}
+.mc-flow-sub {
+  font-size: 12px;
+  color: #cbd5e1;
+  text-align: center;
+  margin-bottom: 16px;
+}
+.mc-flow-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ws-section-label {
+  font-size: 12px;
+  font-weight: bold;
+  color: #fde047;
+  margin: 10px 0 6px;
+  text-shadow: 1px 1px 0 #111;
+}
+.ws-type-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.ws-type-card {
+  background: rgba(16, 18, 22, 0.85);
+  border: 2px solid #555;
+  padding: 10px 8px;
+  text-align: center;
+  cursor: pointer;
+  color: #e5e7eb;
+  transition: border-color 0.12s, background 0.12s, transform 0.08s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-family: inherit;
+}
+.ws-type-card:hover {
+  border-color: #9ca3af;
+  background: rgba(34, 38, 46, 0.92);
+}
+.ws-type-card.active {
+  border-color: #5ec44f;
+  background: rgba(46, 92, 42, 0.42);
+  box-shadow: inset 0 0 0 1px #86efac, 0 0 12px rgba(94, 196, 79, 0.3);
+  color: #fff;
+}
+.ws-type-ico { font-size: 22px; line-height: 1.1; }
+.ws-type-name { font-size: 12.5px; font-weight: bold; }
+.ws-type-desc { font-size: 10px; color: #cbd5e1; line-height: 1.3; }
+.ws-field-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.ws-field-row label {
+  flex: 0 0 96px;
+  font-size: 12px;
+  color: #e2e8f0;
+}
+.ws-input {
+  flex: 1;
+  background: #111318;
+  color: #fff;
+  border: 2px solid #555;
+  padding: 7px 9px;
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+}
+.ws-input:focus { border-color: #5ec44f; }
+.ws-footer-row {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  gap: 10px;
+  margin-top: 14px;
+}
+.ws-mp-status {
+  min-height: 18px;
+  font-size: 12px;
+  color: #fde047;
+  text-align: center;
   margin-top: 4px;
 }
-.wm-flat-summary {
-  font-size: 11px;
-  color: #a7f3d0;
-  margin-top: 6px;
+@media (max-width: 560px) {
+  .mc-home-quick-panel { grid-template-columns: 1fr; }
+  .ws-type-grid { grid-template-columns: 1fr; }
+  .ws-field-row { flex-direction: column; align-items: stretch; gap: 4px; }
+  .ws-field-row label { flex: none; }
 }
-.wm-badge.superflat { background: #1d4ed8; color: #fff; }
-.wm-badge.flatcaves { background: #7c3aed; color: #fff; }
 </style>
 </head>
 <body>
@@ -1051,6 +1175,73 @@
     <div id="coords-info">光Lv:15 | 敵:0 動物:0</div>
     <div id="ore-info">現在深度: 地表 | 石炭:0% 鉄:0% ダイヤ:0%</div>
     <div id="target-info">ターゲット: なし</div>
+  </div>
+</div>
+
+<div id="japan-hud-badge" title="クリックまたは J キーで日本ワープ＆LOD設定">
+  <div>🗾 <b id="jp-hud-place">日本列島 1:1</b> <span class="jp-elev" id="jp-hud-elev">標高 0.0m</span></div>
+  <div id="jp-hud-latlon" style="font-size:11px;color:#bae6fd;">35.5011°N, 138.7652°E</div>
+  <div class="jp-src" id="jp-hud-status">国土地理院DEM 待機中 | [J: ワープ/LOD]</div>
+</div>
+
+<div id="japan-modal-overlay">
+  <div id="japan-modal-box">
+    <div class="jp-modal-head">
+      <span class="jp-modal-title">🗾 日本列島 1:1 リアル標高モード（国土地理院 DEM）</span>
+      <button class="jp-close-btn" id="jp-btn-close">×</button>
+    </div>
+
+    <div class="jp-row" style="margin-bottom:8px;">
+      <button class="jp-btn" id="jp-btn-toggle-mode" style="flex:2;">🗾 日本列島モードを開始（河口湖から富士山を見る）</button>
+      <button class="jp-btn warn" id="jp-btn-exit-mode" style="flex:1;display:none;">通常ワールドへ戻る</button>
+    </div>
+
+    <div class="jp-sec-title">📍 おすすめワープ地点（1ブロック = 実寸 1.0m / 標高誤差1m以内）</div>
+    <div class="jp-grid" id="jp-preset-grid">
+      <button class="jp-btn" data-jp-preset="kawaguchiko">🗻 河口湖（富士山正面）<small>標高833m・富士山まで15km</small></button>
+      <button class="jp-btn" data-jp-preset="fuji_summit">🗻 富士山 剣ヶ峰（山頂）<small>日本最高峰 標高3,776m</small></button>
+      <button class="jp-btn" data-jp-preset="fuji_5th">🗻 富士山 五合目<small>標高2,305m・雲海＆登山口</small></button>
+      <button class="jp-btn" data-jp-preset="chiba_sky">🗺️ 千葉県一望（市原上空）<small>高度+1,800m・70km遠景</small></button>
+      <button class="jp-btn" data-jp-preset="funabashi">🌊 千葉県 船橋・東京湾岸<small>船橋〜幕張〜東京湾</small></button>
+      <button class="jp-btn" data-jp-preset="tokyo">🗼 東京駅・丸の内<small>関東平野・東京湾</small></button>
+      <button class="jp-btn" data-jp-preset="yarigatake">⛰️ 北アルプス 槍ヶ岳<small>標高3,180m・鋭峰</small></button>
+      <button class="jp-btn" data-jp-preset="kyoto">⛩️ 京都 清水寺・東山<small>京都盆地と山並み</small></button>
+      <button class="jp-btn" data-jp-preset="sakurajima">🌋 桜島（鹿児島湾）<small>標高1,117m・活火山</small></button>
+    </div>
+
+    <div class="jp-sec-title">🧭 好きな緯度・経度へワープ（日本全国対応）</div>
+    <div class="jp-row">
+      <input class="jp-input" id="jp-input-lat" type="number" step="0.0001" placeholder="緯度 (例: 35.3606)" value="35.3606" />
+      <input class="jp-input" id="jp-input-lon" type="number" step="0.0001" placeholder="経度 (例: 138.7274)" value="138.7274" />
+      <button class="jp-btn" id="jp-btn-warp-custom" style="flex:0 0 auto;">ワープする</button>
+    </div>
+
+    <div class="jp-sec-title">🔭 超軽量LOD遠景距離（近づくと自動で本物の1mブロックに切り替わります）</div>
+    <div class="jp-row" id="jp-lod-dist-row">
+      <button class="jp-btn" data-jp-lod="0">OFF</button>
+      <button class="jp-btn" data-jp-lod="5">5km</button>
+      <button class="jp-btn" data-jp-lod="15">15km</button>
+      <button class="jp-btn" data-jp-lod="30">30km (富士山)</button>
+      <button class="jp-btn" data-jp-lod="70">70km (千葉県一望)</button>
+    </div>
+
+    <div class="jp-sec-title">🎨 遠景の見た目 ＆ ✈️ クリエイティブ飛行速度</div>
+    <div class="jp-row" style="margin-bottom:6px;">
+      <button class="jp-btn" id="jp-btn-lod-photo">衛星写真テクスチャ (リアル)</button>
+      <button class="jp-btn" id="jp-btn-lod-color">標高・地形カラー (超軽量)</button>
+    </div>
+    <div class="jp-row" id="jp-flyspd-row">
+      <button class="jp-btn" data-jp-fly="1">飛行 1x (通常)</button>
+      <button class="jp-btn" data-jp-fly="5">飛行 5x (高速)</button>
+      <button class="jp-btn" data-jp-fly="25">飛行 25x (ジェット)</button>
+      <button class="jp-btn" data-jp-fly="80">飛行 80x (成層圏)</button>
+    </div>
+
+    <div class="jp-note">
+      ・国土地理院の公式PNG標高タイル（DEM5A 5mメッシュ／DEM10B 10mメッシュ）とシームレス空中写真をブラウザから直接読み込みます。<br>
+      ・足元周囲は1ブロック＝1mの本物のブロックで採掘・建築可能、遠方はたった1メッシュの超軽量LODで描画するため軽く動きます。<br>
+      ・<b>Jキー</b>でいつでもこのメニューを開けます（Space2回押しでクリエイティブ飛行）。
+    </div>
   </div>
 </div>
 
@@ -1103,9 +1294,17 @@
     <div class="mc-splash-text" id="mc-splash-text">100% pure!</div>
   </div>
   <div class="mc-menu-stack mc-java-title-stack">
-    <button class="mc-java-btn" id="title-btn-play">シングルプレイ</button>
-    <button class="mc-java-btn" id="title-btn-singleplayer">マルチプレイ</button>
-    <button class="mc-java-btn" id="title-btn-new-world">Minecraft Realms</button>
+    <button class="mc-java-btn primary" id="title-btn-play" style="border-color:#5ec44f;">▶ プレイ</button>
+    <div class="mc-home-quick-panel" aria-label="ホーム画面クイック設定">
+      <div class="mc-home-qitem">
+        <div class="mc-home-qlabel"><span>☀️ 明るさ</span><span id="home-lbl-bright">100%</span></div>
+        <input type="range" id="home-slider-bright" min="35" max="200" value="100" />
+      </div>
+      <div class="mc-home-qitem">
+        <div class="mc-home-qlabel"><span>🔊 音量</span><span id="home-lbl-volume">100%</span></div>
+        <input type="range" id="home-slider-volume" min="0" max="150" step="5" value="100" />
+      </div>
+    </div>
     <div class="mc-title-bottom-row">
       <button class="mc-java-btn mc-java-icon-btn" id="title-btn-lang" title="言語...">
         <svg viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="5" y="1" width="6" height="1" fill="#fff"/><rect x="3" y="2" width="10" height="1" fill="#fff"/><rect x="2" y="3" width="12" height="10" fill="#fff"/><rect x="3" y="13" width="10" height="1" fill="#fff"/><rect x="5" y="14" width="6" height="1" fill="#fff"/><rect x="4" y="3" width="3" height="3" fill="#4b4b4b"/><rect x="9" y="3" width="3" height="3" fill="#4b4b4b"/><rect x="4" y="7" width="3" height="2" fill="#4b4b4b"/><rect x="9" y="7" width="3" height="2" fill="#4b4b4b"/><rect x="4" y="10" width="3" height="3" fill="#4b4b4b"/><rect x="9" y="10" width="3" height="3" fill="#4b4b4b"/></svg>
@@ -1124,6 +1323,99 @@
   </div>
 </div>
 
+<!-- ワールド選択画面（シングルプレイ / マルチプレイ） -->
+<div id="play-mode-overlay">
+  <div class="mc-flow-card">
+    <div class="mc-flow-title">ワールド選択</div>
+    <div class="mc-flow-sub">プレイするモードを選んでください</div>
+    <div class="mc-flow-stack">
+      <button class="mc-java-btn primary" id="pm-btn-singleplayer" style="border-color:#5ec44f;">🧍 シングルプレイ</button>
+      <button class="mc-java-btn" id="pm-btn-multiplayer" style="border-color:#38bdf8;">🌐 マルチプレイ（オンライン）</button>
+      <button class="mc-java-btn" id="pm-btn-saved-worlds">💾 保存済みワールドから再開・管理...</button>
+      <button class="mc-java-btn" id="pm-btn-back" style="margin-top:6px;">← ホーム画面へ戻る</button>
+    </div>
+  </div>
+</div>
+
+<!-- ワールド設定画面（通常 / スーパーフラット / 日本列島バージョン） -->
+<div id="world-setup-overlay">
+  <div class="mc-flow-card">
+    <div class="mc-flow-title" id="ws-title">ワールド設定（シングルプレイ）</div>
+    <div class="mc-flow-sub" id="ws-sub">ワールドタイプと各種ルールを設定して開始します</div>
+
+    <div class="ws-section-label">ワールドタイプを選択</div>
+    <div class="ws-type-grid" id="ws-type-grid">
+      <button type="button" class="ws-type-card active" data-wt="normal">
+        <span class="ws-type-ico">🌲</span>
+        <span class="ws-type-name">通常ワールド</span>
+        <span class="ws-type-desc">標準の自然地形・バイオーム・洞窟・村</span>
+      </button>
+      <button type="button" class="ws-type-card" data-wt="superflat">
+        <span class="ws-type-ico">🟩</span>
+        <span class="ws-type-name">スーパーフラット</span>
+        <span class="ws-type-desc">建築や回路向けの完全平坦ワールド</span>
+      </button>
+      <button type="button" class="ws-type-card" data-wt="japan">
+        <span class="ws-type-ico">🗾</span>
+        <span class="ws-type-name">日本列島バージョン</span>
+        <span class="ws-type-desc">1:1 リアル日本列島（富士山・日本全国）</span>
+      </button>
+    </div>
+
+    <div id="ws-japan-row" class="ws-field-row" style="display:none; margin-top:10px;">
+      <label for="ws-japan-preset">開始地点:</label>
+      <select id="ws-japan-preset" class="ws-input">
+        <option value="kawaguchiko">河口湖（富士山正面）</option>
+        <option value="fuji_summit">富士山 剣ヶ峰 (3,776m)</option>
+        <option value="fuji_5th">富士山 五合目 (2,305m)</option>
+        <option value="funabashi">千葉県 船橋・東京湾岸</option>
+        <option value="chiba_sky">千葉県一望（市原上空）</option>
+        <option value="tokyo">東京駅・丸の内</option>
+        <option value="yarigatake">北アルプス 槍ヶ岳 (3,180m)</option>
+        <option value="kyoto">京都 清水寺・東山</option>
+        <option value="sakurajima">桜島（鹿児島湾）</option>
+      </select>
+    </div>
+
+    <div class="ws-section-label">基本設定</div>
+    <div class="ws-field-row">
+      <label for="ws-gamemode">ゲームモード:</label>
+      <select id="ws-gamemode" class="ws-input">
+        <option value="survival">サバイバル</option>
+        <option value="creative">クリエイティブ</option>
+      </select>
+    </div>
+
+    <div id="ws-sp-fields">
+      <div class="ws-field-row">
+        <label for="ws-world-name">ワールド名:</label>
+        <input type="text" id="ws-world-name" class="ws-input" placeholder="新しいワールド" maxlength="30" />
+      </div>
+      <div class="ws-field-row" id="ws-seed-row">
+        <label for="ws-seed">シード値:</label>
+        <input type="text" id="ws-seed" class="ws-input" placeholder="空欄でランダム" maxlength="20" />
+      </div>
+    </div>
+
+    <div id="ws-mp-fields" style="display:none;">
+      <div class="ws-field-row">
+        <label for="ws-mp-name">プレイヤー名:</label>
+        <input type="text" id="ws-mp-name" class="ws-input" placeholder="Player" maxlength="16" />
+      </div>
+      <div class="ws-field-row">
+        <label for="ws-mp-room">ルームID:</label>
+        <input type="text" id="ws-mp-room" class="ws-input" value="world1" placeholder="例: world1" maxlength="24" />
+      </div>
+      <div class="ws-mp-status" id="ws-mp-status"></div>
+    </div>
+
+    <div class="ws-footer-row">
+      <button class="mc-java-btn" id="ws-btn-back">← 戻る</button>
+      <button class="mc-java-btn primary" id="ws-btn-start" style="border-color:#5ec44f;">🚀 ワールドを作成して開始</button>
+    </div>
+  </div>
+</div>
+
 <div id="pause-menu-overlay">
   <div class="mc-overlay-heading">ゲームメニュー</div>
   <div class="mc-menu-stack" style="margin:0;">
@@ -1132,6 +1424,7 @@
       <button class="mc-java-btn" id="pause-btn-options">設定...</button>
       <button class="mc-java-btn" id="pause-btn-worlds">ワールド管理</button>
     </div>
+    <button class="mc-java-btn" id="pause-btn-japan">🗾 日本列島ワープ・LOD設定 (J)</button>
     <button class="mc-java-btn" id="pause-btn-mp">🌐 マルチプレイ設定</button>
     <button class="mc-java-btn" id="pause-btn-save">💾 ワールドを保存</button>
     <button class="mc-java-btn" id="pause-btn-quit">タイトルへ戻る（保存して終了）</button>
@@ -1403,6 +1696,7 @@
         <button class="mc-opt-btn" id="btn-open-world-mgr">ワールド選択・複製...</button>
       </div>
 
+      <button class="mc-opt-btn mc-opt-full" id="set-btn-japan">🗾 日本列島 1:1 モード・ワープ・LOD設定 (J)</button>
       <div class="mc-opt-group mc-opt-full">
         <button class="mc-opt-btn" id="btn-dim-ow">オーバーワールド</button>
         <button class="mc-opt-btn" id="btn-dim-nether">ネザー</button>
@@ -1447,30 +1741,11 @@
         <label>ワールドタイプ:</label>
         <select id="wm-new-worldtype" class="wm-input">
           <option value="normal">通常ワールド (デフォルト)</option>
-          <option value="superflat">スーパーフラット (層カスタム / 最大50チャンク)</option>
-          <option value="flat_caves">地表スーパーフラット＋地中洞窟</option>
+          <option value="superflat">スーパーフラット</option>
+          <option value="japan">日本列島バージョン (1:1 リアル日本)</option>
         </select>
       </div>
-      <div id="wm-flat-panel">
-        <div style="font-size:11.5px;font-weight:bold;color:#fde68a;margin-bottom:5px;" id="wm-flat-panel-title">🧱 スーパーフラット層カスタマイズ（上から地表→下へ岩盤）</div>
-        <div class="wm-flat-presets">
-          <button type="button" class="wm-flat-preset-btn" data-preset="classic">クラシック (草1/土2)</button>
-          <button type="button" class="wm-flat-preset-btn" data-preset="dirt1000">土1000層</button>
-          <button type="button" class="wm-flat-preset-btn" data-preset="tunneler">トンネラーの夢 (石230)</button>
-          <button type="button" class="wm-flat-preset-btn" data-preset="redstone">レッドストーン実験場</button>
-          <button type="button" class="wm-flat-preset-btn" data-preset="desert">砂漠フラット</button>
-          <button type="button" class="wm-flat-preset-btn" data-preset="snow">雪原フラット</button>
-        </div>
-        <div id="wm-flat-layers-list"></div>
-        <div class="wm-flat-add-row">
-          <select id="wm-flat-add-block" class="wm-input" style="flex:1;min-width:120px;"></select>
-          <input type="number" id="wm-flat-add-count" class="wm-flat-layer-cnt" min="1" max="3000" value="10" title="層の数（深さ）" />
-          <span style="font-size:11px;color:#ccc;">層</span>
-          <button type="button" class="mc-btn save" id="wm-flat-btn-add" style="font-size:11px;padding:3px 8px;">＋ 追加</button>
-        </div>
-        <div class="wm-flat-summary" id="wm-flat-summary"></div>
-      </div>
-      <div style="display:flex;gap:6px;justify-content:flex-end;margin-top:8px;">
+      <div style="display:flex;gap:6px;justify-content:flex-end;">
         <button class="mc-btn reset" id="wm-btn-cancel-create" style="font-size:11px;">キャンセル</button>
         <button class="mc-btn save" id="wm-btn-do-create" style="font-size:11px;">🚀 作成して開始</button>
       </div>
@@ -1482,170 +1757,7 @@
 <div id="mc-tooltip"></div>
 <div id="cursor-item"><canvas width="32" height="32"></canvas><span class="slot-count"></span></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js">
-// =============================================================================
-// JAVA EDITION 1.21.4 — PART IV: 1,000+ BLOCK & ITEM FULL METADATA PARITY
-// =============================================================================
-(function initJava1214ParityPart4() {
-  if (typeof ITEM_DEFS === 'undefined') return;
-  let p4Count = 0;
-  const setP = (def, k, v) => { if (def && def[k] !== v) { def[k] = v; p4Count++; } };
-
-  // Register newly modeled 3D non-full blocks so neighbor faces are never culled
-  if (typeof NON_FULL_BLOCK_NUMS !== 'undefined' && typeof BLOCK_NUM !== 'undefined') {
-    ['dirt_path','enchanting_table','beacon','conduit','heavy_core','dragon_egg','turtle_egg','sniffer_egg','sea_pickle','decorated_pot','pointed_dripstone','amethyst_cluster','large_amethyst_bud','medium_amethyst_bud','small_amethyst_bud','scaffolding','soul_fire'].forEach(id => {
-      if (BLOCK_NUM[id] != null && !NON_FULL_BLOCK_NUMS.has(BLOCK_NUM[id])) {
-        NON_FULL_BLOCK_NUMS.add(BLOCK_NUM[id]);
-        p4Count++;
-      }
-    });
-  }
-
-  // Exact Java 1.21.4 Composter probabilities
-  const COMPOST_CHANCE = {
-    // 0.30
-    wheat_seeds:0.3, pumpkin_seeds:0.3, melon_seeds:0.3, beetroot_seeds:0.3, torchflower_seeds:0.3, pitcher_pod:0.3,
-    kelp:0.3, dried_kelp:0.3, sweet_berries:0.3, glow_berries:0.3, seagrass:0.3, short_grass:0.3, grass:0.3,
-    fern:0.3, moss_carpet:0.3, pale_moss_carpet:0.3, pink_petals:0.3, leaf_litter:0.3, hanging_roots:0.3,
-    small_dripleaf:0.3, mangrove_propagule:0.3,
-    // 0.50
-    vine:0.5, sugar_cane:0.5, cactus:0.5, melon_slice:0.5, tall_grass:0.5, large_fern:0.5,
-    glow_lichen:0.5, twisting_vines:0.5, weeping_vines:0.5, dried_kelp_block:0.5, flowering_azalea_leaves:0.5,
-    // 0.65
-    apple:0.65, carrot:0.65, potato:0.65, beetroot:0.65, wheat:0.65, pumpkin:0.65, carved_pumpkin:0.65,
-    melon:0.65, cocoa_beans:0.65, lily_pad:0.65, sea_pickle:0.65, moss_block:0.65, pale_moss_block:0.65,
-    spore_blossom:0.65, big_dripleaf:0.65, shroomlight:0.65, nether_wart:0.65, crimson_roots:0.65, warped_roots:0.65,
-    crimson_fungus:0.65, warped_fungus:0.65, red_mushroom:0.65, brown_mushroom:0.65, azalea:0.65,
-    // 0.85
-    bread:0.85, baked_potato:0.85, cookie:0.85, hay_block:0.85, flowering_azalea:0.85,
-    nether_wart_block:0.85, warped_wart_block:0.85, brown_mushroom_block:0.85, red_mushroom_block:0.85,
-    torchflower:0.85, pitcher_plant:0.85,
-    // 1.00
-    cake:1.0, pumpkin_pie:1.0
-  };
-
-  const EPIC_ITEMS = new Set(['enchanted_golden_apple','dragon_egg','heavy_core','mace','elytra','barrier','structure_block','jigsaw','light']);
-  const RARE_ITEMS = new Set(['beacon','conduit','nether_star','trident','totem_of_undying','heart_of_the_sea','golden_apple','wither_skeleton_skull','dragon_head','player_head','creeper_head','zombie_head','skeleton_skull','piglin_head']);
-  const UNCOMMON_ITEMS = new Set(['nautilus_shell','sniffer_egg','experience_bottle','end_crystal','dragon_breath','goat_horn','ominous_bottle']);
-
-  const IMMOVABLE_PISTON = new Set(['bedrock','barrier','obsidian','crying_obsidian','respawn_anchor','reinforced_deepslate','end_portal_frame','end_portal','nether_portal','spawner','trial_spawner','vault','enchanting_table','ender_chest','chest','trapped_chest','furnace','blast_furnace','smoker','barrel','dispenser','dropper','hopper','brewing_stand','beacon','anvil','chipped_anvil','damaged_anvil','jukebox','lectern','beehive','bee_nest','lodestone','sculk_shrieker','sculk_catalyst','sculk_sensor','calibrated_sculk_sensor']);
-
-  const WOOD_RE = /(oak|spruce|birch|jungle|acacia|dark_oak|mangrove|cherry|bamboo|crimson|warped|pale_oak)/;
-  const NETHER_WOOD_RE = /(crimson|warped)/;
-
-  for (const [id, def] of Object.entries(ITEM_DEFS)) {
-    if (!def) continue;
-
-    // 1. Sync foodSat -> saturation so all 33+ extra foods use exact vanilla saturation
-    if (typeof def.foodSat === 'number' && typeof def.saturation !== 'number') {
-      setP(def, 'saturation', def.foodSat);
-    }
-    if (id === 'dried_kelp') setP(def, 'edibleDuration', 0.8);
-    else if (id === 'honey_bottle') setP(def, 'edibleDuration', 2.0);
-    else if (def.foodHeal > 0 || id === 'milk_bucket') setP(def, 'edibleDuration', 1.6);
-
-    // 2. Exact Wool / Carpet / Bed parity (fixes 32+ wool/carpet tool & sound bugs)
-    if (id.endsWith('_wool')) {
-      setP(def, 'hardness', 0.8);
-      setP(def, 'blastResistance', 0.8);
-      setP(def, 'preferredTool', 'shears');
-      setP(def, 'sound', 'wool');
-      setP(def, 'flammable', true);
-      setP(def, 'burnChance', 30);
-      setP(def, 'spreadChance', 60);
-    } else if (id.endsWith('_carpet') && id !== 'moss_carpet' && id !== 'pale_moss_carpet') {
-      setP(def, 'hardness', 0.1);
-      setP(def, 'blastResistance', 0.1);
-      setP(def, 'sound', 'wool');
-      setP(def, 'flammable', true);
-      setP(def, 'burnChance', 60);
-      setP(def, 'spreadChance', 20);
-    } else if (id === 'bed' || id.endsWith('_bed')) {
-      setP(def, 'hardness', 0.2);
-      setP(def, 'blastResistance', 0.2);
-      setP(def, 'sound', 'wood');
-      setP(def, 'maxStack', 1);
-      setP(def, 'fallReduce', 0.5);
-    }
-
-    // 3. Exact Composter probabilities (80+ items including all saplings, leaves, flowers)
-    if (COMPOST_CHANCE[id] != null) {
-      setP(def, 'composterChance', COMPOST_CHANCE[id]);
-    } else if (id.endsWith('_sapling') || id.endsWith('_leaves')) {
-      setP(def, 'composterChance', 0.3);
-    } else if (id.endsWith('_tulip') || id === 'dandelion' || id === 'poppy' || id === 'blue_orchid' || id === 'allium' || id === 'azure_bluet' || id === 'oxeye_daisy' || id === 'cornflower' || id === 'lily_of_the_valley' || id === 'wither_rose' || id === 'sunflower' || id === 'lilac' || id === 'rose_bush' || id === 'peony') {
-      setP(def, 'composterChance', 0.65);
-    }
-
-    // 4. Exact Item Rarity (Java 1.21.4)
-    if (EPIC_ITEMS.has(id)) setP(def, 'rarity', 'epic');
-    else if (RARE_ITEMS.has(id) || id.startsWith('music_disc_')) setP(def, 'rarity', 'rare');
-    else if (UNCOMMON_ITEMS.has(id) || id.startsWith('enchanted_book') || id.startsWith('netherite_') || id.endsWith('_smithing_template')) setP(def, 'rarity', 'uncommon');
-    else setP(def, 'rarity', 'common');
-
-    // 5. Fire-resistant items (Netherite & Nether Star)
-    if (id.startsWith('netherite_') || id === 'ancient_debris' || id === 'nether_star') {
-      setP(def, 'fireResistant', true);
-    }
-
-    // 6. Block-specific Java 1.21.4 physics, piston behavior, note instrument, sound & flammability
-    if (def.isBlock) {
-      // Slipperiness, speedFactor, jumpFactor
-      if (id === 'blue_ice') setP(def, 'slipperiness', 0.989);
-      else if (id === 'ice' || id === 'packed_ice' || id === 'frosted_ice') setP(def, 'slipperiness', 0.98);
-      else if (id === 'slime_block') setP(def, 'slipperiness', 0.8);
-      else setP(def, 'slipperiness', 0.6);
-
-      if (id === 'soul_sand' || id === 'honey_block') setP(def, 'speedFactor', 0.4);
-      else setP(def, 'speedFactor', 1.0);
-      setP(def, 'jumpFactor', id === 'honey_block' ? 0.5 : 1.0);
-
-      // Piston push reaction
-      if (IMMOVABLE_PISTON.has(id)) setP(def, 'pistonBehavior', 'block');
-      else if (id.endsWith('_glazed_terracotta')) setP(def, 'pistonBehavior', 'push_only');
-      else if (def.nonSolid || id.endsWith('_door') || id.endsWith('_bed') || id === 'bed' || id.endsWith('_button') || id.endsWith('_pressure_plate') || id.endsWith('_sign') || id.endsWith('_banner') || id.endsWith('_carpet') || id.endsWith('_rail') || id === 'rail' || id === 'lever' || id === 'lever_on' || id.includes('torch') || id.includes('lantern') || id === 'cactus' || id === 'cake' || id === 'dragon_egg' || id === 'bell' || id === 'flower_pot' || id.includes('amethyst_')) {
-        setP(def, 'pistonBehavior', 'destroy');
-      } else {
-        setP(def, 'pistonBehavior', 'normal');
-      }
-
-      // Note Block instrument (all 16 Java 1.21.4 instruments)
-      if (id === 'gold_block') setP(def, 'noteInstrument', 'bell');
-      else if (id === 'clay' || id === 'honeycomb_block') setP(def, 'noteInstrument', 'flute');
-      else if (id === 'packed_ice') setP(def, 'noteInstrument', 'chime');
-      else if (id.endsWith('_wool')) setP(def, 'noteInstrument', 'guitar');
-      else if (id === 'bone_block') setP(def, 'noteInstrument', 'xylophone');
-      else if (id === 'iron_block') setP(def, 'noteInstrument', 'iron_xylophone');
-      else if (id === 'soul_sand') setP(def, 'noteInstrument', 'cow_bell');
-      else if (id === 'pumpkin') setP(def, 'noteInstrument', 'didgeridoo');
-      else if (id === 'emerald_block') setP(def, 'noteInstrument', 'bit');
-      else if (id === 'hay_block') setP(def, 'noteInstrument', 'banjo');
-      else if (id === 'glowstone') setP(def, 'noteInstrument', 'pling');
-      else if (id.includes('glass') || id === 'sea_lantern' || id === 'beacon') setP(def, 'noteInstrument', 'hat');
-      else if (id.includes('sand') || id === 'gravel' || id.endsWith('_concrete_powder')) setP(def, 'noteInstrument', 'snare');
-      else if (WOOD_RE.test(id) || id === 'planks' || id === 'log' || id === 'bookshelf' || id === 'chest' || id === 'barrel' || id === 'crafting_table' || id === 'note_block' || id === 'jukebox' || id === 'lectern' || id === 'loom' || id === 'composter') setP(def, 'noteInstrument', 'bass');
-      else if (def.preferredTool === 'pickaxe') setP(def, 'noteInstrument', 'basedrum');
-      else setP(def, 'noteInstrument', 'harp');
-
-      // Flammability for Overworld wood & foliage (Nether crimson/warped stay non-flammable!)
-      if (WOOD_RE.test(id) && !NETHER_WOOD_RE.test(id) && !id.endsWith('_sapling')) {
-        if (id.endsWith('_planks') || id.endsWith('_slab') || id.endsWith('_stairs') || id.endsWith('_fence') || id.endsWith('_fence_gate') || id.endsWith('_log') || id.endsWith('_wood')) {
-          setP(def, 'flammable', true);
-        }
-      } else if (NETHER_WOOD_RE.test(id)) {
-        setP(def, 'flammable', false);
-      }
-
-      // Metal / Glass / Sand / Snow sound consistency
-      if (id.includes('glass') && !id.includes('spyglass')) setP(def, 'sound', 'glass');
-      else if (id.endsWith('_concrete_powder') || id === 'soul_sand' || id === 'soul_soil' || id === 'gravel' || id === 'sand' || id === 'red_sand') setP(def, 'sound', 'sand');
-      else if (id === 'snow' || id === 'snow_block' || id === 'powder_snow') setP(def, 'sound', 'snow');
-    }
-  }
-  window.__PARITY_PART4_COUNT = p4Count;
-})();
-
-</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
@@ -6023,7 +6135,29 @@ function buildAllTexturesAndAtlas() {
   });
   const obsTop = makeTex16((ctx, px) => {
     ctx.drawImage(stoneTex,0,0);
-    ctx.fillStyle='#3B3B3B'; ctx.fillRect(6,2,4,12); ctx.fillRect(4,4,8,2); ctx.fillRect(5,2,6,2);
+    // 本家Java版オブザーバー上面/下面：暗い枠＋出力方向(y=0側)を指す明確な三角矢印
+    ctx.fillStyle='#4A4A4A';
+    ctx.fillRect(0,0,16,1); ctx.fillRect(0,15,16,1); ctx.fillRect(0,0,1,16); ctx.fillRect(15,0,1,16);
+    ctx.fillStyle='#2B2B2B';
+    ctx.fillRect(7,1,2,2);
+    ctx.fillRect(6,2,4,2);
+    ctx.fillRect(5,4,6,2);
+    ctx.fillRect(4,6,8,2);
+    ctx.fillRect(3,8,10,2);
+    ctx.fillRect(6,10,4,5);
+    ctx.fillStyle='#444444';
+    ctx.fillRect(7,3,2,11);
+  });
+  const obsSide = makeTex16((ctx, px) => {
+    ctx.drawImage(stoneTex,0,0);
+    // 本家Java版オブザーバー側面：暗い外枠＋出力側(y=0側)寄りのリベット帯
+    ctx.fillStyle='#3E3E3E';
+    ctx.fillRect(0,0,16,2); ctx.fillRect(0,14,16,2); ctx.fillRect(0,0,2,16); ctx.fillRect(14,0,2,16);
+    ctx.fillStyle='#2B2B2B';
+    ctx.fillRect(2,3,12,2);
+    ctx.fillRect(6,6,4,7);
+    ctx.fillStyle='#5A5A5A';
+    ctx.fillRect(3,3,2,2); ctx.fillRect(11,3,2,2);
   });
   const daylightTop = makeTex16((ctx, px) => {
     ctx.fillStyle='#5C4020'; ctx.fillRect(0,0,16,16);
@@ -6073,7 +6207,7 @@ function buildAllTexturesAndAtlas() {
     ['comparator_on', compOn, stoneTex, stoneTex], ['redstone_lamp', lampOff, lampOff, lampOff],
     ['redstone_lamp_on', lampOn, lampOn, lampOn], ['piston', pistonTop, pistonSide, cobbleTex],
     ['sticky_piston', stickyTop, pistonSide, cobbleTex], ['piston_head', pistonTop, planksTex, planksTex],
-    ['observer', obsTop, furnaceSide, furnaceTop, obsFront, obsBackOff], ['observer_on', obsTop, furnaceSide, furnaceTop, obsFront, obsBackOn],
+    ['observer', obsTop, obsSide, obsTop, obsFront, obsBackOff], ['observer_on', obsTop, obsSide, obsTop, obsFront, obsBackOn],
     ['daylight_detector', daylightTop, planksTex, planksTex], ['note_block', noteTex, noteTex, noteTex],
     ['dispenser', furnaceTop, furnaceSide, furnaceTop, dispFront]
   ];
@@ -10226,6 +10360,13 @@ function syncLightAndPerfSettings() {
   if (sVol) sVol.value = String(gameConfig.soundVolume ?? 100);
   const sVolLbl = document.getElementById('set-lbl-sfxvol');
   if (sVolLbl) sVolLbl.textContent = (gameConfig.soundEnabled === false || (gameConfig.soundVolume ?? 100) === 0) ? 'OFF' : `${gameConfig.soundVolume ?? 100}%`;
+  const hBright = document.getElementById('home-slider-bright'), hBrightLbl = document.getElementById('home-lbl-bright');
+  if (hBright) hBright.value = String(gameConfig.baseBrightness);
+  if (hBrightLbl) hBrightLbl.textContent = `${gameConfig.baseBrightness}%`;
+  const hVol = document.getElementById('home-slider-volume'), hVolLbl = document.getElementById('home-lbl-volume');
+  const hVolVal = (gameConfig.soundEnabled === false) ? 0 : (gameConfig.soundVolume ?? 100);
+  if (hVol) hVol.value = String(hVolVal);
+  if (hVolLbl) hVolLbl.textContent = hVolVal === 0 ? 'OFF' : `${hVolVal}%`;
 }
 
 function toggleSettingsModal(open) {
@@ -10365,121 +10506,14 @@ starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPos, 3));
 const starMat = new THREE.PointsMaterial({ color: 0xeaf4ff, size: 1.9, transparent: true, opacity: 0, fog: false });
 skyGroup.add(new THREE.Points(starGeo, starMat));
 
-const CHUNK_SIZE = 16, SEA_LEVEL = 62, NETHER_ROOF_Y = 127;
-let WORLD_HEIGHT = 256, SURFACE_Y = 64;
+const CHUNK_SIZE = 16, NORMAL_WORLD_HEIGHT = 256, CHUNK_SLICE_H = 128, SEA_LEVEL = 62, SURFACE_Y = 64, NETHER_ROOF_Y = 127;
+let WORLD_HEIGHT = NORMAL_WORLD_HEIGHT;
+let japanMode = false, japanModalOpen = false;
+let currentWorldType = 'normal'; // 'normal' | 'superflat'
+let japanOriginLat = 35.5011, japanOriginLon = 138.7652, japanPlaceLabel = '河口湖（富士山正面）';
+let japanLodKm = 30, japanLodStyle = 'photo', japanFlyMult = 5;
+let japanOriginMercX = 0, japanOriginMercY = 0;
 let RENDER_RADIUS = 3;
-let WORLD_TYPE = 'normal'; // 'normal' | 'superflat' | 'flat_caves'
-let SUPERFLAT_LAYERS = [{ id: 'bedrock', count: 1 }, { id: 'dirt', count: 2 }, { id: 'grass', count: 1 }];
-let superflatLayerNums = new Uint16Array(0);
-let superflatTopY = 3;
-let superflatAllOpaque = true;
-const modifiedChunkKeys = new Set();
-const modifiedChunkMinY = new Map();
-
-function getMaxRenderRadius() {
-  return (WORLD_TYPE === 'superflat' && currentDimension === 'overworld') ? 50 : 32;
-}
-
-function syncRenderRadiusLimits() {
-  const maxR = getMaxRenderRadius();
-  const sl = document.getElementById('set-slider-chunks');
-  const nm = document.getElementById('set-num-chunks');
-  if (sl) sl.max = String(maxR);
-  if (nm) nm.max = String(maxR);
-  if (RENDER_RADIUS > maxR) RENDER_RADIUS = maxR;
-  if (sl) sl.value = String(RENDER_RADIUS);
-  if (nm) nm.value = String(RENDER_RADIUS);
-  const lb = document.getElementById('set-lbl-chunks');
-  if (lb) lb.textContent = (WORLD_TYPE === 'superflat' && currentDimension === 'overworld') ? `${RENDER_RADIUS} チャンク (最大50)` : `${RENDER_RADIUS} チャンク`;
-}
-
-function sanitizeSuperflatLayers(layers) {
-  const out = [];
-  if (Array.isArray(layers)) {
-    for (const l of layers) {
-      if (!l || typeof l.id !== 'string' || !BLOCK_NUM[l.id]) continue;
-      const cnt = Math.max(1, Math.min(3500, Math.floor(Number(l.count) || 1)));
-      out.push({ id: l.id, count: cnt });
-    }
-  }
-  if (out.length === 0) {
-    out.push({ id: 'dirt', count: 2 }, { id: 'grass', count: 1 });
-  }
-  // すべての最下層に岩盤を1ブロック以上必ず配置（ユーザー指定がなければ自動追加）
-  if (out[0].id !== 'bedrock') {
-    out.unshift({ id: 'bedrock', count: 1 });
-  }
-  return out;
-}
-
-function compileSuperflatConfig(worldType, layers) {
-  WORLD_TYPE = (worldType === 'superflat' || worldType === 'flat_caves') ? worldType : 'normal';
-  SUPERFLAT_LAYERS = sanitizeSuperflatLayers(layers);
-  if (WORLD_TYPE === 'normal') {
-    WORLD_HEIGHT = 256;
-    SURFACE_Y = 64;
-    superflatLayerNums = new Uint16Array(0);
-    superflatTopY = 64;
-    superflatAllOpaque = false;
-    return;
-  }
-  let total = 0;
-  for (const l of SUPERFLAT_LAYERS) total += l.count;
-  const maxTotal = 3800;
-  if (total > maxTotal) total = maxTotal;
-  if (WORLD_TYPE === 'flat_caves' && total < 65) {
-    // 地表フラット＋地下洞窟モードで浅すぎる場合は自動的に石層を補って洞窟空間を確保
-    const padStone = 65 - total;
-    const expanded = [SUPERFLAT_LAYERS[0], { id: 'stone', count: padStone }, ...SUPERFLAT_LAYERS.slice(1)];
-    const arr = new Uint16Array(65);
-    let y = 0;
-    for (const l of expanded) {
-      const bNum = BLOCK_NUM[l.id] || BLOCK_NUM.stone;
-      for (let i = 0; i < l.count && y < 65; i++) arr[y++] = bNum;
-    }
-    arr[0] = BLOCK_NUM.bedrock;
-    superflatLayerNums = arr;
-    superflatTopY = arr.length - 1;
-  } else {
-    const arr = new Uint16Array(Math.max(1, total));
-    let y = 0;
-    for (const l of SUPERFLAT_LAYERS) {
-      const bNum = BLOCK_NUM[l.id] || BLOCK_NUM.dirt;
-      for (let i = 0; i < l.count && y < total; i++) arr[y++] = bNum;
-    }
-    arr[0] = BLOCK_NUM.bedrock;
-    superflatLayerNums = arr;
-    superflatTopY = arr.length - 1;
-  }
-  WORLD_HEIGHT = Math.max(256, superflatTopY + 128);
-  SURFACE_Y = superflatTopY;
-  superflatAllOpaque = true;
-  for (let y = 0; y < superflatLayerNums.length; y++) {
-    const bn = superflatLayerNums[y];
-    const bid = NUM_TO_ID[bn];
-    if (!bn || isWaterNum(bn) || isLavaNum(bn) || (typeof isTransparentBlockId === 'function' && isTransparentBlockId(bid)) || (typeof NON_FULL_BLOCK_NUMS !== 'undefined' && NON_FULL_BLOCK_NUMS.has(bn))) {
-      superflatAllOpaque = false;
-      break;
-    }
-  }
-}
-
-function recordModifiedChunkCoord(wx, wy, wz, dim = currentDimension) {
-  const cx = worldToChunkCoord(wx), cz = worldToChunkCoord(wz);
-  const ck = `${dim}:${cx},${cz}`;
-  modifiedChunkKeys.add(ck);
-  const prevMin = modifiedChunkMinY.get(ck);
-  if (prevMin === undefined || wy < prevMin) modifiedChunkMinY.set(ck, wy);
-}
-
-function rebuildModifiedChunkIndex() {
-  modifiedChunkKeys.clear();
-  modifiedChunkMinY.clear();
-  for (const mk of modifiedBlocks.keys()) {
-    const p = parseDimBlockKey(mk);
-    recordModifiedChunkCoord(p.wx, p.y, p.wz, p.dim);
-  }
-}
 const WORLDS_INDEX_KEY = 'web_mc_worlds_index_v1';
 const ACTIVE_WORLD_KEY = 'web_mc_active_world_id_v1';
 const WORLD_DATA_PREFIX = 'web_mc_world_data_v1_';
@@ -10695,7 +10729,7 @@ function getBiomeClimate(wx, wz) {
 }
 
 function terrainHeightAt(wx, wz) {
-  if (WORLD_TYPE === 'superflat' || WORLD_TYPE === 'flat_caves') return superflatTopY;
+  if (currentWorldType === 'superflat' && !japanMode) return 3;
   // 絶景ワールド生成：雄大なアルプス連峰・広がる緑の渓谷・穏やかな入江・蛇行する川をすべて連続合成
   const { temp, humid, cont, mMask, riverN } = getBiomeClimate(wx, wz);
   const hills    = fbm2D(wx * 0.014, wz * 0.014, 3, 29);
@@ -10770,6 +10804,7 @@ function getNetherBiomeAt(wx, wz) {
 }
 
 function getBiomeAt(wx, wz) {
+  if (currentWorldType === 'superflat' && !japanMode) return 'plains';
   if (currentDimension === 'nether') return getNetherBiomeAt(wx, wz);
   if (currentDimension === 'end') return (Math.hypot(wx, wz) < 110) ? 'the_end' : 'end_highlands';
   const { temp, humid, cont, mMask, riverN } = getBiomeClimate(wx, wz);
@@ -11102,9 +11137,13 @@ function applyModifiedBlocksToChunk(data, baseX, baseZ, dim) {
     if (p.dim !== dim) continue;
     const lx = p.wx - baseX, lz = p.wz - baseZ;
     if (lx >= 0 && lx < CHUNK_SIZE && lz >= 0 && lz < CHUNK_SIZE && p.y >= 0 && p.y < WORLD_HEIGHT) {
-      const num = typeof bid === 'number' ? bid : (bid ? (BLOCK_NUM[bid] || 0) : 0);
-      data[localIndex(lx, p.y, lz)] = num;
-      if (isLavaNum(num)) lightSources.set(mk, 15);
+      const by = data.baseY || 0, sh = data.sliceH || NORMAL_WORLD_HEIGHT;
+      const ly = p.y - by;
+      if (ly >= 0 && ly < sh) {
+        const num = typeof bid === 'number' ? bid : (bid ? (BLOCK_NUM[bid] || 0) : 0);
+        data[localIndex(lx, ly, lz)] = num;
+        if (isLavaNum(num)) lightSources.set(mk, 15);
+      }
     }
   }
 }
@@ -11492,47 +11531,23 @@ function generateEndChunk(cx, cz, data) {
 function generateChunkData(cx, cz) {
   const k = chunkKey(cx, cz);
   if (chunksData.has(k)) return chunksData.get(k);
-  const data = new Uint16Array(CHUNK_SIZE * WORLD_HEIGHT * CHUNK_SIZE);
+  if (japanMode && currentDimension === 'overworld' && typeof generateJapanChunk === 'function') {
+    return generateJapanChunk(cx, cz, k);
+  }
+  const data = new Uint16Array(CHUNK_SIZE * NORMAL_WORLD_HEIGHT * CHUNK_SIZE);
+  data.baseY = 0; data.sliceH = NORMAL_WORLD_HEIGHT;
   if (currentDimension === 'nether') return generateNetherChunk(cx, cz, data);
   if (currentDimension === 'end') return generateEndChunk(cx, cz, data);
   const baseX = cx * CHUNK_SIZE, baseZ = cz * CHUNK_SIZE;
-
-  // スーパーフラット生成（全Y層を指定ブロックでびっしり敷き詰め、最下層Y=0は必ず岩盤）
-  if (WORLD_TYPE === 'superflat' && superflatLayerNums.length > 0) {
-    const maxFlatY = Math.min(WORLD_HEIGHT, superflatLayerNums.length);
-    for (let y = 0; y < maxFlatY; y++) {
-      const bn = superflatLayerNums[y];
-      if (bn !== 0) data.fill(bn, y * 256, (y + 1) * 256);
-    }
-    data.fill(BLOCK_NUM.bedrock, 0, 256);
-    applyModifiedBlocksToChunk(data, baseX, baseZ, 'overworld');
-    chunksData.set(k, data);
-    return data;
-  }
-
-  // 地表スーパーフラット＋地中通常洞窟＆鉱石モード
-  if (WORLD_TYPE === 'flat_caves' && superflatLayerNums.length > 0) {
-    const topY = superflatTopY;
-    const colBiomes = new Array(CHUNK_SIZE * CHUNK_SIZE).fill('plains');
-    const colHeights = new Int16Array(CHUNK_SIZE * CHUNK_SIZE).fill(topY);
-    const surfaceDepth = Math.min(4, Math.max(1, topY - 1));
-    const caveCeilingY = Math.max(1, topY - surfaceDepth);
-    for (let lx = 0; lx < CHUNK_SIZE; lx++) for (let lz = 0; lz < CHUNK_SIZE; lz++) {
-      const wx = baseX + lx, wz = baseZ + lz;
-      data[localIndex(lx, 0, lz)] = BLOCK_NUM.bedrock;
-      for (let y = 1; y <= topY; y++) {
-        if (y > caveCeilingY) {
-          data[localIndex(lx, y, lz)] = superflatLayerNums[y] || BLOCK_NUM.grass;
-        } else {
-          if (isCaveAirAt(wx, y, wz, topY)) {
-            data[localIndex(lx, y, lz)] = (y <= 10 && BLOCK_NUM.lava) ? BLOCK_NUM.lava : 0;
-          } else {
-            data[localIndex(lx, y, lz)] = pickUndergroundBlock(wx, y, wz, topY);
-          }
-        }
+  if (currentWorldType === 'superflat') {
+    for (let lx = 0; lx < CHUNK_SIZE; lx++) {
+      for (let lz = 0; lz < CHUNK_SIZE; lz++) {
+        data[localIndex(lx, 0, lz)] = BLOCK_NUM.bedrock;
+        data[localIndex(lx, 1, lz)] = BLOCK_NUM.dirt;
+        data[localIndex(lx, 2, lz)] = BLOCK_NUM.dirt;
+        data[localIndex(lx, 3, lz)] = BLOCK_NUM.grass;
       }
     }
-    generateOverworldOreVeins(cx, cz, data, colBiomes, colHeights);
     applyModifiedBlocksToChunk(data, baseX, baseZ, 'overworld');
     chunksData.set(k, data);
     return data;
@@ -12144,13 +12159,18 @@ function generateChunkData(cx, cz) {
 function getBlockNum(wx, wy, wz) {
   if (wy < 0 || wy >= WORLD_HEIGHT) return 0;
   const cx = worldToChunkCoord(wx), cz = worldToChunkCoord(wz), k = chunkKey(cx, cz);
-  const cached = chunksData.get(k);
-  if (cached) return cached[localIndex(worldToLocalCoord(wx), wy, worldToLocalCoord(wz))];
-  if (WORLD_TYPE === 'superflat' && currentDimension === 'overworld' && superflatLayerNums.length > 0 && !modifiedChunkKeys.has(k)) {
-    return wy < superflatLayerNums.length ? superflatLayerNums[wy] : 0;
+  const data = chunksData.get(k) || generateChunkData(cx, cz);
+  const by = data.baseY || 0, sh = data.sliceH || NORMAL_WORLD_HEIGHT;
+  const ly = wy - by;
+  if (ly < 0) return (wy === 0) ? BLOCK_NUM.bedrock : BLOCK_NUM.stone;
+  if (ly >= sh) {
+    if (japanMode && modifiedBlocks.size > 0) {
+      const ov = modifiedBlocks.get(dimBlockKey(wx, wy, wz));
+      if (ov !== undefined) return typeof ov === 'number' ? ov : (ov ? (BLOCK_NUM[ov] || 0) : 0);
+    }
+    return 0;
   }
-  const data = generateChunkData(cx, cz);
-  return data[localIndex(worldToLocalCoord(wx), wy, worldToLocalCoord(wz))];
+  return data[localIndex(worldToLocalCoord(wx), ly, worldToLocalCoord(wz))];
 }
 function getBlock(wx, wy, wz) {
   const num = getBlockNum(wx, wy, wz);
@@ -12203,69 +12223,174 @@ const GRAVITY_BREAK_SUPPORT_NUMS = new Set([
   BLOCK_NUM.pressure_plate, BLOCK_NUM.redstone_wire, BLOCK_NUM.wheat_crop, BLOCK_NUM.lever, BLOCK_NUM.stone_button
 ].filter(Boolean));
 
+const fallingBlocks = [];
+
+function createFallingBlockMesh(bNum) {
+  const uvs = tileUVMap[bNum] || tileUVMap[BLOCK_NUM.sand];
+  const pos = [], norm = [], uv = [], col = [], idx = [];
+  let vc = 0;
+  for (let f = 0; f < 6; f++) {
+    const face = FACES[f];
+    const [u0, v0, u1, v1] = uvs[face.uvKey] || uvs.side;
+    const sh = face.shade;
+    for (let v = 0; v < 4; v++) {
+      const vt = face.verts[v];
+      pos.push(vt[0] - 0.5, vt[1] - 0.5, vt[2] - 0.5);
+      norm.push(face.dir[0], face.dir[1], face.dir[2]);
+      col.push(sh, sh, sh);
+    }
+    uv.push(u0, v0, u1, v0, u1, v1, u0, v1);
+    idx.push(vc, vc + 1, vc + 2, vc, vc + 2, vc + 3);
+    vc += 4;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(norm, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  geo.setIndex(idx);
+  const mesh = new THREE.Mesh(geo, chunkSolidMaterial);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  return mesh;
+}
+
+function finalizeFallingBlock(fb, ny, brokeOnNonFull) {
+  const wx = fb.wx, wz = fb.wz, bNum = fb.bNum;
+  const fallDist = Math.max(0, Math.round(fb.startY - ny));
+  const targetId = fb.touchedWater ? CONCRETE_POWDER_MAP.get(bNum) : null;
+  const finalId = targetId || NUM_TO_ID[bNum];
+  const isAnvilFall = (finalId === 'anvil' || finalId === 'chipped_anvil' || finalId === 'damaged_anvil');
+  if (isAnvilFall) {
+    // 本家Java版準拠：金床落下ダメージ min(40, (落下距離-1)*2) ＆ ヘルメット25%軽減
+    if (fallDist >= 2) {
+      const baseAnvDmg = Math.min(40, (fallDist - 1) * 2);
+      if (typeof player !== 'undefined' && Math.floor(player.x) === wx && Math.floor(player.z) === wz && player.y >= ny - 0.5 && player.y <= fb.startY + 0.5) {
+        const hasHelm = !!(typeof armorSlots !== 'undefined' && armorSlots[0]);
+        const pDmg = Math.max(1, Math.round(baseAnvDmg * (hasHelm ? 0.75 : 1.0)));
+        if (typeof damagePlayer === 'function') damagePlayer(pDmg, null, false, 'anvil');
+      }
+      if (typeof mobs !== 'undefined') {
+        for (const om of [...mobs]) {
+          if (om && om.hp > 0 && Math.floor(om.x) === wx && Math.floor(om.z) === wz && om.y >= ny - 0.5 && om.y <= fb.startY + 0.5) {
+            if (typeof damageMobByAmount === 'function') damageMobByAmount(om, baseAnvDmg, 0.2, 0, false);
+          }
+        }
+      }
+    }
+    // 本家Java版準拠：落下高さ2以上で (0.05 + 落下距離*0.05) の確率で1段階破損
+    let landId = finalId;
+    if (!brokeOnNonFull && fallDist >= 2 && Math.random() < (0.05 + fallDist * 0.05)) {
+      landId = (finalId === 'anvil') ? 'chipped_anvil' : ((finalId === 'chipped_anvil') ? 'damaged_anvil' : null);
+    }
+    if (brokeOnNonFull) {
+      spawnDroppedItem(wx + 0.5, ny + 0.35, wz + 0.5, finalId, 1);
+      playSound('anvil_land');
+    } else if (!landId) {
+      spawnBreakBurst(wx, ny, wz, 'anvil');
+      playSound('anvil_break');
+    } else {
+      const dstMeta = getMeta(wx, ny, wz);
+      dstMeta.dir = fb.savedDir || 0;
+      setBlockNumRaw(wx, ny, wz, BLOCK_NUM[landId], true);
+      playSound('anvil_land');
+    }
+  } else if (brokeOnNonFull && finalId) {
+    const dropId = (ITEM_DEFS[finalId] && ITEM_DEFS[finalId].drop) ? ITEM_DEFS[finalId].drop : finalId;
+    spawnDroppedItem(wx + 0.5, ny + 0.35, wz + 0.5, dropId, 1);
+  } else {
+    setBlockNumRaw(wx, ny, wz, targetId ? BLOCK_NUM[targetId] : bNum, true);
+  }
+}
+
+function updateFallingBlocks(dt) {
+  if (fallingBlocks.length === 0 || dt <= 0) return;
+  const ticks = dt * 20;
+  const drag = Math.pow(0.98, ticks);
+  for (let i = fallingBlocks.length - 1; i >= 0; i--) {
+    const fb = fallingBlocks[i];
+    if (fb.dim !== currentDimension) {
+      if (fb.mesh) { scene.remove(fb.mesh); fb.mesh.geometry.dispose(); }
+      fallingBlocks.splice(i, 1);
+      continue;
+    }
+    // 本家Java版 FallingBlockEntity 物理: 重力 -0.04 blocks/tick^2 (= -16 blocks/s^2), 空気抵抗 ×0.98/tick (終端速度 39.2 blocks/s)
+    fb.vy -= 16.0 * dt;
+    const prevY = fb.y;
+    let nextY = fb.y + fb.vy * dt;
+    fb.vy *= drag;
+
+    let landed = false;
+    let landY = Math.floor(nextY);
+    let brokeOnNonFull = false;
+    const startCheckY = Math.floor(prevY);
+    const endCheckY = Math.floor(nextY);
+    for (let cy = startCheckY; cy >= endCheckY; cy--) {
+      if (cy < 1) {
+        if (fb.mesh) { scene.remove(fb.mesh); fb.mesh.geometry.dispose(); }
+        fallingBlocks.splice(i, 1);
+        landed = true;
+        landY = -1;
+        break;
+      }
+      const curNum = getBlockNum(fb.wx, cy, fb.wz);
+      if (isWaterNum(curNum)) {
+        fb.touchedWater = true;
+        if (CONCRETE_POWDER_MAP.has(fb.bNum)) {
+          landY = cy;
+          landed = true;
+          break;
+        }
+      }
+      if (curNum !== 0 && !isWaterNum(curNum) && !isLavaNum(curNum)) {
+        if (GRAVITY_BREAK_SUPPORT_NUMS.has(curNum) || NON_SOLID_RS_NUMS.has(curNum)) {
+          brokeOnNonFull = true;
+          landY = cy;
+        } else {
+          landY = cy + 1;
+        }
+        landed = true;
+        break;
+      }
+    }
+
+    if (landed) {
+      if (landY >= 1) {
+        if (fb.mesh) { scene.remove(fb.mesh); fb.mesh.geometry.dispose(); }
+        fallingBlocks.splice(i, 1);
+        finalizeFallingBlock(fb, landY, brokeOnNonFull);
+      }
+      continue;
+    }
+
+    fb.y = nextY;
+    if (fb.mesh) fb.mesh.position.set(fb.wx + 0.5, fb.y + 0.5, fb.wz + 0.5);
+  }
+}
+
 function checkSandGravityAt(wx, wy, wz) {
   let y = wy;
   while (y < WORLD_HEIGHT - 1 && GRAVITY_BLOCK_NUMS.has(getBlockNum(wx, y, wz))) {
     const bNum = getBlockNum(wx, y, wz);
-    let ny = y, touchedWater = false, brokeOnNonFull = false;
-    while (ny > 1) {
-      const below = getBlockNum(wx, ny - 1, wz);
-      if (isWaterNum(below)) touchedWater = true;
-      if (below === 0 || isWaterNum(below) || isLavaNum(below)) ny--;
-      else if (GRAVITY_BREAK_SUPPORT_NUMS.has(below) || NON_SOLID_RS_NUMS.has(below)) { brokeOnNonFull = true; break; }
-      else break;
-    }
-    if (ny < y) {
-      const fallDist = y - ny;
-      const oldAnvMeta = getMeta(wx, y, wz);
-      const savedDir = oldAnvMeta ? (oldAnvMeta.dir || 0) : 0;
+    const below = y > 1 ? getBlockNum(wx, y - 1, wz) : BLOCK_NUM.bedrock;
+    const canFall = (y > 1) && (below === 0 || isWaterNum(below) || isLavaNum(below) || GRAVITY_BREAK_SUPPORT_NUMS.has(below) || NON_SOLID_RS_NUMS.has(below));
+    if (canFall) {
+      const oldMeta = getMeta(wx, y, wz);
+      const savedDir = oldMeta ? (oldMeta.dir || 0) : 0;
       setBlockNumRaw(wx, y, wz, 0, true);
-      const targetId = touchedWater ? CONCRETE_POWDER_MAP.get(bNum) : null;
-      const finalId = targetId || NUM_TO_ID[bNum];
-      const isAnvilFall = (finalId === 'anvil' || finalId === 'chipped_anvil' || finalId === 'damaged_anvil');
-      if (isAnvilFall) {
-        // 本家Java版準拠：金床落下ダメージ min(40, (落下距離-1)*2) ＆ ヘルメット25%軽減
-        if (fallDist >= 2) {
-          const baseAnvDmg = Math.min(40, (fallDist - 1) * 2);
-          if (typeof player !== 'undefined' && Math.floor(player.x) === wx && Math.floor(player.z) === wz && player.y >= ny - 0.5 && player.y <= y + 0.5) {
-            const hasHelm = !!(typeof armorSlots !== 'undefined' && armorSlots[0]);
-            const pDmg = Math.max(1, Math.round(baseAnvDmg * (hasHelm ? 0.75 : 1.0)));
-            if (typeof damagePlayer === 'function') damagePlayer(pDmg, null, false, 'anvil');
-          }
-          if (typeof mobs !== 'undefined') {
-            for (const om of [...mobs]) {
-              if (om && om.hp > 0 && Math.floor(om.x) === wx && Math.floor(om.z) === wz && om.y >= ny - 0.5 && om.y <= y + 0.5) {
-                if (typeof damageMobByAmount === 'function') damageMobByAmount(om, baseAnvDmg, 0.2, 0, false);
-              }
-            }
-          }
-        }
-        // 本家Java版準拠：落下高さ2以上で (0.05 + 落下距離*0.05) の確率で1段階破損
-        let landId = finalId;
-        if (!brokeOnNonFull && fallDist >= 2 && Math.random() < (0.05 + fallDist * 0.05)) {
-          landId = (finalId === 'anvil') ? 'chipped_anvil' : ((finalId === 'chipped_anvil') ? 'damaged_anvil' : null);
-        }
-        if (brokeOnNonFull) {
-          spawnDroppedItem(wx + 0.5, ny + 0.35, wz + 0.5, finalId, 1);
-          playSound('anvil_land');
-        } else if (!landId) {
-          spawnBreakBurst(wx, ny, wz, 'anvil');
-          playSound('anvil_break');
-        } else {
-          const dstMeta = getMeta(wx, ny, wz);
-          dstMeta.dir = savedDir;
-          setBlockNumRaw(wx, ny, wz, BLOCK_NUM[landId], true);
-          playSound('anvil_land');
-        }
-      } else if (brokeOnNonFull && finalId) {
-        const dropId = (ITEM_DEFS[finalId] && ITEM_DEFS[finalId].drop) ? ITEM_DEFS[finalId].drop : finalId;
-        spawnDroppedItem(wx + 0.5, ny + 0.35, wz + 0.5, dropId, 1);
-      } else {
-        setBlockNumRaw(wx, ny, wz, targetId ? BLOCK_NUM[targetId] : bNum, true);
-      }
+      const mesh = createFallingBlockMesh(bNum);
+      mesh.position.set(wx + 0.5, y + 0.5, wz + 0.5);
+      scene.add(mesh);
+      fallingBlocks.push({
+        wx, wz, y, startY: y, vy: 0, bNum, savedDir,
+        touchedWater: isWaterNum(below), mesh, dim: currentDimension
+      });
     } else if (CONCRETE_POWDER_MAP.has(bNum)) {
-      const adjW = [[1,0,0],[-1,0,0],[0,0,1],[0,0,-1],[0,1,0],[0,-1,0]].some(([dx,dy,dz]) => isWaterNum(getBlockNum(wx+dx, ny+dy, wz+dz)));
-      if (adjW) setBlockNumRaw(wx, ny, wz, BLOCK_NUM[CONCRETE_POWDER_MAP.get(bNum)], true);
+      const adjW = [[1,0,0],[-1,0,0],[0,0,1],[0,0,-1],[0,1,0],[0,-1,0]].some(([dx,dy,dz]) => isWaterNum(getBlockNum(wx+dx, y+dy, wz+dz)));
+      if (adjW) setBlockNumRaw(wx, y, wz, BLOCK_NUM[CONCRETE_POWDER_MAP.get(bNum)], true);
+      break;
+    } else {
+      break;
     }
     y++;
   }
@@ -12283,16 +12408,37 @@ function scheduleFluidsAround(wx, wy, wz) {
 
 function setBlockNumRaw(wx, wy, wz, num, recordSave = true) {
   if (wy < 0 || wy >= WORLD_HEIGHT) return;
-  const cx = worldToChunkCoord(wx), cz = worldToChunkCoord(wz), data = generateChunkData(cx, cz);
+  const cx = worldToChunkCoord(wx), cz = worldToChunkCoord(wz);
+  let data = generateChunkData(cx, cz);
   const lx = worldToLocalCoord(wx), lz = worldToLocalCoord(wz);
-  const oldNum = data[localIndex(lx, wy, lz)];
+  let by = data.baseY || 0, sh = data.sliceH || NORMAL_WORLD_HEIGHT;
+  let ly = wy - by;
+  if (ly < 0 || ly >= sh) {
+    if (!japanMode) return;
+    const newBy = ly < 0 ? Math.max(0, wy - 16) : by;
+    const newTop = ly >= sh ? Math.min(WORLD_HEIGHT, wy + 24) : (by + sh);
+    const newSh = Math.max(CHUNK_SLICE_H, newTop - newBy);
+    const expanded = new Uint16Array(CHUNK_SIZE * newSh * CHUNK_SIZE);
+    expanded.baseY = newBy; expanded.sliceH = newSh; expanded._jpPrec = data._jpPrec;
+    if (newBy < by) {
+      for (let yy = newBy; yy < by; yy++) {
+        const fillN = (yy === 0) ? BLOCK_NUM.bedrock : BLOCK_NUM.stone;
+        const off = (yy - newBy) << 8;
+        expanded.fill(fillN, off, off + 256);
+      }
+    }
+    expanded.set(data, (by - newBy) << 8);
+    chunksData.set(chunkKey(cx, cz), expanded);
+    data = expanded; by = newBy; sh = newSh; ly = wy - by;
+  }
+  const oldNum = data[localIndex(lx, ly, lz)];
   if (oldNum === num) return;
-  data[localIndex(lx, wy, lz)] = num;
+  data[localIndex(lx, ly, lz)] = num;
   const lk = dimBlockKey(wx, wy, wz);
   if (isLavaNum(num)) lightSources.set(lk, 15);
   else if (num === 44) lightSources.set(lk, 7);
   else if (isLavaNum(oldNum) || oldNum === 44) lightSources.delete(lk);
-  if (recordSave) { modifiedBlocks.set(lk, num); recordModifiedChunkCoord(wx, wy, wz, currentDimension); }
+  if (recordSave) modifiedBlocks.set(lk, num);
   dirtyChunks.add(chunkKey(cx, cz));
   if (lx === 0) dirtyChunks.add(chunkKey(cx - 1, cz));
   if (lx === CHUNK_SIZE - 1) dirtyChunks.add(chunkKey(cx + 1, cz));
@@ -12616,7 +12762,25 @@ function getSkyLightAt(wx, wy, wz) {
   return 1.0;
 }
 
-function pushBoxFast(sPos, sNorm, sUv, sCol, sIdx, sVertCount, wx, y, wz, minX, maxX, minY, maxY, minZ, maxZ, faceUVGetter, lightVal) {
+function pushFaceUVOriented(sUv, face, u0, v0, u1, v1, upVec) {
+  if (!upVec) {
+    sUv.push(u0, v0, u1, v0, u1, v1, u0, v1);
+    return;
+  }
+  const n = face.dir;
+  const rx = upVec[1] * n[2] - upVec[2] * n[1];
+  const ry = upVec[2] * n[0] - upVec[0] * n[2];
+  const rz = upVec[0] * n[1] - upVec[1] * n[0];
+  for (let v = 0; v < 4; v++) {
+    const vt = face.verts[v];
+    const px = vt[0] - 0.5, py = vt[1] - 0.5, pz = vt[2] - 0.5;
+    const du = px * rx + py * ry + pz * rz;
+    const dv = px * upVec[0] + py * upVec[1] + pz * upVec[2];
+    sUv.push(du > 0 ? u1 : u0, dv > 0 ? v1 : v0);
+  }
+}
+
+function pushBoxFast(sPos, sNorm, sUv, sCol, sIdx, sVertCount, wx, y, wz, minX, maxX, minY, maxY, minZ, maxZ, faceUVGetter, lightVal, faceUpVecGetter = null) {
   for (let f = 0; f < 6; f++) {
     const face = FACES[f], [u0, v0, u1, v1] = faceUVGetter(f), shadeVal = Math.min(1.0, lightVal * face.shade);
     for (let v = 0; v < 4; v++) {
@@ -12625,7 +12789,8 @@ function pushBoxFast(sPos, sNorm, sUv, sCol, sIdx, sVertCount, wx, y, wz, minX, 
       sNorm.push(face.dir[0], face.dir[1], face.dir[2]);
       sCol.push(shadeVal, shadeVal, shadeVal);
     }
-    sUv.push(u0, v0, u1, v0, u1, v1, u0, v1);
+    const upVec = faceUpVecGetter ? faceUpVecGetter(f) : null;
+    pushFaceUVOriented(sUv, face, u0, v0, u1, v1, upVec);
     sIdx.push(sVertCount, sVertCount + 1, sVertCount + 2, sVertCount, sVertCount + 2, sVertCount + 3);
     sVertCount += 4;
   }
@@ -12663,12 +12828,17 @@ function pushRotatedBoxFast(sPos, sNorm, sUv, sCol, sIdx, sVertCount, wx, y, wz,
 }
 
 function rebuildChunkMesh(cx, cz) {
-  const k = chunkKey(cx, cz), old = chunkMeshes.get(k);
+  const k = chunkKey(cx, cz), data = generateChunkData(cx, cz), old = chunkMeshes.get(k);
   if (old) {
     if (old.solid) { scene.remove(old.solid); old.solid.geometry.dispose(); }
     if (old.water) { scene.remove(old.water); old.water.geometry.dispose(); }
   }
+  const sPos = [], sNorm = [], sUv = [], sCol = [], sIdx = [], wPos = [], wNorm = [], wUv = [], wIdx = [];
+  let sVertCount = 0, wVertCount = 0;
   const baseX = cx * CHUNK_SIZE, baseZ = cz * CHUNK_SIZE;
+  const waterUV = tileUVMap[BLOCK_NUM.water].top;
+  const webUV   = tileUVMap[BLOCK_NUM.cobweb].top;
+  const lavaUV  = tileUVMap[BLOCK_NUM.lava].top;
 
   const nearLights = [];
   for (const [lk, level] of lightSources.entries()) {
@@ -12678,81 +12848,46 @@ function rebuildChunkMesh(cx, cz) {
   }
   const nearLightLen = nearLights.length;
 
-  // スーパーフラット超高速パス（未編集チャンクは配列確保＆全層スキャンなしで即メッシュ化 → 50チャンク・1000層でも爆速！）
-  if (WORLD_TYPE === 'superflat' && currentDimension === 'overworld' && superflatLayerNums.length > 0 && superflatAllOpaque && nearLightLen === 0 && !chunksData.has(k)) {
-    const hasNbMod = (
-      modifiedChunkKeys.has(k) ||
-      modifiedChunkKeys.has(chunkKey(cx + 1, cz)) || modifiedChunkKeys.has(chunkKey(cx - 1, cz)) ||
-      modifiedChunkKeys.has(chunkKey(cx, cz + 1)) || modifiedChunkKeys.has(chunkKey(cx, cz - 1))
-    );
-    if (!hasNbMod) {
-      const topNum = superflatLayerNums[superflatTopY];
-      const uvs = tileUVMap[topNum];
-      if (uvs && uvs.top) {
-        const [u0, v0, u1, v1] = uvs.top;
-        const pcxNow = (typeof player !== 'undefined' && player) ? worldToChunkCoord(Math.floor(player.x)) : 0;
-        const pczNow = (typeof player !== 'undefined' && player) ? worldToChunkCoord(Math.floor(player.z)) : 0;
-        const cdist = Math.max(Math.abs(cx - pcxNow), Math.abs(cz - pczNow));
-        const step = cdist <= 10 ? 1 : (cdist <= 22 ? 4 : 16);
-        const fPos = [], fNorm = [], fUv = [], fCol = [], fIdx = [];
-        let fvc = 0;
-        const topY1 = superflatTopY + 1;
-        for (let lz = 0; lz < 16; lz += step) {
-          for (let lx = 0; lx < 16; lx += step) {
-            const x0 = baseX + lx, x1 = x0 + step, z0 = baseZ + lz, z1 = z0 + step;
-            fPos.push(x0, topY1, z1, x1, topY1, z1, x1, topY1, z0, x0, topY1, z0);
-            fNorm.push(0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0);
-            fCol.push(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1);
-            fUv.push(u0, v0, u1, v0, u1, v1, u0, v1);
-            fIdx.push(fvc, fvc + 1, fvc + 2, fvc, fvc + 2, fvc + 3);
-            fvc += 4;
-          }
-        }
-        const geo = new THREE.BufferGeometry();
-        geo.setAttribute('position', new THREE.Float32BufferAttribute(fPos, 3));
-        geo.setAttribute('normal', new THREE.Float32BufferAttribute(fNorm, 3));
-        geo.setAttribute('uv', new THREE.Float32BufferAttribute(fUv, 2));
-        geo.setAttribute('color', new THREE.Float32BufferAttribute(fCol, 3));
-        geo.setIndex(fIdx);
-        const solidMesh = new THREE.Mesh(geo, chunkSolidMaterial);
-        solidMesh.castShadow = (cdist <= 6);
-        solidMesh.receiveShadow = (cdist <= 10);
-        scene.add(solidMesh);
-        chunkMeshes.set(k, { solid: solidMesh, water: null });
-        return;
-      }
-    }
-  }
-
-  const data = generateChunkData(cx, cz);
-  const sPos = [], sNorm = [], sUv = [], sCol = [], sIdx = [], wPos = [], wNorm = [], wUv = [], wIdx = [];
-  let sVertCount = 0, wVertCount = 0;
-  const waterUV = tileUVMap[BLOCK_NUM.water].top;
-  const webUV   = tileUVMap[BLOCK_NUM.cobweb].top;
-  const lavaUV  = tileUVMap[BLOCK_NUM.lava].top;
+  const chunkBaseY = data.baseY || 0;
+  const chunkSliceH = data.sliceH || NORMAL_WORLD_HEIGHT;
+  const dXP = chunksData.get(chunkKey(cx + 1, cz)) || generateChunkData(cx + 1, cz);
+  const dXN = chunksData.get(chunkKey(cx - 1, cz)) || generateChunkData(cx - 1, cz);
+  const dZP = chunksData.get(chunkKey(cx, cz + 1)) || generateChunkData(cx, cz + 1);
+  const dZN = chunksData.get(chunkKey(cx, cz - 1)) || generateChunkData(cx, cz - 1);
+  const dPP = chunksData.get(chunkKey(cx + 1, cz + 1)) || null;
+  const dPN = chunksData.get(chunkKey(cx + 1, cz - 1)) || null;
+  const dNP = chunksData.get(chunkKey(cx - 1, cz + 1)) || null;
+  const dNN = chunksData.get(chunkKey(cx - 1, cz - 1)) || null;
 
   const localSkyTop = new Int16Array(18 * 18);
-  let chunkMaxY = SURFACE_Y + 6;
+  let chunkMaxLY = Math.min(chunkSliceH - 1, Math.max(8, (SURFACE_Y + 6) - chunkBaseY));
   for (let gz = -1; gz <= 16; gz++) for (let gx = -1; gx <= 16; gx++) {
-    const wx = baseX + gx, wz = baseZ + gz;
     let topY = 0;
     if (gx >= 0 && gx < 16 && gz >= 0 && gz < 16) {
-      for (let y = WORLD_HEIGHT - 1; y >= 1; y--) {
-        const b = data[(y * 16 + gz) * 16 + gx];
+      const colOff = (gz << 4) | gx;
+      for (let ly = chunkSliceH - 1; ly >= 0; ly--) {
+        const b = data[(ly << 8) | colOff];
         if (b !== 0) {
-          if (y > chunkMaxY) chunkMaxY = y;
-          if (!isLightTransparentNum(b) && !isWaterNum(b)) { topY = y; break; }
+          if (ly > chunkMaxLY) chunkMaxLY = ly;
+          if (!isLightTransparentNum(b) && !isWaterNum(b)) { topY = chunkBaseY + ly; break; }
         }
       }
     } else {
-      for (let y = WORLD_HEIGHT - 1; y >= 1; y--) {
-        const b = getBlockNum(wx, y, wz);
-        if (b !== 0 && !isLightTransparentNum(b) && !isWaterNum(b)) { topY = y; break; }
+      const nArr = (gx < 0) ? (gz < 0 ? dNN : (gz >= 16 ? dNP : dXN))
+                 : (gx >= 16) ? (gz < 0 ? dPN : (gz >= 16 ? dPP : dXP))
+                 : (gz < 0 ? dZN : dZP);
+      if (nArr) {
+        const nBy = nArr.baseY || 0, nSh = nArr.sliceH || NORMAL_WORLD_HEIGHT;
+        const nOff = (((gz + 16) & 15) << 4) | ((gx + 16) & 15);
+        for (let ly = nSh - 1; ly >= 0; ly--) {
+          const b = nArr[(ly << 8) | nOff];
+          if (b !== 0 && !isLightTransparentNum(b) && !isWaterNum(b)) { topY = nBy + ly; break; }
+        }
       }
     }
     localSkyTop[(gz + 1) * 18 + (gx + 1)] = topY;
   }
-  const scanMaxY = Math.min(WORLD_HEIGHT - 1, chunkMaxY + 1);
+  const scanMaxLY = Math.min(chunkSliceH - 1, chunkMaxLY + 1);
 
   function fastFaceLightPair(lx, ny, lz, wx, wz, shade) {
     const idx = (lz + 1) * 18 + (lx + 1);
@@ -12791,17 +12926,9 @@ function rebuildChunkMesh(cx, cz) {
 
   const useAO = gameConfig.smoothAO;
 
-  let scanMinY = 0;
-  if (WORLD_TYPE === 'superflat' && currentDimension === 'overworld' && superflatAllOpaque && superflatTopY > 32) {
-    let minModY = superflatTopY;
-    for (const [dcx, dcz] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]]) {
-      const mY = modifiedChunkMinY.get(chunkKey(cx + dcx, cz + dcz));
-      if (mY !== undefined && mY < minModY) minModY = mY;
-    }
-    scanMinY = Math.max(0, minModY - 1);
-  }
-  for (let y = scanMinY; y <= scanMaxY; y++) for (let lz = 0; lz < 16; lz++) for (let lx = 0; lx < 16; lx++) {
-    const bNum = data[(y * 16 + lz) * 16 + lx];
+  for (let ly = 0; ly <= scanMaxLY; ly++) for (let lz = 0; lz < 16; lz++) for (let lx = 0; lx < 16; lx++) {
+    const bNum = data[(ly << 8) | (lz << 4) | lx];
+    const y = chunkBaseY + ly;
     if (bNum === 0) continue;
     const wx = baseX + lx, wz = baseZ + lz;
 
@@ -12867,8 +12994,11 @@ function rebuildChunkMesh(cx, cz) {
         else if (dir === 5) minY = 0.25;
       }
       const bLight = fastFaceBright(lx, y + 1, lz, wx, wz, 1.0);
+      const pDirVec = DIR6_VEC[dir] || DIR6_VEC[0];
       sVertCount = pushBoxFast(sPos, sNorm, sUv, sCol, sIdx, sVertCount, wx, y, wz, minX, maxX, minY, maxY, minZ, maxZ,
-        f => f === frontFace ? (meta.extended ? tileUVMap[BLOCK_NUM.cobblestone].side : uvs.top) : (f === backFace ? uvs.bottom : uvs.side), bLight);
+        f => f === frontFace ? (meta.extended ? tileUVMap[BLOCK_NUM.cobblestone].side : uvs.top) : (f === backFace ? uvs.bottom : uvs.side),
+        bLight,
+        f => (f === frontFace || f === backFace) ? null : pDirVec);
       continue;
     }
 
@@ -13869,7 +13999,7 @@ function rebuildChunkMesh(cx, cz) {
     }
 
     // 向きを持つフルブロック（かまど・ディスペンサー・オブザーバー）
-    let dirFrontFace = -1, dirBackFace = -1;
+    let dirFrontFace = -1, dirBackFace = -1, obsDir = -1, obsOutVec = null;
     if (bNum === BLOCK_NUM.furnace || EXTRA_DIRECTIONAL_FRONT.has(bNum)) {
       const meta = getMeta(wx, y, wz);
       dirFrontFace = OPP_FACE_IDX[meta.dir !== undefined ? meta.dir : 0];
@@ -13877,16 +14007,19 @@ function rebuildChunkMesh(cx, cz) {
       const meta = getMeta(wx, y, wz);
       dirFrontFace = DIR6_TO_FACE_IDX[meta.dir !== undefined ? meta.dir : 0];
     } else if (bNum === 61 || bNum === 62) {
+      // 本家Java版準拠：meta.dir は出力側（赤い点・矢印の先端）、反対側が検知面（顔）
       const meta = getMeta(wx, y, wz), d = (meta.dir !== undefined ? meta.dir : 0);
-      dirFrontFace = DIR6_TO_FACE_IDX[d];
-      dirBackFace  = OPP6_FACE_IDX[d];
+      obsDir = d;
+      obsOutVec = DIR6_VEC[d] || DIR6_VEC[0];
+      dirFrontFace = OPP6_FACE_IDX[d];
+      dirBackFace  = DIR6_TO_FACE_IDX[d];
     }
 
     for (let f = 0; f < 6; f++) {
       const face = FACES[f], nlx = lx + face.dir[0], ny = y + face.dir[1], nlz = lz + face.dir[2];
       const nx = wx + face.dir[0], nz = wz + face.dir[2];
-      const nbNum = (ny >= 0 && ny < WORLD_HEIGHT && nlx >= 0 && nlx < 16 && nlz >= 0 && nlz < 16)
-        ? data[(ny * 16 + nlz) * 16 + nlx] : getBlockNum(nx, ny, nz);
+      const nbNum = (ny >= chunkBaseY && ny < chunkBaseY + chunkSliceH && nlx >= 0 && nlx < 16 && nlz >= 0 && nlz < 16)
+        ? data[((ny - chunkBaseY) << 8) | (nlz << 4) | nlx] : getBlockNum(nx, ny, nz);
 
       if (!isSlab && !isDaylight && !isEnch && !isFarmland) {
         if (GLASS_CULL_NUMS.has(bNum) && nbNum === bNum) continue; // 隣接する同種ガラス・氷・金網の内部重複面を除去
@@ -13896,7 +14029,13 @@ function rebuildChunkMesh(cx, cz) {
         if (f !== 2 && f !== 3 && (isSlabNum(nbNum) || (nbNum !== 0 && !isWaterNum(nbNum) && !isLavaNum(nbNum) && !NON_FULL_BLOCK_NUMS.has(nbNum)))) continue;
       }
 
-      const [u0, v0, u1, v1] = (f === dirFrontFace && uvs.front) ? uvs.front : ((f === dirBackFace && uvs.back) ? uvs.back : uvs[face.uvKey]);
+      let faceUV = (f === dirFrontFace && uvs.front) ? uvs.front : ((f === dirBackFace && uvs.back) ? uvs.back : uvs[face.uvKey]);
+      let faceUpVec = null;
+      if (obsOutVec && f !== dirFrontFace && f !== dirBackFace) {
+        if (obsDir >= 4) faceUV = uvs.top; // 上下向きオブザーバーは4側面すべてに矢印を表示
+        faceUpVec = obsOutVec;
+      }
+      const [u0, v0, u1, v1] = faceUV;
       const [skyL, torchL] = fastFaceLightPair(Math.max(-1, Math.min(16, nlx)), ny, Math.max(-1, Math.min(16, nlz)), nx, nz, face.shade);
       const selfGlow = (bNum === 20 || bNum === 13 || bNum === 19 || bNum === 44 || bNum === 57 || bNum === 66 || EXTRA_LIGHT_NUMS.has(bNum)) ? 1.0 : 0;
 
@@ -13918,7 +14057,7 @@ function rebuildChunkMesh(cx, cz) {
         sNorm.push(face.dir[0], face.dir[1], face.dir[2]);
         sCol.push(r, g, b);
       }
-      sUv.push(u0, v0, u1, v0, u1, v1, u0, v1);
+      pushFaceUVOriented(sUv, face, u0, v0, u1, v1, faceUpVec);
       if (ao0 + ao2 < ao1 + ao3) {
         sIdx.push(sVertCount + 1, sVertCount + 2, sVertCount + 3, sVertCount + 1, sVertCount + 3, sVertCount);
       } else {
@@ -13951,19 +14090,29 @@ function resetChunkStream() {
 }
 
 function setRenderRadius(r, silent = false) {
-  const maxR = getMaxRenderRadius();
-  RENDER_RADIUS = Math.max(2, Math.min(maxR, Math.round(r)));
+  RENDER_RADIUS = Math.max(2, Math.min(32, Math.round(r)));
   resetChunkStream();
+  const _effViewDist = (japanMode && japanLodKm > 0) ? Math.max(RENDER_RADIUS * CHUNK_SIZE, japanLodKm * 1000) : (RENDER_RADIUS * CHUNK_SIZE);
   if (typeof camera !== 'undefined' && camera) {
-    camera.near = 0.05;
-    camera.far = Math.max(240, RENDER_RADIUS * CHUNK_SIZE * 1.65 + 320);
+    camera.near = (japanMode && japanLodKm >= 30) ? 0.15 : 0.05;
+    camera.far = Math.max(240, _effViewDist * 1.65 + (japanMode ? 5000 : 260));
     camera.updateProjectionMatrix();
   }
   if (typeof skyDomeMesh !== 'undefined' && skyDomeMesh) {
-    const s = Math.max(1, (RENDER_RADIUS * CHUNK_SIZE * 1.45) / 185);
+    const s = Math.max(1, (_effViewDist * 1.38 + (japanMode ? 2000 : 0)) / 185);
     skyDomeMesh.scale.set(s, s, s);
   }
-  syncRenderRadiusLimits();
+  if (typeof sunMesh !== 'undefined' && typeof moonMesh !== 'undefined') {
+    const sunS = Math.max(1, (_effViewDist * 1.15) / 140);
+    sunMesh.scale.set(sunS, sunS, 1);
+    moonMesh.scale.set(sunS, sunS, 1);
+  }
+  const sl = document.getElementById('set-slider-chunks');
+  const nm = document.getElementById('set-num-chunks');
+  const lb = document.getElementById('set-lbl-chunks');
+  if (sl) sl.value = String(RENDER_RADIUS);
+  if (nm) nm.value = String(RENDER_RADIUS);
+  if (lb) lb.textContent = `${RENDER_RADIUS} チャンク`;
   if (typeof updateDayNightCycle === 'function') updateDayNightCycle(0);
   if (!silent && typeof showPickupToast === 'function') {
     showPickupToast('grass', 1, `🔭 表示チャンク距離を ${RENDER_RADIUS} チャンクに設定 (順次読み込み中)`);
@@ -14027,7 +14176,7 @@ function updateInfiniteChunks(playerX, playerZ, immediate = false) {
 
   // 2. 同心円リング状に未読み込みチャンクをフレーム予算(6ms)内で順次ストリーミング（最大125チャンクでもフリーズしない！）
   const startT = performance.now();
-  const maxPerFrame = immediate ? 25 : ((WORLD_TYPE === 'superflat' && currentDimension === 'overworld') ? (RENDER_RADIUS > 16 ? 48 : 16) : (RENDER_RADIUS > 200 ? 8 : (RENDER_RADIUS > 40 ? 6 : (RENDER_RADIUS > 12 ? 4 : 2))));
+  const maxPerFrame = immediate ? 25 : (RENDER_RADIUS > 200 ? 8 : (RENDER_RADIUS > 40 ? 6 : (RENDER_RADIUS > 12 ? 4 : 2)));
   const maxImmediateRing = immediate ? Math.min(RENDER_RADIUS, 2) : RENDER_RADIUS;
   let built = 0;
   while (_streamRing <= maxImmediateRing) {
@@ -18606,7 +18755,7 @@ function updateDayNightCycle(dt) {
   const phase = worldTimeSeconds / FULL_DAY_SECONDS, angle = phase * Math.PI * 2, sunElev = Math.sin(angle);
   isNightTime = (worldTimeSeconds >= 627.1 && worldTimeSeconds < 1173.0);
 
-  skyGroup.position.set(player.x, SURFACE_Y, player.z);
+  skyGroup.position.set(player.x, japanMode ? player.y : SURFACE_Y, player.z);
 
   if (currentDimension === 'nether') {
     sunMesh.visible = false; moonMesh.visible = false; cloudGroup.visible = false; starMat.opacity = 0;
@@ -18650,11 +18799,12 @@ function updateDayNightCycle(dt) {
     return;
   }
   sunMesh.visible = true; moonMesh.visible = true; cloudGroup.visible = true;
-  const sunVecX = Math.cos(angle) * 135, sunVecY = Math.sin(angle) * 135, sunVecZ = -28;
+  const _skyOrbitR = (japanMode && japanLodKm > 0) ? Math.max(135, japanLodKm * 1150) : 135;
+  const sunVecX = Math.cos(angle) * _skyOrbitR, sunVecY = Math.sin(angle) * _skyOrbitR, sunVecZ = -_skyOrbitR * 0.21;
   sunMesh.position.set(sunVecX, sunVecY, sunVecZ);
   moonMesh.position.set(-sunVecX, -sunVecY, -sunVecZ);
   sunMesh.lookAt(camera.position); moonMesh.lookAt(camera.position);
-  cloudGroup.position.set(player.x + ((worldTimeSeconds * 1.2) % 150) - 75, 0, player.z);
+  cloudGroup.position.set(player.x + ((worldTimeSeconds * 1.2) % 150) - 75, japanMode ? (SEA_LEVEL + 2150 - 122) : 0, player.z);
 
   const activeSunX = sunElev >= -0.05 ? Math.cos(angle) : -Math.cos(angle);
   const activeSunY = Math.max(0.28, Math.abs(Math.sin(angle)));
@@ -18683,7 +18833,7 @@ function updateDayNightCycle(dt) {
     sunLight.intensity     = totalDaySun * userShadowFactor;
     sunFillLight.intensity = totalDaySun * (1 - userShadowFactor);
     cloudMat.color.setHex(0xf6faff); cloudUnderMat.color.setHex(0xcbd8eb); starMat.opacity = 0;
-    scene.fog.density = 0.0058 * (2.6 / Math.max(2.6, RENDER_RADIUS));
+    scene.fog.density = (japanMode && japanLodKm > 0) ? (0.82 / Math.max(1200, japanLodKm * 1000)) : (0.0058 * (2.6 / Math.max(2.6, RENDER_RADIUS)));
   } else if (sunElev > -0.18) {
     const t = (sunElev + 0.18) / 0.36;
     currentSkyColor.lerpColors(t >= 0.5 ? COLOR_SUNSET : COLOR_NIGHT, t >= 0.5 ? COLOR_DAY : COLOR_SUNSET, t >= 0.5 ? (t - 0.5) * 2 : t * 2);
@@ -18699,7 +18849,7 @@ function updateDayNightCycle(dt) {
     sunLight.intensity     = totalDuskSun * userShadowFactor;
     sunFillLight.intensity = totalDuskSun * (1 - userShadowFactor);
     cloudMat.color.setHex(0xf2a77e); cloudUnderMat.color.setHex(0x7c545b); starMat.opacity = Math.max(0, 1 - t * 1.8);
-    scene.fog.density = 0.0075 * (2.6 / Math.max(2.6, RENDER_RADIUS));
+    scene.fog.density = (japanMode && japanLodKm > 0) ? (1.02 / Math.max(1200, japanLodKm * 1000)) : (0.0075 * (2.6 / Math.max(2.6, RENDER_RADIUS)));
   } else {
     currentSkyColor.copy(COLOR_NIGHT);
     skyDomeMat.uniforms.uTopColor.value.setHex(0x040712);
@@ -18714,7 +18864,7 @@ function updateDayNightCycle(dt) {
     sunLight.intensity     = totalNightSun * userShadowFactor;
     sunFillLight.intensity = totalNightSun * (1 - userShadowFactor);
     cloudMat.color.setHex(0x283452); cloudUnderMat.color.setHex(0x182036); starMat.opacity = 0.96;
-    scene.fog.density = 0.0082 * (2.6 / Math.max(2.6, RENDER_RADIUS));
+    scene.fog.density = (japanMode && japanLodKm > 0) ? (1.12 / Math.max(1200, japanLodKm * 1000)) : (0.0082 * (2.6 / Math.max(2.6, RENDER_RADIUS)));
   }
   skyDomeMat.uniforms.uSunDir.value.set(sunVecX, sunVecY, sunVecZ).normalize();
   scene.background.copy(currentSkyColor);
@@ -21250,14 +21400,9 @@ function loadSavedWorld() {
 }
 const savedData = loadSavedWorld();
 if (savedData) {
-  if (savedData.worldType === 'superflat' || savedData.worldType === 'flat_caves') {
-    compileSuperflatConfig(savedData.worldType, savedData.superflatLayers);
-  } else {
-    compileSuperflatConfig('normal', null);
-  }
+  if (savedData.worldType === 'superflat') currentWorldType = 'superflat';
   if (savedData.currentDimension === 'nether' || savedData.currentDimension === 'end' || savedData.currentDimension === 'overworld') currentDimension = savedData.currentDimension;
   if (Array.isArray(savedData.modifiedBlocks)) savedData.modifiedBlocks.forEach(([k, v]) => modifiedBlocks.set(k, v));
-  rebuildModifiedChunkIndex();
   if (Array.isArray(savedData.chests)) savedData.chests.forEach(([k, v]) => chestStorageMap.set(k, v));
   if (Array.isArray(savedData.furnaces)) savedData.furnaces.forEach(([k, v]) => furnaceStorageMap.set(k, v));
   if (Array.isArray(savedData.enderChestSlots)) {
@@ -21279,9 +21424,7 @@ function isDryLandPatch(wx, wz) {
 }
 
 function findSafeDrySpawn() {
-  if (WORLD_TYPE === 'superflat' || WORLD_TYPE === 'flat_caves') {
-    return { x: 0.5, y: superflatTopY + 1.05, z: 0.5 };
-  }
+  if (currentWorldType === 'superflat' && !japanMode) return { x: 0.5, y: 4.05, z: 0.5 };
   // 近場(±64)から段階的に最大±1280ブロックまで外周探索 → どんなシード値でも必ず広い陸地を発見！
   const rings = [
     { maxR: 64,   step: 4  },
@@ -21318,14 +21461,13 @@ updateInfiniteChunks(naturalSpawn.x, naturalSpawn.z, true);
 (function findSafeOverworldY() {
   const sx = Math.floor(naturalSpawn.x), sz = Math.floor(naturalSpawn.z);
   let topSolid = -1;
-  const minSpY = (WORLD_TYPE === 'normal') ? (SEA_LEVEL + 1) : 0;
-  for (let y = WORLD_HEIGHT - 4; y >= minSpY; y--) {
+  for (let y = WORLD_HEIGHT - 4; y >= SEA_LEVEL + 1; y--) {
     const n = getBlockNum(sx, y, sz);
     if (getBlockOccupiedHeight(n) > 0 && !isWaterNum(n) && !isLavaNum(n)) {
       topSolid = y; break;
     }
   }
-  if (topSolid >= minSpY) {
+  if (topSolid >= SEA_LEVEL + 1) {
     naturalSpawn.y = topSolid + 1.05;
   }
 })();
@@ -21345,7 +21487,7 @@ if (savedData) {
   if (Array.isArray(savedData.armorSlots)) for (let i = 0; i < 4; i++) armorSlots[i] = savedData.armorSlots[i] || null;
   if (savedData.offhandSlot !== undefined) offhandSlot = savedData.offhandSlot;
       if (savedData.gameMode === 'creative' || savedData.gameMode === 'survival') gameMode = savedData.gameMode;
-      if (typeof savedData.renderRadius === 'number') RENDER_RADIUS = Math.max(2, Math.min(getMaxRenderRadius(), Math.round(savedData.renderRadius)));
+      if (typeof savedData.renderRadius === 'number') RENDER_RADIUS = Math.max(2, Math.min(32, Math.round(savedData.renderRadius)));
   if (typeof savedData.worldTimeSeconds === 'number') worldTimeSeconds = savedData.worldTimeSeconds;
   if (typeof savedData.dayNumber === 'number') dayNumber = savedData.dayNumber;
   if (typeof savedData.xpLevel === 'number') xpLevel = savedData.xpLevel;
@@ -21362,8 +21504,6 @@ function buildCurrentWorldPayload(overrideName = null) {
   return {
     name: overrideName || activeWorldName || 'マイワールド',
     worldSeed: WORLD_SEED,
-    worldType: WORLD_TYPE,
-    superflatLayers: JSON.parse(JSON.stringify(SUPERFLAT_LAYERS)),
     currentDimension,
     player: { x: player.x, y: player.y, z: player.z, yaw: player.yaw, pitch: player.pitch },
     playerHP, playerHunger, playerSaturation,
@@ -21381,6 +21521,8 @@ function buildCurrentWorldPayload(overrideName = null) {
     modifiedBlocks: Array.from(modifiedBlocks.entries()),
     chests: Array.from(chestStorageMap.entries()),
     furnaces: Array.from(furnaceStorageMap.entries()),
+    worldType: currentWorldType,
+    japanMode, japanOriginLat, japanOriginLon, japanPlaceLabel, japanLodKm, japanLodStyle,
     updatedAt: Date.now()
   };
 }
@@ -21390,10 +21532,10 @@ function upsertWorldIndexEntry(id, payload) {
     id,
     name: payload.name || 'マイワールド',
     seed: payload.worldSeed,
-    worldType: payload.worldType || 'normal',
     gameMode: payload.gameMode || 'survival',
     dayNumber: payload.dayNumber || 1,
     currentDimension: payload.currentDimension || 'overworld',
+    worldType: payload.worldType || 'normal',
     updatedAt: payload.updatedAt || Date.now()
   };
   const pos = idx.findIndex(w => w.id === id);
@@ -21441,6 +21583,7 @@ function applyWorldPayloadInMemory(id, payload) {
   for (const o of xpOrbs) { if (o.mesh) scene.remove(o.mesh); } xpOrbs.length = 0;
   for (const sb of shulkerBullets) { if (sb.mesh) scene.remove(sb.mesh); } shulkerBullets.length = 0;
   for (const t of primedTNTs) { if (t.mesh) scene.remove(t.mesh); } primedTNTs.length = 0;
+  for (const fb of fallingBlocks) { if (fb.mesh) { scene.remove(fb.mesh); fb.mesh.geometry.dispose(); } } fallingBlocks.length = 0;
   if (typeof tridentsInFlight !== 'undefined') { for (const tr of tridentsInFlight) { if (tr.mesh) scene.remove(tr.mesh); } tridentsInFlight.length = 0; }
   for (const p of particles) { if (p.mesh) scene.remove(p.mesh); } particles.length = 0;
   growingCrops.length = 0;
@@ -21459,13 +21602,19 @@ function applyWorldPayloadInMemory(id, payload) {
   activeWorldName = payload.name || 'マイワールド';
   wmSetRaw(ACTIVE_WORLD_KEY, activeWorldId);
   WORLD_SEED = typeof payload.worldSeed === 'number' ? payload.worldSeed : (Math.floor(Math.random() * 900000) + 100000);
-  compileSuperflatConfig(payload.worldType || 'normal', payload.superflatLayers);
   currentDimension = (payload.currentDimension === 'nether' || payload.currentDimension === 'end') ? payload.currentDimension : 'overworld';
+  currentWorldType = (payload.worldType === 'superflat') ? 'superflat' : 'normal';
+  japanMode = !!payload.japanMode;
+  WORLD_HEIGHT = japanMode ? 4200 : NORMAL_WORLD_HEIGHT;
+  if (typeof payload.japanOriginLat === 'number') japanOriginLat = payload.japanOriginLat;
+  if (typeof payload.japanOriginLon === 'number') japanOriginLon = payload.japanOriginLon;
+  if (typeof payload.japanPlaceLabel === 'string') japanPlaceLabel = payload.japanPlaceLabel;
+  if (typeof payload.japanLodKm === 'number') japanLodKm = payload.japanLodKm;
+  if (typeof payload.japanLodStyle === 'string') japanLodStyle = payload.japanLodStyle;
+  if (typeof syncJapanOriginMerc === 'function') syncJapanOriginMerc();
+  if (typeof updateJapanUiVisibility === 'function') updateJapanUiVisibility();
 
   if (Array.isArray(payload.modifiedBlocks)) payload.modifiedBlocks.forEach(([k, v]) => modifiedBlocks.set(k, v));
-  rebuildModifiedChunkIndex();
-  if (typeof payload.renderRadius === 'number') RENDER_RADIUS = Math.max(2, Math.min(getMaxRenderRadius(), Math.round(payload.renderRadius)));
-  syncRenderRadiusLimits();
   if (Array.isArray(payload.chests)) payload.chests.forEach(([k, v]) => chestStorageMap.set(k, v));
   if (Array.isArray(payload.furnaces)) payload.furnaces.forEach(([k, v]) => furnaceStorageMap.set(k, v));
 
@@ -21502,8 +21651,8 @@ function applyWorldPayloadInMemory(id, payload) {
     naturalSpawn.x = sp.x; naturalSpawn.y = sp.y; naturalSpawn.z = sp.z;
     updateInfiniteChunks(sp.x, sp.z, true);
     const sx = Math.floor(sp.x), sz = Math.floor(sp.z);
-    const minSpY = (WORLD_TYPE === 'normal') ? (SEA_LEVEL + 1) : 0;
-    for (let y = WORLD_HEIGHT - 4; y >= minSpY; y--) {
+    const minScanY = (currentWorldType === 'superflat' && !japanMode) ? 1 : (SEA_LEVEL + 1);
+    for (let y = WORLD_HEIGHT - 4; y >= minScanY; y--) {
       const n = getBlockNum(sx, y, sz);
       if (getBlockOccupiedHeight(n) > 0 && !isWaterNum(n) && !isLavaNum(n)) { naturalSpawn.y = y + 1.05; break; }
     }
@@ -21538,7 +21687,7 @@ function duplicateWorldById(id) {
   showPickupToast('chest', 1, `📑 「${copyName}」を複製しました！`);
   if (worldManagerOpen) renderWorldManagerList();
 }
-function createNewWorld(name, seedInput, mode, worldType = 'normal', flatLayers = null) {
+function createNewWorld(name, seedInput, mode, worldType = 'normal') {
   saveWorldState(true);
   let seedNum = Math.floor(Math.random() * 900000) + 100000;
   if (seedInput && seedInput.trim() !== '') {
@@ -21553,12 +21702,9 @@ function createNewWorld(name, seedInput, mode, worldType = 'normal', flatLayers 
   }
   const newId = generateWorldId();
   const cleanName = (name && name.trim()) ? name.trim() : `新しいワールド ${getWorldsIndex().length + 1}`;
-  const wt = (worldType === 'superflat' || worldType === 'flat_caves') ? worldType : 'normal';
   const payload = {
     name: cleanName,
     worldSeed: seedNum,
-    worldType: wt,
-    superflatLayers: wt !== 'normal' ? sanitizeSuperflatLayers(flatLayers) : null,
     currentDimension: 'overworld',
     player: null,
     playerHP: 20, playerHunger: 20, playerSaturation: 5,
@@ -21566,6 +21712,7 @@ function createNewWorld(name, seedInput, mode, worldType = 'normal', flatLayers 
     armorSlots: [null, null, null, null],
     offhandSlot: null,
     gameMode: mode === 'creative' ? 'creative' : 'survival',
+    worldType: worldType === 'superflat' ? 'superflat' : 'normal',
     renderRadius: RENDER_RADIUS,
     worldTimeSeconds: 40, dayNumber: 1, xpLevel: 0, xpCount: 0,
     respawnPoint: null,
@@ -21578,7 +21725,13 @@ function createNewWorld(name, seedInput, mode, worldType = 'normal', flatLayers 
   if (titleScreenOpen) enterGameFromTitleScreen();
   if (pauseMenuOpen) togglePauseMenu(false);
   playSound('pickup');
-  showPickupToast('grass', 1, `🌍 「${cleanName}」(シード: ${seedNum})を作成しました！`);
+  if (worldType === 'japan' && typeof warpToJapanLocation === 'function' && typeof JAPAN_PRESETS !== 'undefined') {
+    const jpPreset = JAPAN_PRESETS.kawaguchiko;
+    warpToJapanLocation(jpPreset.lat, jpPreset.lon, { ...jpPreset, creative: (mode === 'creative') });
+    return;
+  }
+  const wtLabel = (worldType === 'superflat') ? '・スーパーフラット' : '';
+  showPickupToast('grass', 1, `🌍 「${cleanName}」(シード: ${seedNum}${wtLabel})を作成しました！`);
 }
 function switchToWorldById(id) {
   if (id === activeWorldId) { toggleWorldManagerModal(false); return; }
@@ -21741,7 +21894,7 @@ function renderWorldManagerList() {
         <span class="wm-card-title">${w.name.replace(/</g, '&lt;')}</span>
         <div style="display:flex;gap:4px;">
           ${isAct ? '<span class="wm-badge playing">プレイ中</span>' : ''}
-          ${w.worldType === 'superflat' ? '<span class="wm-badge superflat">スーパーフラット</span>' : (w.worldType === 'flat_caves' ? '<span class="wm-badge flatcaves">地表フラット+洞窟</span>' : '')}
+          ${w.worldType === 'superflat' ? '<span class="wm-badge" style="background:#2d6a2d;border-color:#57b857;">スーパーフラット</span>' : ''}
           <span class="wm-badge ${w.gameMode === 'creative' ? 'creative' : ''}">${w.gameMode === 'creative' ? 'クリエイティブ' : 'サバイバル'}</span>
         </div>
       </div>
@@ -21802,143 +21955,9 @@ let _autoSaveTimer = 0;
     if (cb) cb.style.display = cb.style.display === 'block' ? 'none' : 'block';
   });
   bind('wm-btn-cancel-create', () => { const cb = document.getElementById('wm-create-box'); if (cb) cb.style.display = 'none'; });
-  // スーパーフラット層エディタUI
-  const FLAT_PRESETS = {
-    classic:  [{ id: 'dirt', count: 2 }, { id: 'grass', count: 1 }],
-    dirt1000: [{ id: 'dirt', count: 1000 }, { id: 'grass', count: 1 }],
-    tunneler: [{ id: 'stone', count: 230 }, { id: 'dirt', count: 5 }, { id: 'grass', count: 1 }],
-    redstone: [{ id: 'stone', count: 52 }, { id: 'sandstone', count: 52 }],
-    desert:   [{ id: 'stone', count: 52 }, { id: 'sandstone', count: 52 }, { id: 'sand', count: 8 }],
-    snow:     [{ id: 'dirt', count: 2 }, { id: 'grass', count: 1 }, { id: 'snow_block', count: 1 }]
-  };
-  let draftFlatLayers = [{ id: 'dirt', count: 2 }, { id: 'grass', count: 1 }];
-
-  const wtSel = document.getElementById('wm-new-worldtype');
-  const flatPanel = document.getElementById('wm-flat-panel');
-  const flatPanelTitle = document.getElementById('wm-flat-panel-title');
-  const flatListEl = document.getElementById('wm-flat-layers-list');
-  const flatAddSel = document.getElementById('wm-flat-add-block');
-  const flatAddCnt = document.getElementById('wm-flat-add-count');
-  const flatSummary = document.getElementById('wm-flat-summary');
-
-  if (flatAddSel) {
-    const priorityIds = [
-      'grass', 'dirt', 'stone', 'cobblestone', 'deepslate', 'sand', 'red_sand', 'sandstone', 'gravel',
-      'clay', 'snow_block', 'ice', 'packed_ice', 'oak_planks', 'planks', 'wood', 'bricks', 'stone_bricks',
-      'obsidian', 'glass', 'tnt', 'iron_block', 'gold_block', 'diamond_block', 'emerald_block', 'netherite_block',
-      'coal_ore', 'iron_ore', 'diamond_ore', 'netherrack', 'soul_sand', 'end_stone', 'glowstone', 'moss_block', 'mud', 'water', 'lava'
-    ];
-    const added = new Set();
-    const addOpt = id => {
-      if (!BLOCK_NUM[id] || !ITEM_DEFS[id] || !ITEM_DEFS[id].isBlock || added.has(id) || id === 'bedrock') return;
-      added.add(id);
-      const opt = document.createElement('option');
-      opt.value = id;
-      opt.textContent = `${ITEM_DEFS[id].name} (${id})`;
-      flatAddSel.appendChild(opt);
-    };
-    priorityIds.forEach(addOpt);
-    Object.keys(BLOCK_NUM).sort().forEach(id => {
-      if (added.size >= 160) return;
-      if (id.endsWith('_on') || id.endsWith('_off') || id === 'air' || id === 'fire') return;
-      addOpt(id);
-    });
-    if (BLOCK_NUM.dirt) flatAddSel.value = 'dirt';
-  }
-
-  function renderFlatLayerEditor() {
-    if (!flatListEl) return;
-    flatListEl.innerHTML = '';
-    const wt = wtSel ? wtSel.value : 'normal';
-    if (flatPanel) flatPanel.style.display = (wt === 'superflat' || wt === 'flat_caves') ? 'block' : 'none';
-    if (flatPanelTitle) {
-      flatPanelTitle.textContent = wt === 'flat_caves'
-        ? '🕳️ 地表スーパーフラット＋地中洞窟（地表の層構成を指定・地下は通常の洞窟＆鉱石）'
-        : '🧱 スーパーフラット層カスタマイズ（上から地表→最下層Y=0は必ず岩盤1層）';
-    }
-    for (let i = draftFlatLayers.length - 1; i >= 0; i--) {
-      const layer = draftFlatLayers[i];
-      const def = ITEM_DEFS[layer.id];
-      const row = document.createElement('div');
-      row.className = 'wm-flat-layer-row';
-      row.innerHTML = `
-        <span class="wm-flat-layer-name">${i === draftFlatLayers.length - 1 ? '🌿 ' : '▪ '}${def ? def.name : layer.id}</span>
-        <input type="number" class="wm-flat-layer-cnt" min="1" max="3000" value="${layer.count}" />
-        <span style="font-size:10.5px;color:#bbb;">層</span>
-        <button type="button" class="wm-flat-mini-btn act-up" title="上へ">▲</button>
-        <button type="button" class="wm-flat-mini-btn act-dn" title="下へ">▼</button>
-        <button type="button" class="wm-flat-mini-btn act-del" title="削除">✕</button>
-      `;
-      const idx = i;
-      row.querySelector('.wm-flat-layer-cnt').addEventListener('change', e => {
-        draftFlatLayers[idx].count = Math.max(1, Math.min(3000, parseInt(e.target.value, 10) || 1));
-        e.target.value = String(draftFlatLayers[idx].count);
-        updateFlatSummary();
-      });
-      row.querySelector('.act-up').addEventListener('click', () => {
-        if (idx < draftFlatLayers.length - 1) {
-          const tmp = draftFlatLayers[idx]; draftFlatLayers[idx] = draftFlatLayers[idx + 1]; draftFlatLayers[idx + 1] = tmp;
-          renderFlatLayerEditor();
-        }
-      });
-      row.querySelector('.act-dn').addEventListener('click', () => {
-        if (idx > 0) {
-          const tmp = draftFlatLayers[idx]; draftFlatLayers[idx] = draftFlatLayers[idx - 1]; draftFlatLayers[idx - 1] = tmp;
-          renderFlatLayerEditor();
-        }
-      });
-      row.querySelector('.act-del').addEventListener('click', () => {
-        if (draftFlatLayers.length <= 1) return;
-        draftFlatLayers.splice(idx, 1);
-        renderFlatLayerEditor();
-      });
-      flatListEl.appendChild(row);
-    }
-    const bedRow = document.createElement('div');
-    bedRow.className = 'wm-flat-layer-row locked';
-    bedRow.innerHTML = `<span class="wm-flat-layer-name">🔒 最下層 (Y=0): 岩盤</span><span style="font-size:11px;color:#fbbf24;">1 層 (自動配置)</span>`;
-    flatListEl.appendChild(bedRow);
-    updateFlatSummary();
-  }
-
-  function updateFlatSummary() {
-    if (!flatSummary) return;
-    let sum = 1;
-    for (const l of draftFlatLayers) sum += Math.max(1, Math.min(3000, Number(l.count) || 1));
-    const wt = wtSel ? wtSel.value : 'normal';
-    if (wt === 'flat_caves') {
-      const surfY = Math.max(64, sum - 1);
-      flatSummary.textContent = `地表高度: Y=${surfY}（地下 Y=1〜${surfY - 4} に通常の洞窟・深層岩・鉱石を生成、Y=0 岩盤）`;
-    } else {
-      flatSummary.textContent = `合計深度: ${sum} ブロック（最下層 Y=0 岩盤 〜 地表 Y=${sum - 1} / 表示距離最大50チャンク対応）`;
-    }
-  }
-
-  if (wtSel) wtSel.addEventListener('change', renderFlatLayerEditor);
-  document.querySelectorAll('.wm-flat-preset-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const p = FLAT_PRESETS[btn.dataset.preset];
-      if (p) {
-        draftFlatLayers = p.map(x => ({ ...x }));
-        renderFlatLayerEditor();
-      }
-    });
-  });
-  bind('wm-flat-btn-add', () => {
-    const bid = flatAddSel ? flatAddSel.value : 'dirt';
-    const cnt = Math.max(1, Math.min(3000, parseInt(flatAddCnt ? flatAddCnt.value : '10', 10) || 1));
-    if (BLOCK_NUM[bid]) {
-      draftFlatLayers.push({ id: bid, count: cnt });
-      renderFlatLayerEditor();
-    }
-  });
-  renderFlatLayerEditor();
-
   bind('wm-btn-do-create', () => {
-    const nEl = document.getElementById('wm-new-name'), sEl = document.getElementById('wm-new-seed'), mEl = document.getElementById('wm-new-mode');
-    const wt = wtSel ? wtSel.value : 'normal';
-    const layersToUse = (wt === 'superflat' || wt === 'flat_caves') ? [{ id: 'bedrock', count: 1 }, ...draftFlatLayers.map(x => ({ ...x }))] : null;
-    createNewWorld(nEl ? nEl.value : '', sEl ? sEl.value : '', mEl ? mEl.value : 'survival', wt, layersToUse);
+    const nEl = document.getElementById('wm-new-name'), sEl = document.getElementById('wm-new-seed'), mEl = document.getElementById('wm-new-mode'), wtEl = document.getElementById('wm-new-worldtype');
+    createNewWorld(nEl ? nEl.value : '', sEl ? sEl.value : '', mEl ? mEl.value : 'survival', wtEl ? wtEl.value : 'normal');
     if (nEl) nEl.value = ''; if (sEl) sEl.value = '';
   });
   bind('wm-btn-export', exportCurrentWorldJSON);
@@ -21955,12 +21974,13 @@ let _autoSaveTimer = 0;
 })();
 
 // 初期自然動物のみ（スポーン地点に人工物・村人なし）
+const _minMobY = (currentWorldType === 'superflat' && !japanMode) ? 1 : (SEA_LEVEL + 1);
 const _pigY = terrainHeightAt(Math.floor(naturalSpawn.x - 6), Math.floor(naturalSpawn.z + 5));
 const _shY  = terrainHeightAt(Math.floor(naturalSpawn.x + 7), Math.floor(naturalSpawn.z - 4));
-if (_pigY >= SEA_LEVEL + 1) spawnMob('pig',   naturalSpawn.x - 6, _pigY + 1.1, naturalSpawn.z + 5);
-if (_shY  >= SEA_LEVEL + 1) spawnMob('sheep', naturalSpawn.x + 7, _shY + 1.1, naturalSpawn.z - 4);
+if (_pigY >= _minMobY) spawnMob('pig',   naturalSpawn.x - 6, _pigY + 1.1, naturalSpawn.z + 5);
+if (_shY  >= _minMobY) spawnMob('sheep', naturalSpawn.x + 7, _shY + 1.1, naturalSpawn.z - 4);
 const _cowY = terrainHeightAt(Math.floor(naturalSpawn.x + 4), Math.floor(naturalSpawn.z + 6));
-if (_cowY >= SEA_LEVEL + 1) spawnMob('cow',   naturalSpawn.x + 4, _cowY + 1.1, naturalSpawn.z + 6);
+if (_cowY >= _minMobY) spawnMob('cow',   naturalSpawn.x + 4, _cowY + 1.1, naturalSpawn.z + 6);
 
 // ==========================================
 // 16. 入力・モーダル切替・ボタン操作
@@ -21996,6 +22016,8 @@ function flashHotbarItemName() {
 
 function updateHudVisibilityForOverlay() {
   const hideHud = titleScreenOpen || deathScreenOpen || f1HideHud;
+  const jpBadge = document.getElementById('japan-hud-badge');
+  if (jpBadge) jpBadge.style.display = (japanMode && !hideHud && !pauseMenuOpen) ? 'block' : 'none';
   const hudB = document.getElementById('hud-bottom');
   const cross = document.getElementById('crosshair');
   const mob = document.getElementById('mobile-controls');
@@ -22157,7 +22179,7 @@ document.addEventListener('pointerlockchange', () => {
   pointerLocked = (document.pointerLockElement === canvas);
   const mpModalEl = document.getElementById('mp-modal-overlay');
   const mpChatEl = document.getElementById('mp-chat-input');
-  const mpUiActive = (mpModalEl && mpModalEl.style.display === 'flex') || (mpChatEl && mpChatEl.style.display === 'block');
+  const mpUiActive = (mpModalEl && mpModalEl.style.display === 'flex') || (mpChatEl && mpChatEl.style.display === 'block') || japanModalOpen;
   if (wasLocked && !pointerLocked && !titleScreenOpen && !pauseMenuOpen && !deathScreenOpen && !inventoryOpen && !settingsModalOpen && !worldManagerOpen && !mpUiActive) {
     togglePauseMenu(true);
   }
@@ -22264,6 +22286,7 @@ function warpBedrockOrSurface() {
 window.addEventListener('keydown', e => {
   const isTyping = document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA' || document.activeElement.tagName === 'SELECT');
   if (e.code === 'Escape') {
+    if (japanModalOpen && typeof toggleJapanModal === 'function') { toggleJapanModal(false); return; }
     if (worldManagerOpen) { toggleWorldManagerModal(false); return; }
     if (settingsModalOpen) { toggleSettingsModal(false); return; }
     if (inventoryOpen) { toggleInventoryModal(false); return; }
@@ -22285,6 +22308,7 @@ window.addEventListener('keydown', e => {
     if (ph) ph.textContent = hudDetailOpen ? '[P: 閉じる]' : '[P: 詳細]';
     return;
   }
+  if (e.code === 'KeyJ' && !inventoryOpen && !settingsModalOpen && typeof toggleJapanModal === 'function') { e.preventDefault(); toggleJapanModal(!japanModalOpen); return; }
   if (e.code === 'KeyK') { saveWorldState(); return; }
   if (e.code === 'KeyT') { skipTimePhase(); return; }
   if (e.code === 'KeyG') { spawnMobsNearPlayer(true); return; }
@@ -22586,7 +22610,8 @@ function updatePlayerPhysics(dt) {
 
   let baseSpeed = 4.317;
   if (gameMode === 'creative' && player.flying) {
-    baseSpeed = (player.sprinting && forward > 0.1) ? 16.2 : 10.8;
+    const _jpSpdM = japanMode ? Math.max(1, japanFlyMult || 1) : 1;
+    baseSpeed = ((player.sprinting && forward > 0.1) ? 16.2 : 10.8) * _jpSpdM;
   } else if (inWater) {
     const dsLv = getArmorEnchLevel(3, 'depth_strider');
     const waterBase = isFastSwim ? 4.4 : 2.2;
@@ -22693,8 +22718,9 @@ function updatePlayerPhysics(dt) {
   if (gameMode === 'creative' && player.flying) {
     let targetVy = 0;
     if (!inventoryOpen && !settingsModalOpen) {
-      if (keys['Space']) targetVy += 7.8;
-      if (player.sneaking) targetVy -= 7.8;
+      const _jpVSpd = 7.8 * (japanMode ? Math.min(25, Math.max(1, (japanFlyMult || 1) * 0.65)) : 1);
+      if (keys['Space']) targetVy += _jpVSpd;
+      if (player.sneaking) targetVy -= _jpVSpd;
     }
     player.vy += (targetVy - player.vy) * Math.min(1, dt * 14);
     player.fallStartY = null;
@@ -23552,7 +23578,7 @@ function raycastVoxelDDA(maxDist = getBlockReach(), includeWaterSource = false, 
 
 window.addEventListener('mousedown', e => {
   const mpModalEl = document.getElementById('mp-modal-overlay');
-  if (titleScreenOpen || pauseMenuOpen || deathScreenOpen || inventoryOpen || settingsModalOpen || worldManagerOpen || (mpModalEl && mpModalEl.style.display === 'flex')) return;
+  if (titleScreenOpen || pauseMenuOpen || deathScreenOpen || inventoryOpen || settingsModalOpen || worldManagerOpen || japanModalOpen || (mpModalEl && mpModalEl.style.display === 'flex')) return;
   if (e.target && e.target !== canvas) return;
   // 中クリック(ホイール押し込み): Java版準拠 ピックブロック
   if (e.button === 1) {
@@ -24033,8 +24059,10 @@ function executeBlockPlacement(placeSlot, usingOffhand, target, isRepeat = false
   const _isSixDirPlace = (placeSlot.id === 'piston' || placeSlot.id === 'sticky_piston' || placeSlot.id === 'observer' || placeSlot.id === 'dispenser' || placeSlot.id === 'dropper');
   let _placeDir = _isAnvilPlace ? ((getPlayerFacingDir() + 1) % 4) : getPlayerFacingDir();
   if (_isSixDirPlace) {
-    if (player.pitch < -0.9) _placeDir = (placeSlot.id === 'observer') ? 5 : 4;
-    else if (player.pitch > 0.9) _placeDir = (placeSlot.id === 'observer') ? 4 : 5;
+    // 本家Java版準拠：ピストン頭・ディスペンサー口・オブザーバー出力(赤点)はすべてプレイヤー側を向く
+    _placeDir = (getPlayerFacingDir() + 2) % 4;
+    if (player.pitch < -0.9) _placeDir = 4;
+    else if (player.pitch > 0.9) _placeDir = 5;
   }
   meta.dir = _placeDir; meta.extended = false; meta.sticky = (placeSlot.id === 'sticky_piston'); meta.lastObsNum = -1;
   if (needsAnyOpaque || needsTorchOpaque || needsWallOpaque) {
@@ -26773,7 +26801,6 @@ function switchDimension(targetDim, customPos = null, buildLinkedPortal = false)
   updateDayNightCycle(0);
   if (targetDim === 'end') spawnEndBossAndCrystals();
   playSound('portal');
-  syncRenderRadiusLimits();
   const dimTitle = targetDim === 'nether' ? '🔥 ネザー（The Nether）に到着！' : (targetDim === 'end' ? '🐉 ジ・エンド（The End）に到着！' : '🌍 オーバーワールドに帰還！');
   showPickupToast(targetDim === 'nether' ? 'netherrack' : (targetDim === 'end' ? 'end_stone' : 'grass'), 1, dimTitle);
 }
@@ -26992,7 +27019,134 @@ function stepFireSimulation() {
     el.addEventListener('click', fire);
     el.addEventListener('touchend', e => { e.preventDefault(); fire(e); }, { passive: false });
   };
-  on('title-btn-play', () => enterGameFromTitleScreen());
+  let _wsFlowMode = 'single'; // 'single' | 'multi'
+  let _wsSelectedType = 'normal'; // 'normal' | 'superflat' | 'japan'
+
+  const openPlayModeScreen = show => {
+    const el = document.getElementById('play-mode-overlay');
+    if (el) el.style.display = show ? 'flex' : 'none';
+  };
+  const updateWsTypeUI = wt => {
+    _wsSelectedType = wt;
+    document.querySelectorAll('#ws-type-grid .ws-type-card').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.wt === wt);
+    });
+    const jpRow = document.getElementById('ws-japan-row');
+    if (jpRow) jpRow.style.display = (wt === 'japan') ? 'flex' : 'none';
+    const seedRow = document.getElementById('ws-seed-row');
+    if (seedRow) seedRow.style.display = (wt === 'japan') ? 'none' : 'flex';
+  };
+  const openWorldSetupScreen = (mode) => {
+    _wsFlowMode = mode === 'multi' ? 'multi' : 'single';
+    openPlayModeScreen(false);
+    const el = document.getElementById('world-setup-overlay');
+    if (!el) return;
+    const isMp = (_wsFlowMode === 'multi');
+    const titleEl = document.getElementById('ws-title');
+    const subEl = document.getElementById('ws-sub');
+    const spFields = document.getElementById('ws-sp-fields');
+    const mpFields = document.getElementById('ws-mp-fields');
+    const startBtn = document.getElementById('ws-btn-start');
+    const mpStatus = document.getElementById('ws-mp-status');
+    if (titleEl) titleEl.textContent = isMp ? 'ワールド設定（マルチプレイ）' : 'ワールド設定（シングルプレイ）';
+    if (subEl) subEl.textContent = isMp ? 'ルームIDとワールドタイプを設定してオンライン参加します' : 'ワールドタイプとルールを選んで冒険を始めます';
+    if (spFields) spFields.style.display = isMp ? 'none' : 'block';
+    if (mpFields) mpFields.style.display = isMp ? 'block' : 'none';
+    if (startBtn) startBtn.textContent = isMp ? '🌐 ルームに参加して開始' : '🚀 ワールドを作成して開始';
+    if (mpStatus) mpStatus.textContent = '';
+    if (isMp) {
+      const nameIn = document.getElementById('ws-mp-name');
+      try {
+        const savedNm = localStorage.getItem('mc_mp_name');
+        if (nameIn && !nameIn.value && savedNm) nameIn.value = savedNm;
+      } catch (e) {}
+    }
+    updateWsTypeUI(_wsSelectedType);
+    el.style.display = 'flex';
+  };
+  const closeWorldSetupScreen = () => {
+    const el = document.getElementById('world-setup-overlay');
+    if (el) el.style.display = 'none';
+  };
+  window.closeHomeFlowModals = () => { openPlayModeScreen(false); closeWorldSetupScreen(); };
+
+  // ホーム画面「プレイ」→ ワールド選択画面（シングルプレイ / マルチプレイ）
+  on('title-btn-play', () => { ensureAudio(); openPlayModeScreen(true); });
+  on('pm-btn-singleplayer', () => { ensureAudio(); openWorldSetupScreen('single'); });
+  on('pm-btn-multiplayer', () => { ensureAudio(); openWorldSetupScreen('multi'); });
+  on('pm-btn-saved-worlds', () => { ensureAudio(); openPlayModeScreen(false); toggleWorldManagerModal(true); });
+  on('pm-btn-back', () => { ensureAudio(); openPlayModeScreen(false); });
+  on('ws-btn-back', () => { ensureAudio(); closeWorldSetupScreen(); openPlayModeScreen(true); });
+
+  document.querySelectorAll('#ws-type-grid .ws-type-card').forEach(btn => {
+    btn.addEventListener('click', () => { ensureAudio(); updateWsTypeUI(btn.dataset.wt || 'normal'); });
+  });
+
+  on('ws-btn-start', async () => {
+    ensureAudio();
+    const gm = document.getElementById('ws-gamemode')?.value || 'survival';
+    const wt = _wsSelectedType || 'normal';
+    const jpKey = document.getElementById('ws-japan-preset')?.value || 'kawaguchiko';
+
+    if (_wsFlowMode === 'single') {
+      closeWorldSetupScreen();
+      if (wt === 'japan') {
+        const p = (typeof JAPAN_PRESETS !== 'undefined' && JAPAN_PRESETS[jpKey]) ? JAPAN_PRESETS[jpKey] : JAPAN_PRESETS.kawaguchiko;
+        warpToJapanLocation(p.lat, p.lon, { ...p, creative: (gm === 'creative') });
+      } else {
+        const wName = document.getElementById('ws-world-name')?.value || '';
+        const wSeed = document.getElementById('ws-seed')?.value || '';
+        createNewWorld(wName, wSeed, gm, wt);
+      }
+      return;
+    }
+
+    // マルチプレイ：選択したワールドタイプ（通常/スーパーフラット/日本列島）を含めてルーム接続
+    const mpRoom = document.getElementById('ws-mp-room')?.value || 'world1';
+    const mpName = document.getElementById('ws-mp-name')?.value || 'Player';
+    const mpStatus = document.getElementById('ws-mp-status');
+    if (mpStatus) { mpStatus.style.color = '#fde047'; mpStatus.textContent = 'ルームに接続中...'; }
+    if (typeof window.joinOnlineRoomWithSettings === 'function') {
+      const ok = await window.joinOnlineRoomWithSettings(mpRoom, mpName, gm, wt, jpKey, mpStatus);
+      if (ok) closeWorldSetupScreen();
+    } else if (mpStatus) {
+      mpStatus.style.color = '#fca5a5';
+      mpStatus.textContent = 'オンライン機能が初期化されていません';
+    }
+  });
+
+  // ホーム画面の明るさ・音量スライダーをリアルタイム反映＆保存
+  const _homeBright = document.getElementById('home-slider-bright');
+  if (_homeBright) {
+    _homeBright.addEventListener('input', e => {
+      gameConfig.baseBrightness = parseInt(e.target.value, 10) || 100;
+      syncLightAndPerfSettings();
+      if (typeof saveGameConfig === 'function') saveGameConfig();
+      try { localStorage.setItem('mc_home_bright', String(gameConfig.baseBrightness)); } catch (err) {}
+    });
+  }
+  const _homeVol = document.getElementById('home-slider-volume');
+  if (_homeVol) {
+    _homeVol.addEventListener('input', e => {
+      const pct = parseInt(e.target.value, 10);
+      gameConfig.soundVolume = Math.max(0, Math.min(150, isNaN(pct) ? 100 : pct));
+      gameConfig.soundEnabled = gameConfig.soundVolume > 0;
+      syncLightAndPerfSettings();
+      if (typeof saveGameConfig === 'function') saveGameConfig();
+      try { localStorage.setItem('mc_home_vol', String(gameConfig.soundVolume)); } catch (err) {}
+    });
+  }
+  // 起動時にホーム画面で保存した明るさ・音量を復元
+  try {
+    const sb = localStorage.getItem('mc_home_bright');
+    const sv = localStorage.getItem('mc_home_vol');
+    if (sb !== null && !Number.isNaN(parseInt(sb, 10))) gameConfig.baseBrightness = parseInt(sb, 10);
+    if (sv !== null && !Number.isNaN(parseInt(sv, 10))) {
+      gameConfig.soundVolume = Math.max(0, Math.min(150, parseInt(sv, 10)));
+      gameConfig.soundEnabled = gameConfig.soundVolume > 0;
+    }
+    syncLightAndPerfSettings();
+  } catch (err) {}
 
   // 本家Minecraft Java Edition 3D石レンガ風ピクセルロゴ描画（Aの中にクリーパー顔入り）
   (function drawAuthenticMinecraftJavaLogo() {
@@ -27221,11 +27375,935 @@ function animate(now) {
   updateBlockPlaceRepeat(dt);
   updateParticlesAndDrops(dt);
   updateEnderPearls(dt);
+  updateFallingBlocks(dt);
+  if (typeof updateJapanModeTick === 'function') updateJapanModeTick(dt);
   if (typeof window.__parityTick === 'function') window.__parityTick(dt);
 
   renderer.render(scene, camera);
 }
 requestAnimationFrame(animate);
+
+
+// =============================================================================
+// JAPAN ARCHIPELAGO 1:1 REAL ELEVATION ENGINE (国土地理院 DEM5A/5B/10B + LOD)
+// =============================================================================
+const JP_EARTH_R = 6378137.0;
+const JAPAN_PRESETS = {
+  kawaguchiko: { name: '河口湖（富士山正面）', lat: 35.5011, lon: 138.7652, yaw: Math.PI, pitch: 0.08, lodKm: 30, flyAlt: 0, creative: false },
+  fuji_summit: { name: '富士山 剣ヶ峰 (3,776m)', lat: 35.3606, lon: 138.7274, yaw: 0.0, pitch: -0.10, lodKm: 30, flyAlt: 0, creative: false },
+  fuji_5th:    { name: '富士山 五合目 (2,305m)', lat: 35.3947, lon: 138.7327, yaw: Math.PI, pitch: 0.16, lodKm: 30, flyAlt: 0, creative: false },
+  chiba_sky:   { name: '千葉県一望（市原上空）', lat: 35.4200, lon: 140.1800, yaw: Math.PI * 0.85, pitch: -0.35, lodKm: 70, flyAlt: 1850, creative: true, flyMult: 25 },
+  funabashi:   { name: '千葉県 船橋・東京湾岸', lat: 35.6858, lon: 139.9904, yaw: Math.PI, pitch: -0.02, lodKm: 30, flyAlt: 0, creative: false },
+  tokyo:       { name: '東京駅・丸の内', lat: 35.6812, lon: 139.7671, yaw: Math.PI * 0.65, pitch: 0.0, lodKm: 30, flyAlt: 0, creative: false },
+  yarigatake:  { name: '北アルプス 槍ヶ岳 (3,180m)', lat: 36.3420, lon: 137.6476, yaw: Math.PI, pitch: -0.08, lodKm: 30, flyAlt: 0, creative: false },
+  kyoto:       { name: '京都 清水寺・東山', lat: 34.9949, lon: 135.7850, yaw: Math.PI * 0.5, pitch: -0.04, lodKm: 15, flyAlt: 0, creative: false },
+  sakurajima:  { name: '桜島（鹿児島湾）', lat: 31.5835, lon: 130.6569, yaw: -Math.PI * 0.5, pitch: 0.10, lodKm: 30, flyAlt: 0, creative: false }
+};
+
+function jpLatLonToMerc(lat, lon) {
+  const mx = JP_EARTH_R * (lon * Math.PI / 180);
+  const rad = Math.max(-85, Math.min(85, lat)) * Math.PI / 180;
+  const my = JP_EARTH_R * Math.log(Math.tan(Math.PI / 4 + rad / 2));
+  return { mx, my };
+}
+
+function syncJapanOriginMerc() {
+  const m = jpLatLonToMerc(japanOriginLat, japanOriginLon);
+  japanOriginMercX = m.mx;
+  japanOriginMercY = m.my;
+}
+syncJapanOriginMerc();
+
+function jpWorldXZToLatLon(wx, wz) {
+  const cosLat = Math.cos(japanOriginLat * Math.PI / 180);
+  const scale = 1.0 / Math.max(0.15, cosLat);
+  const mx = japanOriginMercX + wx * scale;
+  const my = japanOriginMercY - wz * scale;
+  const lon = (mx / JP_EARTH_R) * (180 / Math.PI);
+  const lat = (2 * Math.atan(Math.exp(my / JP_EARTH_R)) - Math.PI / 2) * (180 / Math.PI);
+  return { lat, lon };
+}
+
+function jpLatLonToTileFloat(lat, lon, z) {
+  const n = Math.pow(2, z);
+  const tx = ((lon + 180) / 360) * n;
+  const rad = Math.max(-85, Math.min(85, lat)) * Math.PI / 180;
+  const ty = (1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2 * n;
+  return { tx, ty };
+}
+
+const jpDemCache = new Map();
+const jpPhotoCache = new Map();
+const _jpTileCanvas = document.createElement('canvas');
+_jpTileCanvas.width = 256; _jpTileCanvas.height = 256;
+const _jpTileCtx = _jpTileCanvas.getContext('2d', { willReadFrequently: true });
+
+let _jpLodDirty = true, _jpLodCenterX = 1e9, _jpLodCenterZ = 1e9, _jpLodBuiltKm = -1, _jpLodBuiltStyle = '';
+let _jpLodRebuildCooldown = 0, _jpChunksNeedRefresh = false, _jpChunkRefreshCooldown = 0;
+let _jpWarpSnapTimer = 0, _jpWarpFlyAlt = 0;
+let _jpHudTimer = 0, _jpLastPrecisionLabel = '読込中...';
+let japanLodMesh = null;
+
+function _evictOldMapEntries(map, maxSize) {
+  if (map.size <= maxSize) return;
+  const over = map.size - maxSize;
+  let n = 0;
+  for (const k of map.keys()) {
+    map.delete(k);
+    if (++n >= over) break;
+  }
+}
+
+function jpRequestDemTile(layer, z, tx, ty) {
+  const key = `${layer}/${z}/${tx}/${ty}`;
+  const existing = jpDemCache.get(key);
+  if (existing) return existing;
+  const entry = { status: 'loading', data: null, layer, z, tx, ty };
+  jpDemCache.set(key, entry);
+  _evictOldMapEntries(jpDemCache, 180);
+
+  const img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.onload = () => {
+    try {
+      _jpTileCtx.clearRect(0, 0, 256, 256);
+      _jpTileCtx.drawImage(img, 0, 0, 256, 256);
+      const rgba = _jpTileCtx.getImageData(0, 0, 256, 256).data;
+      const arr = new Float32Array(256 * 256);
+      for (let i = 0, p = 0; i < 65536; i++, p += 4) {
+        if (rgba[p + 3] === 0) { arr[i] = NaN; continue; }
+        const v = (rgba[p] << 16) | (rgba[p + 1] << 8) | rgba[p + 2];
+        if (v === 0x800000) arr[i] = NaN;
+        else arr[i] = (v < 0x800000 ? v : (v - 0x1000000)) * 0.01;
+      }
+      entry.data = arr;
+      entry.status = 'ok';
+      if (z >= 14) _jpChunksNeedRefresh = true;
+      _jpLodDirty = true;
+    } catch (e) {
+      entry.status = 'err';
+    }
+  };
+  img.onerror = () => {
+    entry.status = 'err';
+    if (layer === 'dem5a_png' && z === 15) {
+      jpRequestDemTile('dem5b_png', 15, tx, ty);
+    } else if (layer === 'dem5b_png' && z === 15) {
+      jpRequestDemTile('dem_png', 14, tx >> 1, ty >> 1);
+    }
+  };
+  img.src = `https://cyberjapandata.gsi.go.jp/xyz/${layer}/${z}/${tx}/${ty}.png`;
+  return entry;
+}
+
+function jpRequestPhotoTile(z, tx, ty) {
+  const key = `${z}/${tx}/${ty}`;
+  const existing = jpPhotoCache.get(key);
+  if (existing) return existing;
+  const entry = { status: 'loading', data: null };
+  jpPhotoCache.set(key, entry);
+  _evictOldMapEntries(jpPhotoCache, 140);
+
+  const img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.onload = () => {
+    try {
+      _jpTileCtx.clearRect(0, 0, 256, 256);
+      _jpTileCtx.drawImage(img, 0, 0, 256, 256);
+      entry.data = new Uint8ClampedArray(_jpTileCtx.getImageData(0, 0, 256, 256).data);
+      entry.status = 'ok';
+      _jpLodDirty = true;
+      if (z >= 14) _jpChunksNeedRefresh = true;
+    } catch (e) {
+      entry.status = 'err';
+    }
+  };
+  img.onerror = () => { entry.status = 'err'; };
+  img.src = `https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/${z}/${tx}/${ty}.jpg`;
+  return entry;
+}
+
+function jpSampleDemFromEntry(entry, txFloat, tyFloat) {
+  if (!entry || entry.status !== 'ok' || !entry.data) return { ok: false, elev: NaN };
+  const arr = entry.data;
+  const fx = (txFloat - Math.floor(txFloat)) * 256 - 0.5;
+  const fy = (tyFloat - Math.floor(tyFloat)) * 256 - 0.5;
+  const x0 = Math.max(0, Math.min(255, Math.floor(fx)));
+  const y0 = Math.max(0, Math.min(255, Math.floor(fy)));
+  const x1 = Math.min(255, x0 + 1);
+  const y1 = Math.min(255, y0 + 1);
+  const ux = Math.max(0, Math.min(1, fx - x0));
+  const uy = Math.max(0, Math.min(1, fy - y0));
+
+  const v00 = arr[(y0 << 8) | x0], v10 = arr[(y0 << 8) | x1];
+  const v01 = arr[(y1 << 8) | x0], v11 = arr[(y1 << 8) | x1];
+  const w00 = (1 - ux) * (1 - uy), w10 = ux * (1 - uy), w01 = (1 - ux) * uy, w11 = ux * uy;
+
+  let validCnt = 0, sum = 0, wSum = 0;
+  if (!Number.isNaN(v00)) { sum += v00 * w00; wSum += w00; validCnt++; }
+  if (!Number.isNaN(v10)) { sum += v10 * w10; wSum += w10; validCnt++; }
+  if (!Number.isNaN(v01)) { sum += v01 * w01; wSum += w01; validCnt++; }
+  if (!Number.isNaN(v11)) { sum += v11 * w11; wSum += w11; validCnt++; }
+
+  if (validCnt === 0) return { ok: true, elev: NaN };
+  if (validCnt < 4) {
+    const avgValid = sum / Math.max(0.0001, wSum);
+    return { ok: true, elev: avgValid * wSum };
+  }
+  return { ok: true, elev: sum };
+}
+
+function jpFallbackElevation(lat, lon) {
+  const dLatF = (lat - 35.3606) * 111132;
+  const dLonF = (lon - 138.7274) * 90700;
+  const distFuji = Math.hypot(dLatF, dLonF);
+  if (distFuji < 24000) {
+    const t = Math.max(0, 1 - distFuji / 24000);
+    return 820 + Math.pow(t, 1.85) * 2956;
+  }
+  return 18;
+}
+
+function jpGetExactElevationAtLatLon(lat, lon, triggerFetch = true) {
+  const f15 = jpLatLonToTileFloat(lat, lon, 15);
+  const tx15 = Math.floor(f15.tx), ty15 = Math.floor(f15.ty);
+  const e5a = triggerFetch ? jpRequestDemTile('dem5a_png', 15, tx15, ty15) : jpDemCache.get(`dem5a_png/15/${tx15}/${ty15}`);
+  if (e5a && e5a.status === 'ok') {
+    const s = jpSampleDemFromEntry(e5a, f15.tx, f15.ty);
+    if (s.ok && !Number.isNaN(s.elev)) return { elev: s.elev, src: 'DEM5A (5m高精度)', ready: true };
+  }
+  if (!e5a || e5a.status === 'err' || (e5a.status === 'ok')) {
+    const e5b = (e5a && e5a.status === 'err' && triggerFetch)
+      ? jpRequestDemTile('dem5b_png', 15, tx15, ty15)
+      : jpDemCache.get(`dem5b_png/15/${tx15}/${ty15}`);
+    if (e5b && e5b.status === 'ok') {
+      const s = jpSampleDemFromEntry(e5b, f15.tx, f15.ty);
+      if (s.ok && !Number.isNaN(s.elev)) return { elev: s.elev, src: 'DEM5B (5m)', ready: true };
+    }
+  }
+  const f14 = jpLatLonToTileFloat(lat, lon, 14);
+  const tx14 = Math.floor(f14.tx), ty14 = Math.floor(f14.ty);
+  const e10 = triggerFetch ? jpRequestDemTile('dem_png', 14, tx14, ty14) : jpDemCache.get(`dem_png/14/${tx14}/${ty14}`);
+  if (e10 && e10.status === 'ok') {
+    const s = jpSampleDemFromEntry(e10, f14.tx, f14.ty);
+    if (s.ok) {
+      if (!Number.isNaN(s.elev)) return { elev: s.elev, src: 'DEM10B (10m全国)', ready: true };
+      return { elev: -4.0, src: '海域 (海抜0m)', ready: true };
+    }
+  }
+  return { elev: jpFallbackElevation(lat, lon), src: '標高タイル読込中...', ready: false };
+}
+
+function jpSamplePhotoRGB(lat, lon, z, triggerFetch = true) {
+  const ft = jpLatLonToTileFloat(lat, lon, z);
+  const tx = Math.floor(ft.tx), ty = Math.floor(ft.ty);
+  const entry = triggerFetch ? jpRequestPhotoTile(z, tx, ty) : jpPhotoCache.get(`${z}/${tx}/${ty}`);
+  if (!entry || entry.status !== 'ok' || !entry.data) return null;
+  const px = Math.max(0, Math.min(255, Math.floor((ft.tx - tx) * 256)));
+  const py = Math.max(0, Math.min(255, Math.floor((ft.ty - ty) * 256)));
+  const idx = ((py << 8) | px) << 2;
+  return [entry.data[idx], entry.data[idx + 1], entry.data[idx + 2]];
+}
+
+function generateJapanChunk(cx, cz, key) {
+  const baseX = cx * CHUNK_SIZE, baseZ = cz * CHUNK_SIZE;
+  const elevGrid = new Float32Array(18 * 18);
+  const yGrid = new Int16Array(18 * 18);
+  let minY = 9999, maxY = -9999, readyCount = 0;
+  let chunkSrc = '読込中...';
+
+  for (let gz = -1; gz <= 16; gz++) {
+    for (let gx = -1; gx <= 16; gx++) {
+      const wx = baseX + gx, wz = baseZ + gz;
+      const ll = jpWorldXZToLatLon(wx + 0.5, wz + 0.5);
+      const res = jpGetExactElevationAtLatLon(ll.lat, ll.lon, true);
+      const gi = (gz + 1) * 18 + (gx + 1);
+      elevGrid[gi] = res.elev;
+      const wy = Math.max(4, Math.min(WORLD_HEIGHT - 16, Math.round(SEA_LEVEL + res.elev)));
+      yGrid[gi] = wy;
+      if (wy < minY) minY = wy;
+      if (wy > maxY) maxY = wy;
+      if (res.ready) { readyCount++; chunkSrc = res.src; }
+    }
+  }
+
+  const centerLL = jpWorldXZToLatLon(baseX + 8, baseZ + 8);
+  jpSamplePhotoRGB(centerLL.lat, centerLL.lon, 14, true);
+
+  const seaTop = Math.max(maxY, SEA_LEVEL);
+  const baseY = Math.max(0, Math.min(WORLD_HEIGHT - CHUNK_SLICE_H, minY - 12));
+  const neededH = Math.max(CHUNK_SLICE_H, (seaTop - baseY) + 20);
+  const sliceH = Math.min(WORLD_HEIGHT - baseY, Math.ceil(neededH / 16) * 16);
+  const data = new Uint16Array(CHUNK_SIZE * sliceH * CHUNK_SIZE);
+  data.baseY = baseY;
+  data.sliceH = sliceH;
+  data._jpPrec = (readyCount === 324) ? 2 : (readyCount > 0 ? 1 : 0);
+  if (readyCount > 0) _jpLastPrecisionLabel = chunkSrc;
+
+  const B = BLOCK_NUM;
+  const B_STONE = B.stone, B_DEEPSLATE = B.deepslate || B.stone, B_BASALT = B.basalt || B.blackstone || B.stone;
+  const B_ANDESITE = B.andesite || B.stone, B_GRAVEL = B.gravel || B.stone, B_SAND = B.sand;
+  const B_DIRT = B.dirt, B_GRASS = B.grass, B_PODZOL = B.podzol || B.grass;
+  const B_SNOW = B.snow_block || B.wool, B_WATER = B.water, B_BEDROCK = B.bedrock;
+  const B_CONCRETE = B.light_gray_concrete || B.stone_brick || B.andesite || B.stone;
+  const B_ROAD = B.gray_concrete || B.deepslate || B.stone;
+
+  const treeSpots = [];
+  for (let lz = 0; lz < 16; lz++) {
+    for (let lx = 0; lx < 16; lx++) {
+      const gi = (lz + 1) * 18 + (lx + 1);
+      const topY = yGrid[gi];
+      const elevM = elevGrid[gi];
+      const slope = Math.max(
+        Math.abs(elevGrid[gi + 1] - elevM), Math.abs(elevGrid[gi - 1] - elevM),
+        Math.abs(elevGrid[gi + 18] - elevM), Math.abs(elevGrid[gi - 18] - elevM)
+      );
+      const wx = baseX + lx, wz = baseZ + lz;
+      const ll = jpWorldXZToLatLon(wx + 0.5, wz + 0.5);
+      const rgb = jpSamplePhotoRGB(ll.lat, ll.lon, 14, false);
+
+      let isPhotoWater = false, isPhotoUrban = false, isPhotoForest = false, isPhotoSnow = false;
+      if (rgb) {
+        const [r, g, b] = rgb;
+        const bright = (r + g + b) / 3;
+        const sat = Math.max(r, g, b) - Math.min(r, g, b);
+        if (b > r + 14 && b >= g - 4 && bright < 125 && slope < 0.45) isPhotoWater = true;
+        else if (elevM > 2200 && bright > 175 && sat < 28) isPhotoSnow = true;
+        else if (g > r + 6 && g >= b + 4 && bright < 135) isPhotoForest = true;
+        else if (elevM < 450 && slope < 0.35 && sat < 24 && bright > 95) isPhotoUrban = true;
+      }
+
+      let surfB = B_GRASS, subB = B_DIRT;
+      if (elevM <= -0.15) {
+        surfB = (elevM < -6) ? B_GRAVEL : B_SAND;
+        subB = B_STONE;
+      } else if (isPhotoWater) {
+        surfB = B_WATER;
+        subB = B_SAND;
+      } else if (isPhotoSnow || elevM >= 2950 || (elevM >= 2650 && slope < 0.85)) {
+        surfB = B_SNOW;
+        subB = (elevM >= 2400) ? B_BASALT : B_STONE;
+      } else if (elevM >= 2300) {
+        const hN = hash2D(wx, wz);
+        surfB = (slope > 0.9 || hN < 0.45) ? B_BASALT : (hN < 0.78 ? B_GRAVEL : B_DEEPSLATE);
+        subB = B_BASALT;
+      } else if (slope >= 1.25) {
+        surfB = (slope > 1.9 ? B_DEEPSLATE : B_ANDESITE);
+        subB = B_STONE;
+      } else if (elevM <= 2.4 && slope < 0.45 && !isPhotoUrban && !isPhotoForest) {
+        surfB = B_SAND; subB = B_SAND;
+      } else if (isPhotoUrban) {
+        const hU = hash2D(wx, wz);
+        surfB = (rgb && (rgb[0] + rgb[1] + rgb[2]) < 390) ? B_ROAD : (hU < 0.5 ? B_CONCRETE : B_ANDESITE);
+        subB = B_STONE;
+      } else if (elevM >= 1500) {
+        surfB = (hash2D(wx, wz) < 0.35) ? B_PODZOL : B_GRASS;
+        subB = B_DIRT;
+      }
+
+      const topLY = topY - baseY;
+      const fillTopLY = Math.min(sliceH - 1, Math.max(topLY, SEA_LEVEL - baseY));
+      const colOff = (lz << 4) | lx;
+      for (let ly = 0; ly <= fillTopLY; ly++) {
+        const wy = baseY + ly;
+        let bVal = 0;
+        if (wy === 0) bVal = B_BEDROCK;
+        else if (wy > topY && wy <= SEA_LEVEL) bVal = B_WATER;
+        else if (wy === topY) bVal = surfB;
+        else if (wy >= topY - 3) bVal = subB;
+        else bVal = (wy > 2200) ? B_BASALT : B_STONE;
+        if (bVal) data[(ly << 8) | colOff] = bVal;
+      }
+
+      if ((surfB === B_GRASS || surfB === B_PODZOL) && elevM > 5 && elevM < 2200 && slope < 0.85 && lx >= 2 && lx <= 13 && lz >= 2 && lz <= 13) {
+        const forestProb = isPhotoForest ? 0.022 : (elevM > 350 ? 0.012 : 0.004);
+        if (hash2D(wx * 3 + 17, wz * 3 - 23) < forestProb) {
+          treeSpots.push([lx, topLY, lz, elevM >= 1300 ? 'spruce' : (hash2D(wx, wz) < 0.14 ? 'birch' : 'oak')]);
+        }
+      }
+    }
+  }
+
+  for (let ti = 0; ti < treeSpots.length; ti++) {
+    const [tlx, tly, tlz, tKind] = treeSpots[ti];
+    const trunkH = tKind === 'spruce' ? 5 : 4;
+    if (tly + trunkH + 3 >= sliceH) continue;
+    const logB = (tKind === 'spruce' ? B.spruce_log : (tKind === 'birch' ? B.birch_log : B.log)) || B.log;
+    const leafB = (tKind === 'spruce' ? B.spruce_leaves : (tKind === 'birch' ? B.birch_leaves : B.leaves)) || B.leaves;
+    for (let dy = 1; dy <= trunkH; dy++) data[((tly + dy) << 8) | (tlz << 4) | tlx] = logB;
+    for (let dy = trunkH - 1; dy <= trunkH + 1; dy++) {
+      const rad = (dy === trunkH + 1) ? 1 : 2;
+      for (let ox = -rad; ox <= rad; ox++) for (let oz = -rad; oz <= rad; oz++) {
+        if (Math.abs(ox) === rad && Math.abs(oz) === rad && dy >= trunkH) continue;
+        const nx = tlx + ox, nz = tlz + oz, nly = tly + dy;
+        if (nx >= 0 && nx < 16 && nz >= 0 && nz < 16 && nly < sliceH) {
+          const idx = (nly << 8) | (nz << 4) | nx;
+          if (data[idx] === 0) data[idx] = leafB;
+        }
+      }
+    }
+  }
+
+  applyModifiedBlocksToChunk(data, baseX, baseZ, 'overworld');
+  chunksData.set(key, data);
+  return data;
+}
+
+// =============================================================================
+// ULTRA-LIGHTWEIGHT LOD DISTANT TERRAIN (1 Draw Call / up to 70km Chiba & Mt.Fuji!)
+// =============================================================================
+function jpGetLodElevation(lat, lon, lodZ) {
+  const ft = jpLatLonToTileFloat(lat, lon, lodZ);
+  const tx = Math.floor(ft.tx), ty = Math.floor(ft.ty);
+  const entry = jpRequestDemTile('dem_png', lodZ, tx, ty);
+  if (entry && entry.status === 'ok') {
+    const s = jpSampleDemFromEntry(entry, ft.tx, ft.ty);
+    if (s.ok) return Number.isNaN(s.elev) ? 0.0 : s.elev;
+  }
+  return jpFallbackElevation(lat, lon);
+}
+
+function disposeJapanLodMesh() {
+  if (japanLodMesh) {
+    scene.remove(japanLodMesh);
+    if (japanLodMesh.geometry) japanLodMesh.geometry.dispose();
+    if (japanLodMesh.material) japanLodMesh.material.dispose();
+    japanLodMesh = null;
+  }
+}
+
+function rebuildJapanLodMesh() {
+  _jpLodDirty = false;
+  if (!japanMode || currentDimension !== 'overworld' || japanLodKm <= 0) {
+    disposeJapanLodMesh();
+    return;
+  }
+
+  const radiusM = japanLodKm * 1000;
+  const lodZ = (japanLodKm <= 6) ? 13 : (japanLodKm <= 16 ? 12 : (japanLodKm <= 35 ? 11 : 10));
+  const photoZ = Math.min(12, lodZ);
+  const N = (japanLodKm >= 50) ? 132 : 112;
+  const snapStep = Math.max(16, Math.round(radiusM / 120));
+  const centerX = Math.round(player.x / snapStep) * snapStep;
+  const centerZ = Math.round(player.z / snapStep) * snapStep;
+  _jpLodCenterX = centerX; _jpLodCenterZ = centerZ;
+  _jpLodBuiltKm = japanLodKm; _jpLodBuiltStyle = japanLodStyle;
+
+  const coords = new Float32Array(N + 1);
+  const innerLinear = Math.min(radiusM * 0.14, 1800);
+  for (let i = 0; i <= N; i++) {
+    const t = (i / N) * 2 - 1;
+    const at = Math.abs(t);
+    const dist = innerLinear * at + (radiusM - innerLinear) * (at * at);
+    coords[i] = (t < 0 ? -dist : dist);
+  }
+
+  const vCount = (N + 1) * (N + 1);
+  const pos = new Float32Array(vCount * 3);
+  const col = new Float32Array(vCount * 3);
+  const elevs = new Float32Array(vCount);
+  const usePhoto = (japanLodStyle === 'photo');
+
+  const blockHalf = Math.max(16, (RENDER_RADIUS - 0.5) * CHUNK_SIZE);
+  const pChunkCenterX = worldToChunkCoord(Math.floor(player.x)) * 16 + 8;
+  const pChunkCenterZ = worldToChunkCoord(Math.floor(player.z)) * 16 + 8;
+
+  for (let iz = 0; iz <= N; iz++) {
+    const wz = centerZ + coords[iz];
+    for (let ix = 0; ix <= N; ix++) {
+      const wx = centerX + coords[ix];
+      const vi = iz * (N + 1) + ix;
+      const ll = jpWorldXZToLatLon(wx, wz);
+      const elev = jpGetLodElevation(ll.lat, ll.lon, lodZ);
+      elevs[vi] = elev;
+
+      const dToBlock = Math.max(Math.abs(wx - pChunkCenterX), Math.abs(wz - pChunkCenterZ)) - blockHalf;
+      const seamDrop = (dToBlock < 64) ? -1.2 : 0.0;
+      const wy = SEA_LEVEL + Math.max(0, elev) + seamDrop;
+      pos[vi * 3]     = wx;
+      pos[vi * 3 + 1] = wy;
+      pos[vi * 3 + 2] = wz;
+
+      let r, g, b;
+      const rgb = usePhoto ? jpSamplePhotoRGB(ll.lat, ll.lon, photoZ, true) : null;
+      if (rgb) {
+        r = rgb[0] / 255; g = rgb[1] / 255; b = rgb[2] / 255;
+        if (elev <= 0.08) { r = r * 0.45 + 0.06; g = g * 0.55 + 0.22; b = b * 0.65 + 0.34; }
+      } else {
+        if (elev <= 0.08) { r = 0.14; g = 0.42; b = 0.68; }
+        else if (elev < 25) { r = 0.46; g = 0.62; b = 0.38; }
+        else if (elev < 600) { r = 0.32; g = 0.53; b = 0.27; }
+        else if (elev < 1500) { r = 0.22; g = 0.42; b = 0.22; }
+        else if (elev < 2350) { r = 0.24; g = 0.34; b = 0.22; }
+        else if (elev < 2900) { r = 0.34; g = 0.32; b = 0.31; }
+        else { r = 0.93; g = 0.95; b = 0.98; }
+      }
+      col[vi * 3] = r; col[vi * 3 + 1] = g; col[vi * 3 + 2] = b;
+    }
+  }
+
+  const idxArr = [];
+  for (let iz = 0; iz < N; iz++) {
+    for (let ix = 0; ix < N; ix++) {
+      const i00 = iz * (N + 1) + ix;
+      const i10 = i00 + 1;
+      const i01 = i00 + (N + 1);
+      const i11 = i01 + 1;
+      const midX = (pos[i00 * 3] + pos[i11 * 3]) * 0.5;
+      const midZ = (pos[i00 * 3 + 2] + pos[i11 * 3 + 2]) * 0.5;
+      if (Math.abs(midX - pChunkCenterX) < blockHalf && Math.abs(midZ - pChunkCenterZ) < blockHalf) continue;
+      idxArr.push(i00, i01, i10, i10, i01, i11);
+    }
+  }
+
+  for (let iz = 1; iz < N; iz++) {
+    for (let ix = 1; ix < N; ix++) {
+      const vi = iz * (N + 1) + ix;
+      const dx = pos[(vi + 1) * 3] - pos[(vi - 1) * 3];
+      const dz = pos[(vi + (N + 1)) * 3 + 2] - pos[(vi - (N + 1)) * 3 + 2];
+      const hx = (elevs[vi + 1] - elevs[vi - 1]) / Math.max(1, dx);
+      const hz = (elevs[vi + (N + 1)] - elevs[vi - (N + 1)]) / Math.max(1, dz);
+      const nx = -hx, ny = 1.0, nz = -hz;
+      const nLen = Math.hypot(nx, ny, nz) || 1;
+      const ndl = (nx * 0.52 + ny * 0.76 + nz * -0.38) / nLen;
+      const shade = Math.max(0.62, Math.min(1.18, 0.55 + ndl * 0.62));
+      col[vi * 3]     = Math.min(1, col[vi * 3]     * shade);
+      col[vi * 3 + 1] = Math.min(1, col[vi * 3 + 1] * shade);
+      col[vi * 3 + 2] = Math.min(1, col[vi * 3 + 2] * shade);
+    }
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  geo.setIndex(idxArr);
+  geo.computeVertexNormals();
+
+  if (!japanLodMesh) {
+    const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.FrontSide });
+    japanLodMesh = new THREE.Mesh(geo, mat);
+    japanLodMesh.frustumCulled = false;
+    japanLodMesh.castShadow = false;
+    japanLodMesh.receiveShadow = false;
+    scene.add(japanLodMesh);
+  } else {
+    japanLodMesh.geometry.dispose();
+    japanLodMesh.geometry = geo;
+  }
+}
+
+function updateJapanUiVisibility() {
+  const badge = document.getElementById('japan-hud-badge');
+  const exitBtn = document.getElementById('jp-btn-exit-mode');
+  const toggleBtn = document.getElementById('jp-btn-toggle-mode');
+  if (badge) {
+    const hide = titleScreenOpen || deathScreenOpen || f1HideHud || pauseMenuOpen;
+    badge.style.display = (japanMode && !hide) ? 'block' : 'none';
+  }
+  if (exitBtn) exitBtn.style.display = japanMode ? 'block' : 'none';
+  if (toggleBtn) toggleBtn.textContent = japanMode ? '🗻 河口湖（富士山正面）へ戻る' : '🗾 日本列島モードを開始（河口湖から富士山を見る）';
+  document.querySelectorAll('#jp-lod-dist-row .jp-btn').forEach(b => {
+    b.classList.toggle('active', Number(b.dataset.jpLod) === japanLodKm);
+  });
+  document.getElementById('jp-btn-lod-photo')?.classList.toggle('active', japanLodStyle === 'photo');
+  document.getElementById('jp-btn-lod-color')?.classList.toggle('active', japanLodStyle === 'terrain');
+  document.querySelectorAll('#jp-flyspd-row .jp-btn').forEach(b => {
+    b.classList.toggle('active', Number(b.dataset.jpFly) === japanFlyMult);
+  });
+}
+
+function toggleJapanModal(open) {
+  japanModalOpen = !!open;
+  const ov = document.getElementById('japan-modal-overlay');
+  if (!ov) return;
+  if (japanModalOpen) {
+    if (inventoryOpen) toggleInventoryModal(false);
+    if (settingsModalOpen) toggleSettingsModal(false);
+    if (pauseMenuOpen) togglePauseMenu(false);
+    isRightMouseDown = false; isLeftMouseDown = false;
+    try { if (document.pointerLockElement) document.exitPointerLock(); } catch (e) {}
+    updateJapanUiVisibility();
+    ov.style.display = 'flex';
+  } else {
+    ov.style.display = 'none';
+  }
+}
+
+function clearAllChunksForWorldSwitch() {
+  for (const m of chunkMeshes.values()) {
+    if (m.solid) { scene.remove(m.solid); m.solid.geometry.dispose(); }
+    if (m.water) { scene.remove(m.water); m.water.geometry.dispose(); }
+  }
+  chunkMeshes.clear();
+  chunksData.clear();
+  dirtyChunks.clear();
+  lightSources.clear();
+  fluidQueue.clear();
+  lavaQueue.clear();
+  resetChunkStream();
+}
+
+function warpToJapanLocation(lat, lon, opts = {}) {
+  const wasTitle = titleScreenOpen;
+  japanMode = true;
+  WORLD_HEIGHT = 4200;
+  currentDimension = 'overworld';
+  japanOriginLat = Math.max(20, Math.min(48, Number(lat) || 35.5011));
+  japanOriginLon = Math.max(122, Math.min(155, Number(lon) || 138.7652));
+  japanPlaceLabel = opts.name || `${japanOriginLat.toFixed(4)}°N, ${japanOriginLon.toFixed(4)}°E`;
+  if (typeof opts.lodKm === 'number') japanLodKm = opts.lodKm;
+  if (typeof opts.flyMult === 'number') japanFlyMult = opts.flyMult;
+  syncJapanOriginMerc();
+
+  const startElevRes = jpGetExactElevationAtLatLon(japanOriginLat, japanOriginLon, true);
+  const startGroundY = Math.max(SEA_LEVEL + 1, Math.round(SEA_LEVEL + Math.max(0, startElevRes.elev)));
+  _jpWarpFlyAlt = opts.flyAlt || 0;
+  _jpWarpSnapTimer = 3.5;
+
+  clearAllChunksForWorldSwitch();
+  if (opts.creative) {
+    gameMode = 'creative';
+    player.flying = true;
+    const gmBtn = document.getElementById('set-btn-gamemode');
+    if (gmBtn) gmBtn.textContent = 'ゲームモード: クリエイティブ';
+  } else if (_jpWarpFlyAlt > 0) {
+    player.flying = true;
+  }
+
+  player.x = 0.5;
+  player.z = 0.5;
+  player.y = startGroundY + 1.2 + _jpWarpFlyAlt;
+  player.vx = player.vy = player.vz = 0;
+  player.fallStartY = null;
+  if (typeof opts.yaw === 'number') player.yaw = opts.yaw;
+  if (typeof opts.pitch === 'number') player.pitch = opts.pitch;
+  respawnPoint = { x: 0.5, y: startGroundY + 1.5, z: 0.5, dim: 'overworld' };
+
+  worldTimeSeconds = 180;
+  setRenderRadius(RENDER_RADIUS, true);
+  _jpLodDirty = true;
+  updateInfiniteChunks(player.x, player.z, true);
+  rebuildJapanLodMesh();
+
+  toggleJapanModal(false);
+  if (wasTitle) enterGameFromTitleScreen();
+  updateJapanUiVisibility();
+  if (typeof updateStatusBars === 'function') updateStatusBars();
+  playSound('portal');
+  showPickupToast('compass', 1, `🗾 ${japanPlaceLabel} へワープ！（標高データ読込中...）`);
+}
+
+function exitJapanModeToNormal() {
+  japanMode = false;
+  WORLD_HEIGHT = NORMAL_WORLD_HEIGHT;
+  disposeJapanLodMesh();
+  clearAllChunksForWorldSwitch();
+  player.x = naturalSpawn.x; player.y = naturalSpawn.y; player.z = naturalSpawn.z;
+  player.vx = player.vy = player.vz = 0; player.fallStartY = null;
+  setRenderRadius(RENDER_RADIUS, true);
+  updateInfiniteChunks(player.x, player.z, true);
+  toggleJapanModal(false);
+  updateJapanUiVisibility();
+  playSound('pickup');
+  showPickupToast('grass', 1, '🌍 通常ワールドに戻りました');
+}
+
+function updateJapanModeTick(dt) {
+  if (!japanMode || currentDimension !== 'overworld') {
+    if (japanLodMesh) disposeJapanLodMesh();
+    return;
+  }
+
+  if (_jpChunkRefreshCooldown > 0) _jpChunkRefreshCooldown -= dt;
+  if (_jpChunksNeedRefresh && _jpChunkRefreshCooldown <= 0) {
+    _jpChunksNeedRefresh = false;
+    _jpChunkRefreshCooldown = 0.35;
+    const pcx = worldToChunkCoord(Math.floor(player.x)), pcz = worldToChunkCoord(Math.floor(player.z));
+    let refreshed = 0;
+    for (let dz = -RENDER_RADIUS; dz <= RENDER_RADIUS; dz++) {
+      for (let dx = -RENDER_RADIUS; dx <= RENDER_RADIUS; dx++) {
+        const cx = pcx + dx, cz = pcz + dz;
+        const k = chunkKey(cx, cz);
+        const curD = chunksData.get(k);
+        if (curD && (curD._jpPrec || 0) < 2) {
+          chunksData.delete(k);
+          dirtyChunks.add(k);
+          refreshed++;
+        }
+      }
+    }
+    if (_jpWarpSnapTimer > 0 && refreshed > 0) {
+      const llP = jpWorldXZToLatLon(player.x, player.z);
+      const resP = jpGetExactElevationAtLatLon(llP.lat, llP.lon, false);
+      if (resP.ready) {
+        const realGroundY = Math.max(SEA_LEVEL + 1, Math.round(SEA_LEVEL + Math.max(0, resP.elev)));
+        if (_jpWarpFlyAlt > 0) {
+          player.y = realGroundY + 1.2 + _jpWarpFlyAlt;
+        } else if (!player.flying || Math.abs(player.y - (realGroundY + 1.2)) > 4) {
+          player.y = realGroundY + 1.2;
+          player.vy = 0;
+          player.fallStartY = null;
+        }
+        respawnPoint = { x: player.x, y: realGroundY + 1.5, z: player.z, dim: 'overworld' };
+        _jpWarpSnapTimer = 0;
+      }
+    }
+  }
+  if (_jpWarpSnapTimer > 0) _jpWarpSnapTimer = Math.max(0, _jpWarpSnapTimer - dt);
+
+  if (_jpLodRebuildCooldown > 0) _jpLodRebuildCooldown -= dt;
+  const moveFromLod = Math.hypot(player.x - _jpLodCenterX, player.z - _jpLodCenterZ);
+  const lodMoveThresh = Math.max(48, Math.min(350, japanLodKm * 12));
+  if ((_jpLodDirty || moveFromLod > lodMoveThresh || _jpLodBuiltKm !== japanLodKm || _jpLodBuiltStyle !== japanLodStyle) && _jpLodRebuildCooldown <= 0) {
+    rebuildJapanLodMesh();
+    _jpLodRebuildCooldown = 0.45;
+  }
+
+  _jpHudTimer += dt;
+  if (_jpHudTimer >= 0.25) {
+    _jpHudTimer = 0;
+    const ll = jpWorldXZToLatLon(player.x, player.z);
+    const altM = player.y - SEA_LEVEL;
+    const pEl = document.getElementById('jp-hud-place');
+    const eEl = document.getElementById('jp-hud-elev');
+    const lEl = document.getElementById('jp-hud-latlon');
+    const sEl = document.getElementById('jp-hud-status');
+    if (pEl) pEl.textContent = japanPlaceLabel;
+    if (eEl) eEl.textContent = `標高 ${altM.toFixed(1)}m`;
+    if (lEl) lEl.textContent = `${ll.lat.toFixed(5)}°N, ${ll.lon.toFixed(5)}°E`;
+    if (sEl) sEl.textContent = `${_jpLastPrecisionLabel} | LOD:${japanLodKm > 0 ? japanLodKm + 'km' : 'OFF'} | [J:ワープ]`;
+  }
+}
+
+(() => {
+  document.getElementById('title-btn-japan')?.addEventListener('click', () => { ensureAudio(); toggleJapanModal(true); });
+  document.getElementById('pause-btn-japan')?.addEventListener('click', () => { ensureAudio(); toggleJapanModal(true); });
+  document.getElementById('set-btn-japan')?.addEventListener('click', () => { ensureAudio(); toggleJapanModal(true); });
+  document.getElementById('japan-hud-badge')?.addEventListener('click', () => { ensureAudio(); toggleJapanModal(true); });
+  document.getElementById('jp-btn-close')?.addEventListener('click', () => toggleJapanModal(false));
+  document.getElementById('japan-modal-overlay')?.addEventListener('click', e => {
+    if (e.target.id === 'japan-modal-overlay') toggleJapanModal(false);
+  });
+  document.getElementById('jp-btn-toggle-mode')?.addEventListener('click', () => {
+    const p = JAPAN_PRESETS.kawaguchiko;
+    warpToJapanLocation(p.lat, p.lon, p);
+  });
+  document.getElementById('jp-btn-exit-mode')?.addEventListener('click', () => exitJapanModeToNormal());
+
+  document.querySelectorAll('#jp-preset-grid .jp-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.jpPreset;
+      const p = JAPAN_PRESETS[key];
+      if (p) warpToJapanLocation(p.lat, p.lon, p);
+    });
+  });
+
+  document.getElementById('jp-btn-warp-custom')?.addEventListener('click', () => {
+    const lat = parseFloat(document.getElementById('jp-input-lat')?.value);
+    const lon = parseFloat(document.getElementById('jp-input-lon')?.value);
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
+      showPickupToast('compass', 1, '⚠️ 有効な緯度・経度を入力してください');
+      return;
+    }
+    warpToJapanLocation(lat, lon, { name: `カスタム地点 (${lat.toFixed(3)}, ${lon.toFixed(3)})`, lodKm: Math.max(15, japanLodKm) });
+  });
+
+  document.querySelectorAll('#jp-lod-dist-row .jp-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      japanLodKm = Number(btn.dataset.jpLod) || 0;
+      _jpLodDirty = true;
+      setRenderRadius(RENDER_RADIUS, true);
+      if (japanMode) rebuildJapanLodMesh();
+      updateJapanUiVisibility();
+      playSound('pickup');
+    });
+  });
+
+  document.getElementById('jp-btn-lod-photo')?.addEventListener('click', () => {
+    japanLodStyle = 'photo'; _jpLodDirty = true;
+    if (japanMode) rebuildJapanLodMesh();
+    updateJapanUiVisibility(); playSound('pickup');
+  });
+  document.getElementById('jp-btn-lod-color')?.addEventListener('click', () => {
+    japanLodStyle = 'terrain'; _jpLodDirty = true;
+    if (japanMode) rebuildJapanLodMesh();
+    updateJapanUiVisibility(); playSound('pickup');
+  });
+
+  document.querySelectorAll('#jp-flyspd-row .jp-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      japanFlyMult = Number(btn.dataset.jpFly) || 1;
+      updateJapanUiVisibility(); playSound('pickup');
+      showPickupToast('elytra', 1, `✈️ クリエイティブ飛行速度: ${japanFlyMult}x`);
+    });
+  });
+
+  updateJapanUiVisibility();
+})();
+
+
+// =============================================================================
+// JAVA EDITION 1.21.4 — PART IV: 1,000+ BLOCK & ITEM FULL METADATA PARITY
+// =============================================================================
+(function initJava1214ParityPart4() {
+  if (typeof ITEM_DEFS === 'undefined') return;
+  let p4Count = 0;
+  const setP = (def, k, v) => { if (def && def[k] !== v) { def[k] = v; p4Count++; } };
+
+  // Register newly modeled 3D non-full blocks so neighbor faces are never culled
+  if (typeof NON_FULL_BLOCK_NUMS !== 'undefined' && typeof BLOCK_NUM !== 'undefined') {
+    ['dirt_path','enchanting_table','beacon','conduit','heavy_core','dragon_egg','turtle_egg','sniffer_egg','sea_pickle','decorated_pot','pointed_dripstone','amethyst_cluster','large_amethyst_bud','medium_amethyst_bud','small_amethyst_bud','scaffolding','soul_fire'].forEach(id => {
+      if (BLOCK_NUM[id] != null && !NON_FULL_BLOCK_NUMS.has(BLOCK_NUM[id])) {
+        NON_FULL_BLOCK_NUMS.add(BLOCK_NUM[id]);
+        p4Count++;
+      }
+    });
+  }
+
+  // Exact Java 1.21.4 Composter probabilities
+  const COMPOST_CHANCE = {
+    // 0.30
+    wheat_seeds:0.3, pumpkin_seeds:0.3, melon_seeds:0.3, beetroot_seeds:0.3, torchflower_seeds:0.3, pitcher_pod:0.3,
+    kelp:0.3, dried_kelp:0.3, sweet_berries:0.3, glow_berries:0.3, seagrass:0.3, short_grass:0.3, grass:0.3,
+    fern:0.3, moss_carpet:0.3, pale_moss_carpet:0.3, pink_petals:0.3, leaf_litter:0.3, hanging_roots:0.3,
+    small_dripleaf:0.3, mangrove_propagule:0.3,
+    // 0.50
+    vine:0.5, sugar_cane:0.5, cactus:0.5, melon_slice:0.5, tall_grass:0.5, large_fern:0.5,
+    glow_lichen:0.5, twisting_vines:0.5, weeping_vines:0.5, dried_kelp_block:0.5, flowering_azalea_leaves:0.5,
+    // 0.65
+    apple:0.65, carrot:0.65, potato:0.65, beetroot:0.65, wheat:0.65, pumpkin:0.65, carved_pumpkin:0.65,
+    melon:0.65, cocoa_beans:0.65, lily_pad:0.65, sea_pickle:0.65, moss_block:0.65, pale_moss_block:0.65,
+    spore_blossom:0.65, big_dripleaf:0.65, shroomlight:0.65, nether_wart:0.65, crimson_roots:0.65, warped_roots:0.65,
+    crimson_fungus:0.65, warped_fungus:0.65, red_mushroom:0.65, brown_mushroom:0.65, azalea:0.65,
+    // 0.85
+    bread:0.85, baked_potato:0.85, cookie:0.85, hay_block:0.85, flowering_azalea:0.85,
+    nether_wart_block:0.85, warped_wart_block:0.85, brown_mushroom_block:0.85, red_mushroom_block:0.85,
+    torchflower:0.85, pitcher_plant:0.85,
+    // 1.00
+    cake:1.0, pumpkin_pie:1.0
+  };
+
+  const EPIC_ITEMS = new Set(['enchanted_golden_apple','dragon_egg','heavy_core','mace','elytra','barrier','structure_block','jigsaw','light']);
+  const RARE_ITEMS = new Set(['beacon','conduit','nether_star','trident','totem_of_undying','heart_of_the_sea','golden_apple','wither_skeleton_skull','dragon_head','player_head','creeper_head','zombie_head','skeleton_skull','piglin_head']);
+  const UNCOMMON_ITEMS = new Set(['nautilus_shell','sniffer_egg','experience_bottle','end_crystal','dragon_breath','goat_horn','ominous_bottle']);
+
+  const IMMOVABLE_PISTON = new Set(['bedrock','barrier','obsidian','crying_obsidian','respawn_anchor','reinforced_deepslate','end_portal_frame','end_portal','nether_portal','spawner','trial_spawner','vault','enchanting_table','ender_chest','chest','trapped_chest','furnace','blast_furnace','smoker','barrel','dispenser','dropper','hopper','brewing_stand','beacon','anvil','chipped_anvil','damaged_anvil','jukebox','lectern','beehive','bee_nest','lodestone','sculk_shrieker','sculk_catalyst','sculk_sensor','calibrated_sculk_sensor']);
+
+  const WOOD_RE = /(oak|spruce|birch|jungle|acacia|dark_oak|mangrove|cherry|bamboo|crimson|warped|pale_oak)/;
+  const NETHER_WOOD_RE = /(crimson|warped)/;
+
+  for (const [id, def] of Object.entries(ITEM_DEFS)) {
+    if (!def) continue;
+
+    // 1. Sync foodSat -> saturation so all 33+ extra foods use exact vanilla saturation
+    if (typeof def.foodSat === 'number' && typeof def.saturation !== 'number') {
+      setP(def, 'saturation', def.foodSat);
+    }
+    if (id === 'dried_kelp') setP(def, 'edibleDuration', 0.8);
+    else if (id === 'honey_bottle') setP(def, 'edibleDuration', 2.0);
+    else if (def.foodHeal > 0 || id === 'milk_bucket') setP(def, 'edibleDuration', 1.6);
+
+    // 2. Exact Wool / Carpet / Bed parity (fixes 32+ wool/carpet tool & sound bugs)
+    if (id.endsWith('_wool')) {
+      setP(def, 'hardness', 0.8);
+      setP(def, 'blastResistance', 0.8);
+      setP(def, 'preferredTool', 'shears');
+      setP(def, 'sound', 'wool');
+      setP(def, 'flammable', true);
+      setP(def, 'burnChance', 30);
+      setP(def, 'spreadChance', 60);
+    } else if (id.endsWith('_carpet') && id !== 'moss_carpet' && id !== 'pale_moss_carpet') {
+      setP(def, 'hardness', 0.1);
+      setP(def, 'blastResistance', 0.1);
+      setP(def, 'sound', 'wool');
+      setP(def, 'flammable', true);
+      setP(def, 'burnChance', 60);
+      setP(def, 'spreadChance', 20);
+    } else if (id === 'bed' || id.endsWith('_bed')) {
+      setP(def, 'hardness', 0.2);
+      setP(def, 'blastResistance', 0.2);
+      setP(def, 'sound', 'wood');
+      setP(def, 'maxStack', 1);
+      setP(def, 'fallReduce', 0.5);
+    }
+
+    // 3. Exact Composter probabilities (80+ items including all saplings, leaves, flowers)
+    if (COMPOST_CHANCE[id] != null) {
+      setP(def, 'composterChance', COMPOST_CHANCE[id]);
+    } else if (id.endsWith('_sapling') || id.endsWith('_leaves')) {
+      setP(def, 'composterChance', 0.3);
+    } else if (id.endsWith('_tulip') || id === 'dandelion' || id === 'poppy' || id === 'blue_orchid' || id === 'allium' || id === 'azure_bluet' || id === 'oxeye_daisy' || id === 'cornflower' || id === 'lily_of_the_valley' || id === 'wither_rose' || id === 'sunflower' || id === 'lilac' || id === 'rose_bush' || id === 'peony') {
+      setP(def, 'composterChance', 0.65);
+    }
+
+    // 4. Exact Item Rarity (Java 1.21.4)
+    if (EPIC_ITEMS.has(id)) setP(def, 'rarity', 'epic');
+    else if (RARE_ITEMS.has(id) || id.startsWith('music_disc_')) setP(def, 'rarity', 'rare');
+    else if (UNCOMMON_ITEMS.has(id) || id.startsWith('enchanted_book') || id.startsWith('netherite_') || id.endsWith('_smithing_template')) setP(def, 'rarity', 'uncommon');
+    else setP(def, 'rarity', 'common');
+
+    // 5. Fire-resistant items (Netherite & Nether Star)
+    if (id.startsWith('netherite_') || id === 'ancient_debris' || id === 'nether_star') {
+      setP(def, 'fireResistant', true);
+    }
+
+    // 6. Block-specific Java 1.21.4 physics, piston behavior, note instrument, sound & flammability
+    if (def.isBlock) {
+      // Slipperiness, speedFactor, jumpFactor
+      if (id === 'blue_ice') setP(def, 'slipperiness', 0.989);
+      else if (id === 'ice' || id === 'packed_ice' || id === 'frosted_ice') setP(def, 'slipperiness', 0.98);
+      else if (id === 'slime_block') setP(def, 'slipperiness', 0.8);
+      else setP(def, 'slipperiness', 0.6);
+
+      if (id === 'soul_sand' || id === 'honey_block') setP(def, 'speedFactor', 0.4);
+      else setP(def, 'speedFactor', 1.0);
+      setP(def, 'jumpFactor', id === 'honey_block' ? 0.5 : 1.0);
+
+      // Piston push reaction
+      if (IMMOVABLE_PISTON.has(id)) setP(def, 'pistonBehavior', 'block');
+      else if (id.endsWith('_glazed_terracotta')) setP(def, 'pistonBehavior', 'push_only');
+      else if (def.nonSolid || id.endsWith('_door') || id.endsWith('_bed') || id === 'bed' || id.endsWith('_button') || id.endsWith('_pressure_plate') || id.endsWith('_sign') || id.endsWith('_banner') || id.endsWith('_carpet') || id.endsWith('_rail') || id === 'rail' || id === 'lever' || id === 'lever_on' || id.includes('torch') || id.includes('lantern') || id === 'cactus' || id === 'cake' || id === 'dragon_egg' || id === 'bell' || id === 'flower_pot' || id.includes('amethyst_')) {
+        setP(def, 'pistonBehavior', 'destroy');
+      } else {
+        setP(def, 'pistonBehavior', 'normal');
+      }
+
+      // Note Block instrument (all 16 Java 1.21.4 instruments)
+      if (id === 'gold_block') setP(def, 'noteInstrument', 'bell');
+      else if (id === 'clay' || id === 'honeycomb_block') setP(def, 'noteInstrument', 'flute');
+      else if (id === 'packed_ice') setP(def, 'noteInstrument', 'chime');
+      else if (id.endsWith('_wool')) setP(def, 'noteInstrument', 'guitar');
+      else if (id === 'bone_block') setP(def, 'noteInstrument', 'xylophone');
+      else if (id === 'iron_block') setP(def, 'noteInstrument', 'iron_xylophone');
+      else if (id === 'soul_sand') setP(def, 'noteInstrument', 'cow_bell');
+      else if (id === 'pumpkin') setP(def, 'noteInstrument', 'didgeridoo');
+      else if (id === 'emerald_block') setP(def, 'noteInstrument', 'bit');
+      else if (id === 'hay_block') setP(def, 'noteInstrument', 'banjo');
+      else if (id === 'glowstone') setP(def, 'noteInstrument', 'pling');
+      else if (id.includes('glass') || id === 'sea_lantern' || id === 'beacon') setP(def, 'noteInstrument', 'hat');
+      else if (id.includes('sand') || id === 'gravel' || id.endsWith('_concrete_powder')) setP(def, 'noteInstrument', 'snare');
+      else if (WOOD_RE.test(id) || id === 'planks' || id === 'log' || id === 'bookshelf' || id === 'chest' || id === 'barrel' || id === 'crafting_table' || id === 'note_block' || id === 'jukebox' || id === 'lectern' || id === 'loom' || id === 'composter') setP(def, 'noteInstrument', 'bass');
+      else if (def.preferredTool === 'pickaxe') setP(def, 'noteInstrument', 'basedrum');
+      else setP(def, 'noteInstrument', 'harp');
+
+      // Flammability for Overworld wood & foliage (Nether crimson/warped stay non-flammable!)
+      if (WOOD_RE.test(id) && !NETHER_WOOD_RE.test(id) && !id.endsWith('_sapling')) {
+        if (id.endsWith('_planks') || id.endsWith('_slab') || id.endsWith('_stairs') || id.endsWith('_fence') || id.endsWith('_fence_gate') || id.endsWith('_log') || id.endsWith('_wood')) {
+          setP(def, 'flammable', true);
+        }
+      } else if (NETHER_WOOD_RE.test(id)) {
+        setP(def, 'flammable', false);
+      }
+
+      // Metal / Glass / Sand / Snow sound consistency
+      if (id.includes('glass') && !id.includes('spyglass')) setP(def, 'sound', 'glass');
+      else if (id.endsWith('_concrete_powder') || id === 'soul_sand' || id === 'soul_soil' || id === 'gravel' || id === 'sand' || id === 'red_sand') setP(def, 'sound', 'sand');
+      else if (id === 'snow' || id === 'snow_block' || id === 'powder_snow') setP(def, 'sound', 'snow');
+    }
+  }
+  window.__PARITY_PART4_COUNT = p4Count;
+})();
+
 
 // =============================================================================
 // JAVA EDITION 1.21.4 — 500-POINT PARITY OVERHAUL MODULE
@@ -30273,46 +31351,65 @@ requestAnimationFrame(animate);
     }
   }
 
-  async function joinRoom(roomRaw, nameRaw, selectedMode) {
-    if (mp.joining) return;
+  async function joinRoom(roomRaw, nameRaw, selectedMode, requestedWorldType = null, requestedJapanPreset = 'kawaguchiko', customStatusEl = null) {
+    if (mp.joining) return false;
     const cleanRoom = (roomRaw || 'world1').trim().replace(/[.#$\[\]\/]/g, '_');
     const cleanName = (nameRaw || 'Player').trim().slice(0, 16) || 'Player';
-    if (!cleanRoom) return;
+    if (!cleanRoom) return false;
+
+    const setStatus = (msg, col) => {
+      if (statusText) { statusText.style.color = col; statusText.textContent = msg; }
+      if (customStatusEl) { customStatusEl.style.color = col; customStatusEl.textContent = msg; }
+    };
 
     mp.joining = true;
-    statusText.style.color = '#fde047';
-    statusText.textContent = 'ルームに接続中...';
+    setStatus('ルームに接続中...', '#fde047');
 
     try {
       disconnectRoom(true);
       mp.myName = cleanName;
       mp.roomId = cleanRoom;
-      localStorage.setItem('mc_mp_name', cleanName);
+      try { localStorage.setItem('mc_mp_name', cleanName); } catch (e) {}
 
       const roomRef = db.ref('rooms/' + cleanRoom);
 
-      // ルーム共通シード値を取得（初回ならルームIDから生成して保存）
+      // ルーム共通シード値・ワールドタイプを取得（初回なら保存）
       const metaRef = roomRef.child('meta');
       const metaSnap = await metaRef.once('value');
       let roomSeed;
+      let roomWorldType = requestedWorldType || 'normal';
+      let roomJapanPreset = requestedJapanPreset || 'kawaguchiko';
       if (metaSnap.exists() && typeof metaSnap.val().seed === 'number') {
-        roomSeed = metaSnap.val().seed;
+        const mv = metaSnap.val();
+        roomSeed = mv.seed;
+        if (mv.worldType) roomWorldType = mv.worldType;
+        if (mv.japanPreset) roomJapanPreset = mv.japanPreset;
       } else {
         roomSeed = roomStringToSeed(cleanRoom);
-        await metaRef.set({ seed: roomSeed, createdAt: Date.now() });
+        await metaRef.set({
+          seed: roomSeed,
+          worldType: roomWorldType,
+          japanPreset: roomJapanPreset,
+          createdAt: Date.now()
+        });
       }
 
-      // 全員同じシード値のワールドをロード（このルーム用のローカルデータがあれば持ち物等を復元）
+      // 全員同じシード値＆ワールドタイプ（通常/スーパーフラット/日本列島）のワールドをロード
       const mpWorldId = 'mp_' + cleanRoom;
-      if (typeof applyWorldPayloadInMemory === 'function') {
+      if (roomWorldType === 'japan' && typeof warpToJapanLocation === 'function' && typeof JAPAN_PRESETS !== 'undefined') {
+        const jp = JAPAN_PRESETS[roomJapanPreset] || JAPAN_PRESETS.kawaguchiko;
+        warpToJapanLocation(jp.lat, jp.lon, { ...jp, creative: (selectedMode === 'creative') });
+      } else if (typeof applyWorldPayloadInMemory === 'function') {
         const existingLocal = (typeof loadWorldDataById === 'function') ? loadWorldDataById(mpWorldId) : null;
-        if (existingLocal && existingLocal.worldSeed === roomSeed) {
+        if (existingLocal && existingLocal.worldSeed === roomSeed && (existingLocal.worldType || 'normal') === roomWorldType && !existingLocal.japanMode) {
           existingLocal.gameMode = selectedMode === 'creative' ? 'creative' : 'survival';
           applyWorldPayloadInMemory(mpWorldId, existingLocal);
         } else {
           const freshPayload = {
             name: '🌐 ' + cleanRoom,
             worldSeed: roomSeed,
+            worldType: roomWorldType === 'superflat' ? 'superflat' : 'normal',
+            japanMode: false,
             currentDimension: 'overworld',
             player: null,
             playerHP: 20, playerHunger: 20, playerSaturation: 5,
@@ -30432,16 +31529,21 @@ requestAnimationFrame(animate);
         enterGameFromTitleScreen();
       }
       if (typeof showPickupToast === 'function') {
-        showPickupToast('emerald', 1, `🌐 ルーム「${cleanRoom}」(シード:${roomSeed}) に参加しました！`);
+        const wtJp = roomWorldType === 'japan' ? '・日本列島' : (roomWorldType === 'superflat' ? '・スーパーフラット' : '');
+        showPickupToast('emerald', 1, `🌐 ルーム「${cleanRoom}」(シード:${roomSeed}${wtJp}) に参加しました！`);
       }
+      return true;
     } catch (err) {
       console.error('MP join error:', err);
-      statusText.style.color = '#fca5a5';
-      statusText.textContent = '接続に失敗しました（Firebaseのルール期限やネット接続を確認してください）';
+      setStatus('接続に失敗しました（Firebaseのルール期限やネット接続を確認してください）', '#fca5a5');
+      return false;
     } finally {
       mp.joining = false;
     }
   }
+
+  window.joinOnlineRoomWithSettings = (roomRaw, nameRaw, selectedMode, worldType, japanPreset, statusEl) =>
+    joinRoom(roomRaw, nameRaw, selectedMode, worldType, japanPreset, statusEl);
 
   btnJoin.addEventListener('click', () => joinRoom(roomInput.value, nameInput.value, modeSelect.value));
   btnLeave.addEventListener('click', () => { disconnectRoom(); openMpModal(false); });
