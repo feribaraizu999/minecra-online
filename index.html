@@ -6100,62 +6100,131 @@ function buildAllTexturesAndAtlas() {
   });
   const pistonTop = makeTex16((ctx, px) => {
     ctx.drawImage(planksTex,0,0);
-    ctx.fillStyle='#5A5A5A'; ctx.fillRect(0,0,16,1); ctx.fillRect(0,15,16,1); ctx.fillRect(0,0,1,16); ctx.fillRect(15,0,1,16);
-    ctx.fillStyle='#8C8C8C'; ctx.fillRect(6,6,4,4);
+    // 本家Java版ピストンヘッド上面：暗色外枠＋四隅鉄金具＋中央4x4シャフト接続部
+    ctx.fillStyle='#5A4628'; ctx.fillRect(0,0,16,1); ctx.fillRect(0,15,16,1); ctx.fillRect(0,0,1,16); ctx.fillRect(15,0,1,16);
+    ctx.fillStyle='#7A7A7A';
+    ctx.fillRect(1,1,2,2); ctx.fillRect(13,1,2,2); ctx.fillRect(1,13,2,2); ctx.fillRect(13,13,2,2);
+    ctx.fillStyle='#525252'; ctx.fillRect(5,5,6,6);
+    ctx.fillStyle='#8A7048'; ctx.fillRect(6,6,4,4);
   });
   const stickyTop = makeTex16((ctx, px) => {
     ctx.drawImage(pistonTop,0,0);
-    ctx.fillStyle='#72B84A'; ctx.fillRect(3,3,10,10);
-    ctx.fillStyle='#538C32'; ctx.fillRect(5,5,6,6);
-    ctx.fillStyle='#9BE36E'; ctx.fillRect(4,4,2,2);
+    // 本家Java版粘着ピストン上面：不規則な有機的スライム飛沫パターン
+    const slimeGrid = [
+      '................',
+      '................',
+      '....DD..D.......',
+      '...DMMMDMD......',
+      '..DMHHMMMMD.....',
+      '..DMHMMMMMMMD...',
+      '...DMMMMHHMMD...',
+      '..DMMMMMHMMMD...',
+      '..DMMHMMMMMD....',
+      '...DMMMMMMMD....',
+      '....DMMHMMD.....',
+      '....DMMMMD..D...',
+      '.....DMMD..DM...',
+      '......DD....D...',
+      '................',
+      '................'
+    ];
+    const sPal = { D: '#457D26', M: '#6DB840', H: '#9BE86C' };
+    for (let sy = 0; sy < 16; sy++) for (let sx = 0; sx < 16; sx++) {
+      const ch = slimeGrid[sy][sx];
+      if (sPal[ch]) { ctx.fillStyle = sPal[ch]; ctx.fillRect(sx, sy, 1, 1); }
+    }
   });
   const pistonSide = makeTex16((ctx, px) => {
     ctx.drawImage(cobbleTex,0,0);
+    // 本家Java版ピストン側面：上4px木製ヘッド縁＋鉄バンド＋丸石本体＋下部暗色バンド
     ctx.drawImage(planksTex,0,0,16,4,0,0,16,4);
-    ctx.fillStyle='#4D4D4D'; ctx.fillRect(0,4,16,1);
-    ctx.fillStyle='#3A3A3A'; ctx.fillRect(0,5,16,1);
+    ctx.fillStyle='#5A4628'; ctx.fillRect(0,3,16,1);
+    ctx.fillStyle='#4A4A4A'; ctx.fillRect(0,4,16,1);
+    ctx.fillStyle='#7C7C7C'; ctx.fillRect(0,5,16,1);
+    ctx.fillStyle='#3A3A3A'; ctx.fillRect(0,6,16,1);
+    ctx.fillStyle='#4E4E4E'; ctx.fillRect(0,13,16,3);
+    ctx.fillStyle='#383838'; ctx.fillRect(0,13,16,1);
+  });
+  const pistonSideExt = makeTex16((ctx, px) => {
+    ctx.drawImage(cobbleTex,0,0);
+    // 伸長時ピストン本体側面（木製ヘッドが伸びた後の石＋鉄バンドのみ）
+    ctx.fillStyle='#4A4A4A'; ctx.fillRect(0,0,16,1);
+    ctx.fillStyle='#7C7C7C'; ctx.fillRect(0,1,16,2);
+    ctx.fillStyle='#3A3A3A'; ctx.fillRect(0,3,16,1);
+    ctx.fillStyle='#4E4E4E'; ctx.fillRect(0,13,16,3);
+    ctx.fillStyle='#383838'; ctx.fillRect(0,13,16,1);
+  });
+  const pistonInner = makeTex16((ctx, px) => {
+    ctx.drawImage(cobbleTex,0,0);
+    // 伸長時ピストン前面の内部空洞（鉄枠＋暗い内部＋中央4x4軸穴）
+    ctx.fillStyle='#525252'; ctx.fillRect(0,0,16,2); ctx.fillRect(0,14,16,2); ctx.fillRect(0,0,2,16); ctx.fillRect(14,0,2,16);
+    ctx.fillStyle='#2B2B2B'; ctx.fillRect(2,2,12,12);
+    ctx.fillStyle='#3E3E3E'; ctx.fillRect(3,3,10,10);
+    ctx.fillStyle='#181818'; ctx.fillRect(6,6,4,4);
+  });
+  const pistonBottom = makeTex16((ctx, px) => {
+    ctx.drawImage(cobbleTex,0,0);
+    // 本家Java版ピストン背面：暗い石の底板＋中央の窪み
+    ctx.fillStyle='#444444'; ctx.fillRect(0,0,16,2); ctx.fillRect(0,14,16,2); ctx.fillRect(0,0,2,16); ctx.fillRect(14,0,2,16);
+    ctx.fillStyle='#353535'; ctx.fillRect(4,4,8,8);
+    ctx.fillStyle='#4C4C4C'; ctx.fillRect(5,5,6,6);
   });
   const obsFront = makeTex16((ctx, px) => {
     ctx.drawImage(cobbleTex,0,0);
-    ctx.fillStyle='#1C1C1C'; ctx.fillRect(3,4,4,3); ctx.fillRect(9,4,4,3);
-    ctx.fillStyle='#FFFFFF'; ctx.fillRect(4,5,2,1); ctx.fillRect(10,5,2,1);
-    ctx.fillStyle='#2B2B2B'; ctx.fillRect(4,10,8,3);
-    ctx.fillStyle='#141414'; ctx.fillRect(5,11,6,1);
+    // 本家Java版オブザーバー検知面（顔）：暗い額・怒り眉・白目＋黒目の目・鼻筋・しかめ口
+    ctx.fillStyle='#3C3C3C'; ctx.fillRect(0,0,16,2); ctx.fillRect(0,14,16,2); ctx.fillRect(0,0,2,16); ctx.fillRect(14,0,2,16);
+    ctx.fillStyle='#2A2A2A'; ctx.fillRect(2,2,12,2);
+    // 目（左右）
+    ctx.fillStyle='#1A1A1A'; ctx.fillRect(2,4,5,3); ctx.fillRect(9,4,5,3);
+    ctx.fillStyle='#EFEFEF'; ctx.fillRect(3,5,2,2); ctx.fillRect(11,5,2,2);
+    ctx.fillStyle='#8A1818'; ctx.fillRect(5,5,1,2); ctx.fillRect(10,5,1,2);
+    // 鼻筋
+    ctx.fillStyle='#4E4E4E'; ctx.fillRect(7,4,2,4);
+    // 口（しかめ面）
+    ctx.fillStyle='#1A1A1A'; ctx.fillRect(3,10,10,3);
+    ctx.fillStyle='#2E2E2E'; ctx.fillRect(4,10,8,1);
+    ctx.fillStyle='#0F0F0F'; ctx.fillRect(4,11,8,2);
   });
   const obsBackOff = makeTex16((ctx, px) => {
     ctx.drawImage(cobbleTex,0,0);
-    ctx.fillStyle='#2E2E2E'; ctx.fillRect(5,5,6,6);
-    ctx.fillStyle='#6E1414'; ctx.fillRect(6,6,4,4);
+    // 本家Java版オブザーバー出力面（消灯）：暗い石枠＋中央の暗赤レッドストーンドット
+    ctx.fillStyle='#383838'; ctx.fillRect(0,0,16,2); ctx.fillRect(0,14,16,2); ctx.fillRect(0,0,2,16); ctx.fillRect(14,0,2,16);
+    ctx.fillStyle='#262626'; ctx.fillRect(4,4,8,8);
+    ctx.fillStyle='#4C1010'; ctx.fillRect(5,5,6,6);
+    ctx.fillStyle='#7D1818'; ctx.fillRect(6,6,4,4);
   });
   const obsBackOn = makeTex16((ctx, px) => {
     ctx.drawImage(cobbleTex,0,0);
-    ctx.fillStyle='#3B1414'; ctx.fillRect(5,5,6,6);
-    ctx.fillStyle='#FF1726'; ctx.fillRect(6,6,4,4);
-    ctx.fillStyle='#FFCCCC'; ctx.fillRect(7,7,2,2);
+    // 本家Java版オブザーバー出力面（発光出力中）：鮮烈な赤＋白ハイライト
+    ctx.fillStyle='#383838'; ctx.fillRect(0,0,16,2); ctx.fillRect(0,14,16,2); ctx.fillRect(0,0,2,16); ctx.fillRect(14,0,2,16);
+    ctx.fillStyle='#4A1212'; ctx.fillRect(4,4,8,8);
+    ctx.fillStyle='#E61420'; ctx.fillRect(5,5,6,6);
+    ctx.fillStyle='#FF424E'; ctx.fillRect(6,6,4,4);
+    ctx.fillStyle='#FFD6D6'; ctx.fillRect(7,7,2,2);
   });
   const obsTop = makeTex16((ctx, px) => {
     ctx.drawImage(stoneTex,0,0);
-    // 本家Java版オブザーバー上面/下面：暗い枠＋出力方向(y=0側)を指す明確な三角矢印
-    ctx.fillStyle='#4A4A4A';
+    // 本家Java版オブザーバー上面/下面：暗い外枠＋出力側(y=0)を指す太い三角矢印
+    ctx.fillStyle='#3C3C3C';
     ctx.fillRect(0,0,16,1); ctx.fillRect(0,15,16,1); ctx.fillRect(0,0,1,16); ctx.fillRect(15,0,1,16);
-    ctx.fillStyle='#2B2B2B';
+    ctx.fillStyle='#222222';
     ctx.fillRect(7,1,2,2);
     ctx.fillRect(6,2,4,2);
     ctx.fillRect(5,4,6,2);
     ctx.fillRect(4,6,8,2);
     ctx.fillRect(3,8,10,2);
     ctx.fillRect(6,10,4,5);
-    ctx.fillStyle='#444444';
+    ctx.fillStyle='#3A3A3A';
     ctx.fillRect(7,3,2,11);
   });
   const obsSide = makeTex16((ctx, px) => {
     ctx.drawImage(stoneTex,0,0);
-    // 本家Java版オブザーバー側面：暗い外枠＋出力側(y=0側)寄りのリベット帯
-    ctx.fillStyle='#3E3E3E';
+    // 本家Java版オブザーバー側面：暗い石枠＋出力側(y=0)を示す横スリットと中央の縦帯
+    ctx.fillStyle='#3C3C3C';
     ctx.fillRect(0,0,16,2); ctx.fillRect(0,14,16,2); ctx.fillRect(0,0,2,16); ctx.fillRect(14,0,2,16);
-    ctx.fillStyle='#2B2B2B';
+    ctx.fillStyle='#222222';
     ctx.fillRect(2,3,12,2);
-    ctx.fillRect(6,6,4,7);
+    ctx.fillRect(6,5,4,9);
     ctx.fillStyle='#5A5A5A';
     ctx.fillRect(3,3,2,2); ctx.fillRect(11,3,2,2);
   });
@@ -6205,8 +6274,8 @@ function buildAllTexturesAndAtlas() {
     ['pressure_plate_on', plateOn, planksTex, planksTex], ['repeater', repOff, stoneTex, stoneTex],
     ['repeater_on', repOn, stoneTex, stoneTex], ['comparator', compOff, stoneTex, stoneTex],
     ['comparator_on', compOn, stoneTex, stoneTex], ['redstone_lamp', lampOff, lampOff, lampOff],
-    ['redstone_lamp_on', lampOn, lampOn, lampOn], ['piston', pistonTop, pistonSide, cobbleTex],
-    ['sticky_piston', stickyTop, pistonSide, cobbleTex], ['piston_head', pistonTop, planksTex, planksTex],
+    ['redstone_lamp_on', lampOn, lampOn, lampOn], ['piston', pistonTop, pistonSide, pistonBottom, pistonInner, pistonSideExt],
+    ['sticky_piston', stickyTop, pistonSide, pistonBottom, pistonInner, pistonSideExt], ['piston_head', pistonTop, planksTex, planksTex],
     ['observer', obsTop, obsSide, obsTop, obsFront, obsBackOff], ['observer_on', obsTop, obsSide, obsTop, obsFront, obsBackOn],
     ['daylight_detector', daylightTop, planksTex, planksTex], ['note_block', noteTex, noteTex, noteTex],
     ['dispenser', furnaceTop, furnaceSide, furnaceTop, dispFront]
@@ -12489,10 +12558,12 @@ function setBlock(wx, wy, wz, id, recordSave = true) {
   }
   if (oldNum === 60 && num === 0) {
     const meta = getMeta(wx, wy, wz), [dx, dy, dz] = DIR6_VEC[meta.dir || 0] || DIR6_VEC[0];
-    const backNum = getBlockNum(wx - dx, wy - dy, wz - dz);
+    const bx = wx - dx, by = wy - dy, bz = wz - dz;
+    const backNum = getBlockNum(bx, by, bz);
     if (backNum === 58 || backNum === 59) {
-      getMeta(wx - dx, wy - dy, wz - dz).extended = false;
-      dirtyChunks.add(chunkKey(worldToChunkCoord(wx - dx), worldToChunkCoord(wz - dz)));
+      // Java版準拠：伸長中のピストンヘッドを破壊すると本体ごと破壊される
+      getMeta(bx, by, bz).extended = false;
+      setBlockNumRaw(bx, by, bz, 0, true);
     }
   }
 
@@ -12501,8 +12572,8 @@ function setBlock(wx, wy, wz, id, recordSave = true) {
   setBlockNumRaw(wx, wy, wz, num, recordSave);
 
   const aboveNum = getBlockNum(wx, wy + 1, wz);
-  if ((aboveNum === 42 || aboveNum === 43) && !isOpaqueFullBlockAt(wx, wy, wz)) {
-    lightSources.delete(`${wx},${wy + 1},${wz}`);
+  if ((aboveNum === 42 || aboveNum === 43) && !isOpaqueFullBlockAt(wx, wy, wz) && !(typeof isTransparentDiodeBlock === 'function' && isTransparentDiodeBlock(num))) {
+    lightSources.delete(dimBlockKey(wx, wy + 1, wz));
     setBlockNumRaw(wx, wy + 1, wz, 0, true);
     if (typeof spawnDroppedItem === 'function') spawnDroppedItem(wx + 0.5, wy + 1.2, wz + 0.5, 'redstone_wire', 1);
   }
@@ -12995,17 +13066,19 @@ function rebuildChunkMesh(cx, cz) {
       }
       const bLight = fastFaceBright(lx, y + 1, lz, wx, wz, 1.0);
       const pDirVec = DIR6_VEC[dir] || DIR6_VEC[0];
+      const sideUV = (meta.extended && uvs.back) ? uvs.back : uvs.side;
+      const innerUV = uvs.front || tileUVMap[BLOCK_NUM.cobblestone].side;
       sVertCount = pushBoxFast(sPos, sNorm, sUv, sCol, sIdx, sVertCount, wx, y, wz, minX, maxX, minY, maxY, minZ, maxZ,
-        f => f === frontFace ? (meta.extended ? tileUVMap[BLOCK_NUM.cobblestone].side : uvs.top) : (f === backFace ? uvs.bottom : uvs.side),
+        f => f === frontFace ? (meta.extended ? innerUV : uvs.top) : (f === backFace ? uvs.bottom : sideUV),
         bLight,
         f => (f === frontFace || f === backFace) ? null : pDirVec);
       continue;
     }
 
-    // ピストンヘッド（6方向T字プレート＋シャフト）
+    // ピストンヘッド（Java版準拠：6方向T字プレート＋木製アームシャフト）
     if (bNum === 60) {
       const meta = getMeta(wx, y, wz), dir = meta.dir || 0, frontFace = DIR6_TO_FACE_IDX[dir];
-      const headUV = meta.sticky ? tileUVMap[59].top : tileUVMap[58].top, woodUV = tileUVMap[BLOCK_NUM.planks].side, rodUV = tileUVMap[BLOCK_NUM.cobblestone].side;
+      const headUV = meta.sticky ? tileUVMap[59].top : tileUVMap[58].top, woodUV = tileUVMap[BLOCK_NUM.planks].side, rodUV = tileUVMap[BLOCK_NUM.planks].side;
       let pMinX = 0, pMaxX = 1, pMinY = 0, pMaxY = 1, pMinZ = 0, pMaxZ = 1;
       let rMinX = 0.375, rMaxX = 0.625, rMinY = 0.375, rMaxY = 0.625, rMinZ = 0.375, rMaxZ = 0.625;
       if (dir === 0) { pMaxZ = 0.25; rMinZ = 0.25; rMaxZ = 1.25; }
@@ -14037,7 +14110,7 @@ function rebuildChunkMesh(cx, cz) {
       }
       const [u0, v0, u1, v1] = faceUV;
       const [skyL, torchL] = fastFaceLightPair(Math.max(-1, Math.min(16, nlx)), ny, Math.max(-1, Math.min(16, nlz)), nx, nz, face.shade);
-      const selfGlow = (bNum === 20 || bNum === 13 || bNum === 19 || bNum === 44 || bNum === 57 || bNum === 66 || EXTRA_LIGHT_NUMS.has(bNum)) ? 1.0 : 0;
+      const selfGlow = (bNum === 20 || bNum === 13 || bNum === 19 || bNum === 44 || bNum === 57 || bNum === 62 || bNum === 66 || EXTRA_LIGHT_NUMS.has(bNum)) ? 1.0 : 0;
 
       let tintR = 1.0, tintG = 1.0, tintB = 1.0;
       if (currentDimension === 'overworld' && ((bNum === BLOCK_NUM.grass && f === 2) || bNum === BLOCK_NUM.leaves || bNum === BLOCK_NUM.jungle_leaves || bNum === BLOCK_NUM.acacia_leaves || bNum === BLOCK_NUM.dark_oak_leaves || bNum === BLOCK_NUM.mangrove_leaves)) {
@@ -14213,8 +14286,10 @@ const PISTON_IMMOVABLE_IDS = new Set([
   'barrel', 'enchanting_table', 'respawn_anchor', 'end_portal_frame', 'end_portal_frame_eye', 'end_portal',
   'nether_portal', 'reinforced_deepslate', 'beacon', 'spawner', 'trial_spawner', 'vault', 'jukebox', 'lodestone',
   'dispenser', 'dropper', 'hopper', 'brewing_stand', 'lectern', 'anvil', 'chipped_anvil', 'damaged_anvil',
-  'campfire', 'soul_campfire', 'barrier', 'light', 'conduit', 'grindstone', 'bell',
-  'command_block', 'chain_command_block', 'repeating_command_block', 'structure_block', 'jigsaw'
+  'campfire', 'soul_campfire', 'barrier', 'light', 'conduit', 'grindstone', 'bell', 'crafter',
+  'chiseled_bookshelf', 'beehive', 'bee_nest', 'sculk_sensor', 'calibrated_sculk_sensor',
+  'sculk_catalyst', 'sculk_shrieker', 'decorated_pot', 'command_block', 'chain_command_block',
+  'repeating_command_block', 'structure_block', 'jigsaw', 'end_gateway'
 ]);
 const PISTON_BREAK_IDS = new Set(['dragon_egg', 'pumpkin', 'melon', 'jack_o_lantern', 'leaves', 'oak_leaves', 'spruce_leaves', 'birch_leaves', 'jungle_leaves', 'acacia_leaves', 'dark_oak_leaves', 'mangrove_leaves', 'cherry_leaves', 'azalea_leaves']);
 const PISTON_NON_STICKY_IDS = new Set(['glazed_terracotta']);
@@ -14294,6 +14369,7 @@ function getRedstoneWireConnections(wx, y, wz) {
 
 function collectPistonStructure(startX, startY, startZ, dx, dy, dz, pistonX, pistonY, pistonZ) {
   const visited = new Map(); // key -> {x,y,z,num,breakOnPush,savedMeta}
+  let pushedCount = 0;
   const queue = [[startX, startY, startZ]];
   const keyOf = (x, y, z) => `${x},${y},${z}`;
   const DIRS6 = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
@@ -14320,7 +14396,10 @@ function collectPistonStructure(startX, startY, startZ, dx, dy, dz, pistonX, pis
       (nId && (PISTON_BREAK_IDS.has(nId) || isShulkerId(nId)))
     );
     visited.set(k, { x: cx, y: cy, z: cz, num: n, breakOnPush, savedMeta: { ...getMeta(cx, cy, cz) } });
-    if (visited.size > 12) return null; // Java版 12ブロック押し出し上限
+    if (!breakOnPush) {
+      pushedCount++;
+      if (pushedCount > 12) return null; // Java版 12ブロック押し出し上限（破壊される非固体ブロックは数えない）
+    }
 
     if (!breakOnPush) {
       const nx = cx + dx, ny = cy + dy, nz = cz + dz;
@@ -14367,14 +14446,29 @@ function movePistonBlocks(list, dx, dy, dz) {
       }
     } else {
       setBlockNumRaw(it.x, it.y, it.z, 0, true);
+      rsMetaMap.delete(`${it.x},${it.y},${it.z}`);
       if (typeof popUnsupportedAttachedBlocks === 'function') popUnsupportedAttachedBlocks(it.x, it.y, it.z, true, movingKeys);
     }
   }
   for (const it of list) {
     if (it.breakOnPush) continue;
     const tx = it.x + dx, ty = it.y + dy, tz = it.z + dz;
-    rsMetaMap.set(`${tx},${ty},${tz}`, it.savedMeta);
-    setBlockNumRaw(tx, ty, tz, it.num, true);
+    const oldLk = dimBlockKey(it.x, it.y, it.z), newLk = dimBlockKey(tx, ty, tz);
+    if (lightSources.has(oldLk)) {
+      const lvMove = lightSources.get(oldLk);
+      lightSources.delete(oldLk);
+      lightSources.set(newLk, lvMove);
+    }
+    const movedMeta = { ...it.savedMeta };
+    // Java版準拠：ピストンで移動したオブザーバーは移動完了時に1RSティックパルスを発火（フライングマシン対応）
+    let placedMoveNum = it.num;
+    if (it.num === 61 || it.num === 62) {
+      placedMoveNum = 61;
+      movedMeta.pendingPulse = 1;
+      movedMeta.timer = 0;
+    }
+    rsMetaMap.set(`${tx},${ty},${tz}`, movedMeta);
+    setBlockNumRaw(tx, ty, tz, placedMoveNum, true);
     // Java版準拠：押し出し先または上面にいるプレイヤー・モブを押し出し（スライムブロックなら大きく跳ね上げ！）
     const pNear = (Math.floor(player.x) === tx && Math.floor(player.z) === tz && (Math.floor(player.y) === ty || Math.floor(player.y) === ty + 1));
     if (pNear) {
@@ -14403,35 +14497,53 @@ function actuatePiston(x, y, z, bNum, wantExtend) {
     const fx = x + dx, fy = y + dy, fz = z + dz;
     if (fy < 1 || fy >= WORLD_HEIGHT - 1) return;
     const frontNum = getBlockNum(fx, fy, fz);
+    let didPushBlock = false;
     if (frontNum !== 0 && !isWaterNum(frontNum) && !isLavaNum(frontNum)) {
       const pushList = collectPistonStructure(fx, fy, fz, dx, dy, dz, x, y, z);
       if (!pushList) return;
+      didPushBlock = pushList.some(it => !it.breakOnPush);
       movePistonBlocks(pushList, dx, dy, dz);
     }
     const hm = getMeta(fx, fy, fz); hm.dir = meta.dir; hm.sticky = (bNum === 59);
     setBlockNumRaw(fx, fy, fz, 60, true);
     meta.extended = true;
+    meta.pushedOnExtend = didPushBlock;
     meta.extendTick = rsTickCount;
     dirtyChunks.add(chunkKey(worldToChunkCoord(x), worldToChunkCoord(z)));
     playSound('stone');
   } else if (!wantExtend && meta.extended) {
     const fx = x + dx, fy = y + dy, fz = z + dz;
     if (getBlockNum(fx, fy, fz) === 60) setBlockNumRaw(fx, fy, fz, 0, true);
-    // Java版準拠：粘着ピストンへの1RSティックパルスはブロックを吐き出して引き戻さない (Block Spitting)
-    const isOneTickSpit = (bNum === 59 && meta.extendTick !== undefined && (rsTickCount - meta.extendTick) <= 1);
+    // Java版完全準拠：粘着ピストンがブロックを押し出した直後の1RSティックパルスのみ吐き出し(Block Spitting)、
+    // 次の1RSティックパルス（空押し出し後）では2マス先のブロックを引き戻す（1ピストンT-フリップフロップ対応）
+    const isOneTickSpit = (bNum === 59 && !!meta.pushedOnExtend && meta.extendTick !== undefined && (rsTickCount - meta.extendTick) <= 1);
     if (bNum === 59 && !isOneTickSpit) {
       const pullX = x + dx * 2, pullY = y + dy * 2, pullZ = z + dz * 2;
       const pullNum = getBlockNum(pullX, pullY, pullZ);
       const pullId = NUM_TO_ID[pullNum];
       const isNonSticky = !!(pullId && (PISTON_BREAK_IDS.has(pullId) || isShulkerId(pullId) || PISTON_NON_STICKY_IDS.has(pullId) || pullId.endsWith('_glazed_terracotta')));
-      if (pullNum !== 0 && !isWaterNum(pullNum) && !isLavaNum(pullNum) && !isPistonImmovableNum(pullNum) && !NON_SOLID_RS_NUMS.has(pullNum) && !isNonSticky) {
+      if (pullNum !== 0 && !isWaterNum(pullNum) && !isLavaNum(pullNum) && !isPistonImmovableNum(pullNum) && !NON_SOLID_RS_NUMS.has(pullNum) && pullNum !== BLOCK_NUM.torch && pullNum !== BLOCK_NUM.soul_torch && !isNonSticky) {
         if (!((pullNum === 58 || pullNum === 59) && getMeta(pullX, pullY, pullZ).extended)) {
           if (isSlimeOrHoneyNum(pullNum)) {
             const pullList = collectPistonStructure(pullX, pullY, pullZ, -dx, -dy, -dz, x, y, z);
             if (pullList) movePistonBlocks(pullList, -dx, -dy, -dz);
           } else {
-            rsMetaMap.set(`${fx},${fy},${fz}`, { ...getMeta(pullX, pullY, pullZ) });
-            setBlockNumRaw(fx, fy, fz, pullNum, true);
+            const oldLkP = dimBlockKey(pullX, pullY, pullZ), newLkP = dimBlockKey(fx, fy, fz);
+            if (lightSources.has(oldLkP)) {
+              const lvP = lightSources.get(oldLkP);
+              lightSources.delete(oldLkP);
+              lightSources.set(newLkP, lvP);
+            }
+            const pulledMeta = { ...getMeta(pullX, pullY, pullZ) };
+            let placedPullNum = pullNum;
+            if (pullNum === 61 || pullNum === 62) {
+              placedPullNum = 61;
+              pulledMeta.pendingPulse = 1;
+              pulledMeta.timer = 0;
+            }
+            rsMetaMap.delete(`${pullX},${pullY},${pullZ}`);
+            rsMetaMap.set(`${fx},${fy},${fz}`, pulledMeta);
+            setBlockNumRaw(fx, fy, fz, placedPullNum, true);
             setBlockNumRaw(pullX, pullY, pullZ, 0, true);
             if (typeof popUnsupportedAttachedBlocks === 'function') popUnsupportedAttachedBlocks(pullX, pullY, pullZ, true);
           }
@@ -14464,15 +14576,33 @@ function readComparatorContainerLevel(bx, by, bz) {
     }
   }
   if (bId && bId.endsWith('copper_bulb')) return getMeta(bx, by, bz).lit ? 15 : 0;
-  if (bId === 'jukebox') return getMeta(bx, by, bz).playing ? 15 : 0;
-  if (bId === 'respawn_anchor') return 15;
-  if (bId === 'cauldron') return 3;
-  if (bId === 'composter') return 7;
-  if (bId === 'cake') return 14;
+  if (bId === 'jukebox') {
+    const disc = getMeta(bx, by, bz).discId;
+    if (!disc) return 0;
+    let h = 0; for (let i = 0; i < disc.length; i++) h = (h * 31 + disc.charCodeAt(i)) % 15;
+    return 1 + h;
+  }
+  if (bId === 'respawn_anchor') {
+    const ch = Math.max(0, Math.min(4, getMeta(bx, by, bz).charges || 0));
+    return [0, 3, 7, 11, 15][ch];
+  }
+  if (bId === 'cauldron') return Math.max(0, Math.min(3, getMeta(bx, by, bz).waterLevel !== undefined ? getMeta(bx, by, bz).waterLevel : 3));
+  if (bId === 'composter') return Math.max(0, Math.min(8, getMeta(bx, by, bz).compostLevel || 0));
+  if (bId === 'cake') return Math.max(0, 14 - (getMeta(bx, by, bz).bites || 0) * 2);
+  if (bId === 'crafter') {
+    const arr = chestStorageMap.get(k);
+    const meta = getMeta(bx, by, bz);
+    const disabled = Array.isArray(meta.disabledSlots) ? meta.disabledSlots : [];
+    let occ = 0;
+    for (let i = 0; i < 9; i++) {
+      if ((arr && arr[i] && arr[i].id) || disabled[i]) occ++;
+    }
+    return occ;
+  }
   if (bId === 'end_portal_frame_eye') return 15;
   if (bId === 'lectern') return 15;
-  if (bId === 'chiseled_bookshelf') return 6;
-  if (bId === 'beehive' || bId === 'bee_nest') return 5;
+  if (bId === 'chiseled_bookshelf') return Math.max(0, Math.min(6, getMeta(bx, by, bz).books !== undefined ? getMeta(bx, by, bz).books : 6));
+  if (bId === 'beehive' || bId === 'bee_nest') return Math.max(0, Math.min(5, getMeta(bx, by, bz).honey !== undefined ? getMeta(bx, by, bz).honey : 5));
   if (bId === 'target') return (getMeta(bx, by, bz).timer > 0) ? (getMeta(bx, by, bz).targetPower || 15) : 0;
   if (bId === 'sculk_sensor' || bId === 'calibrated_sculk_sensor') return (getMeta(bx, by, bz).timer > 0) ? (getMeta(bx, by, bz).sculkPower || 8) : 0;
   return 0;
@@ -14482,7 +14612,7 @@ function isTransparentDiodeBlock(n) {
   if (n === 0) return false;
   if (n === BLOCK_NUM.glass || n === BLOCK_NUM.glowstone || isSlabNum(n)) return true;
   const id = NUM_TO_ID[n];
-  return !!(id && (id.includes('glass') || id.includes('slab') || id === 'sea_lantern'));
+  return !!(id && (id.includes('glass') || id.includes('slab') || id === 'sea_lantern' || id === 'hopper'));
 }
 
 function stepRedstoneSimulation() {
@@ -14491,21 +14621,29 @@ function stepRedstoneSimulation() {
   const pxC = Math.floor(player.x), pzC = Math.floor(player.z), scanR = gameConfig.perfMode ? 14 : 18;
   const minY = Math.max(1, Math.floor(player.y) - 8), maxY = Math.min(WORLD_HEIGHT - 2, Math.floor(player.y) + 8);
 
-  // Java版準拠：強動力(strongPower) / 弱動力(weakPower) / 直接出力(directPower) を厳密に分離
-  const directPower = new Map();
-  const strongPower = new Map();
-  const weakPower   = new Map();
+  // Java版準拠：強動力(strongPower) / 弱動力(weakPower) / 直接出力(directPower) / ダイオード前方注入(frontDiodePower) を厳密に分離
+  const directPower     = new Map();
+  const frontDiodePower = new Map();
+  const strongPower     = new Map();
+  const weakPower       = new Map();
   const wires = [], devices = [];
 
   const setMax = (map, k, v) => { if (v > (map.get(k) || 0)) map.set(k, v); };
+  const isRsConductorAt = (bx, by, bz) => {
+    const bn = getBlockNum(bx, by, bz);
+    if (bn === 61 || bn === 62) return false; // Java版：オブザーバーはレッドストーン非導通
+    if (BLOCK_NUM.slime_block && bn === BLOCK_NUM.slime_block) return true; // Java版：スライムブロックは導通（ハチミツブロックは非導通）
+    return isOpaqueFullBlockAt(bx, by, bz);
+  };
   const addStrongSolid = (bx, by, bz, lv) => {
-    if (lv > 0 && isOpaqueFullBlockAt(bx, by, bz)) setMax(strongPower, `${bx},${by},${bz}`, lv);
+    if (lv > 0 && isRsConductorAt(bx, by, bz)) setMax(strongPower, `${bx},${by},${bz}`, lv);
   };
   const addWeakSolid = (bx, by, bz, lv) => {
-    if (lv > 0 && isOpaqueFullBlockAt(bx, by, bz)) setMax(weakPower, `${bx},${by},${bz}`, lv);
+    if (lv > 0 && isRsConductorAt(bx, by, bz)) setMax(weakPower, `${bx},${by},${bz}`, lv);
   };
 
   const poweredRails = [];
+  const activatorRails = [];
   for (let y = minY; y <= maxY; y++) for (let z = pzC - scanR; z <= pzC + scanR; z++) for (let x = pxC - scanR; x <= pxC + scanR; x++) {
     const num = getBlockNum(x, y, z);
     if (num === 0) continue;
@@ -14513,7 +14651,9 @@ function stepRedstoneSimulation() {
     if (DOOR_NUMS.has(num) || TRAPDOOR_NUMS.has(num) || FENCE_GATE_NUMS.has(num)) { devices.push([x, y, z, num]); continue; }
     if (BLOCK_NUM.hopper && num === BLOCK_NUM.hopper) { devices.push([x, y, z, num]); continue; }
     if (BLOCK_NUM.dropper && num === BLOCK_NUM.dropper) { devices.push([x, y, z, num]); continue; }
+    if (BLOCK_NUM.crafter && num === BLOCK_NUM.crafter) { devices.push([x, y, z, num]); continue; }
     if (BLOCK_NUM.powered_rail && num === BLOCK_NUM.powered_rail) { poweredRails.push([x, y, z]); continue; }
+    if (BLOCK_NUM.activator_rail && num === BLOCK_NUM.activator_rail) { activatorRails.push([x, y, z]); continue; }
     if (BLOCK_NUM.detector_rail && num === BLOCK_NUM.detector_rail) {
       const k = `${x},${y},${z}`;
       const onRail = (Math.floor(player.x) === x && Math.floor(player.y + 0.1) === y && Math.floor(player.z) === z) ||
@@ -14566,16 +14706,31 @@ function stepRedstoneSimulation() {
       continue;
     }
     if (WOOD_PLATE_NUMS.has(num)) {
-      const k = `${x},${y},${z}`;
-      const meta = getMeta(x, y, z);
-      const stepped = (Math.floor(player.x) === x && Math.floor(player.y + 0.1) === y && Math.floor(player.z) === z) ||
-                      mobs.some(m => Math.floor(m.x) === x && Math.floor(m.y + 0.1) === y && Math.floor(m.z) === z) ||
-                      (typeof droppedItems !== 'undefined' && droppedItems.some(d => d.mesh && Math.floor(d.mesh.position.x) === x && Math.floor(d.mesh.position.y) === y && Math.floor(d.mesh.position.z) === z));
-      if (!!meta.pressed !== stepped) {
-        meta.pressed = stepped;
+      const k = `${x},${y},${z}`, meta = getMeta(x, y, z), pId = NUM_TO_ID[num] || '';
+      const isGoldW = (pId === 'light_weighted_pressure_plate');
+      const isIronW = (pId === 'heavy_weighted_pressure_plate');
+      const isBlackstoneP = (pId === 'polished_blackstone_pressure_plate');
+      let entCount = 0;
+      if (Math.floor(player.x) === x && Math.floor(player.y + 0.1) === y && Math.floor(player.z) === z) entCount++;
+      for (const m of mobs) if (Math.floor(m.x) === x && Math.floor(m.y + 0.1) === y && Math.floor(m.z) === z) entCount++;
+      if (!isBlackstoneP && typeof droppedItems !== 'undefined') {
+        for (const d of droppedItems) if (d.mesh && Math.floor(d.mesh.position.x) === x && Math.floor(d.mesh.position.y) === y && Math.floor(d.mesh.position.z) === z) entCount++;
+      }
+      let sig = 0;
+      if (entCount > 0) {
+        sig = isGoldW ? Math.min(15, entCount) : (isIronW ? Math.min(15, Math.ceil(entCount / 10)) : 15);
+        meta.plateHold = (isGoldW || isIronW) ? 5 : 10;
+        meta.plateSig = sig;
+      } else if ((meta.plateHold || 0) > 0) {
+        meta.plateHold--;
+        sig = meta.plateHold > 0 ? (meta.plateSig || 15) : 0;
+      }
+      const isPressed = sig > 0;
+      if (!!meta.pressed !== isPressed) {
+        meta.pressed = isPressed;
         dirtyChunks.add(chunkKey(worldToChunkCoord(x), worldToChunkCoord(z)));
       }
-      if (stepped) { setMax(directPower, k, 15); addStrongSolid(x, y - 1, z, 15); }
+      if (sig > 0) { setMax(directPower, k, sig); addStrongSolid(x, y - 1, z, sig); }
       continue;
     }
     if (WOOD_BUTTON_NUMS.has(num)) {
@@ -14629,18 +14784,26 @@ function stepRedstoneSimulation() {
     if (num < 23 || num >= 66) continue;
     const k = `${x},${y},${z}`;
     if (num === 50 || num === 51) {
-      // 感圧板：踏まれたら直下ブロックを強動力15＋自身直接出力15
+      // 石の感圧板：プレイヤー/モブ限定（ドロップアイテム無視）、離れてから10RSティック(1.0秒)保持
+      const meta = getMeta(x, y, z);
       const stepped = (Math.floor(player.x) === x && Math.floor(player.y + 0.1) === y && Math.floor(player.z) === z) || mobs.some(m => Math.floor(m.x) === x && Math.floor(m.y + 0.1) === y && Math.floor(m.z) === z);
-      if (num !== (stepped ? 51 : 50)) setBlockNumRaw(x, y, z, stepped ? 51 : 50, true);
-      if (stepped) { setMax(directPower, k, 15); addStrongSolid(x, y - 1, z, 15); }
+      if (stepped) meta.plateHold = 10;
+      else if ((meta.plateHold || 0) > 0) meta.plateHold--;
+      const active = stepped || (meta.plateHold || 0) > 0;
+      if (num !== (active ? 51 : 50)) setBlockNumRaw(x, y, z, active ? 51 : 50, true);
+      if (active) { setMax(directPower, k, 15); addStrongSolid(x, y - 1, z, 15); }
     } else if (num === 49) {
-      // 石のボタン：10RSティック(1.0秒)点灯・設置先ブロックを強動力15
-      const meta = getMeta(x, y, z); meta.timer = (meta.timer || 10) - 1;
-      if (meta.timer <= 0) setBlockNumRaw(x, y, z, 48, true);
-      else {
+      // 石のボタン：正確に10RSティック(1.0秒)点灯・設置先ブロックを強動力15
+      const meta = getMeta(x, y, z);
+      if (meta.timer === undefined) meta.timer = 10;
+      if (meta.timer > 0) {
         const bAtt = meta.attach || { dx: 0, dy: -1, dz: 0 };
         setMax(directPower, k, 15);
         addStrongSolid(x + bAtt.dx, y + bAtt.dy, z + bAtt.dz, 15);
+        meta.timer--;
+        if (meta.timer <= 0) setBlockNumRaw(x, y, z, 48, true);
+      } else {
+        setBlockNumRaw(x, y, z, 48, true);
       }
     } else if (num === 41) {
       // レッドストーンブロック：6方向へ直接出力15（固体ブロックを強動力化しないのがJava版仕様）
@@ -14656,45 +14819,58 @@ function stepRedstoneSimulation() {
       addStrongSolid(x, y + 1, z, 15);
       devices.push([x, y, z, num]);
     } else if (num === 63) {
-      // 日照センサー：Java版準拠の太陽高度に応じた0〜15の連続出力
-      const meta = getMeta(x, y, z);
-      const sky = getSkyLightAt(x, y, z);
-      if (sky > 0.25) {
+      // 日照センサー：Java版準拠（ネザー/エンドでは0出力、通常は太陽高度・天候で減衰、夜間モードは暗所・夜間に最大15出力）
+      if (currentDimension === 'overworld') {
+        const meta = getMeta(x, y, z);
+        const sky = getSkyLightAt(x, y, z);
         const sunElev = Math.sin((worldTimeSeconds / FULL_DAY_SECONDS) * Math.PI * 2);
-        const dayLv = Math.max(0, Math.min(15, Math.round((sunElev + 0.15) * 14.5 * sky)));
+        const weatherAtten = (typeof currentWeather !== 'undefined' && currentWeather === 'thunder') ? 0.55 : ((typeof currentWeather !== 'undefined' && currentWeather === 'rain') ? 0.78 : 1.0);
+        const dayLv = sky > 0.05 ? Math.max(0, Math.min(15, Math.round((sunElev + 0.15) * 14.5 * sky * weatherAtten))) : 0;
         const outLv = meta.inverted ? Math.max(0, Math.min(15, 15 - dayLv)) : dayLv;
         if (outLv > 0) setMax(directPower, k, outLv);
       }
     } else if (num === 61 || num === 62) {
-      // オブザーバー（6方向対応）：前面ブロック/状態変化を検知 → 1RSティック後に背面へ1RSティックの強動力15パルス
+      // Java版完全準拠オブザーバー（6方向対応）：
+      // ・前面のブロックID/ダスト信号強度/ブロック状態変化のみ検知（通常固体ブロックの通電変化は誤検知しない）
+      // ・検知から正確に1RSティック(2gt)遅延で1RSティック(2gt)の強動力15パルスを出力面(meta.dir)へ放出
       const meta = getMeta(x, y, z), [dx, dy, dz] = DIR6_VEC[meta.dir || 0] || DIR6_VEC[0];
       const fx = x - dx, fy = y - dy, fz = z - dz;
       const faceNum = getBlockNum(fx, fy, fz);
-      const facePow = rsPowerMap.get(`${fx},${fy},${fz}`) || 0;
+      const facePow = (faceNum === 42 || faceNum === 43) ? (redstoneWirePowerMap.get(`${currentDimension}:${fx},${fy},${fz}`) || 0) : 0;
       const fMeta = rsMetaMap.get(`${fx},${fy},${fz}`);
-      const faceExtra = fMeta ? ((fMeta.open ? 1 : 0) + (fMeta.lit ? 2 : 0) + (fMeta.extended ? 4 : 0)) : 0;
-      const obsSig = faceNum * 256 + facePow * 8 + faceExtra;
-      if (meta.lastObsSig !== undefined && meta.lastObsSig !== obsSig && !meta.pendingPulse && num === 61) {
-        meta.pendingPulse = 1;
-      }
-      meta.lastObsSig = obsSig;
+      const faceExtra = fMeta ? (
+        `${fMeta.open?1:0},${fMeta.lit?1:0},${fMeta.extended?1:0},${fMeta.sub?1:0},${fMeta.inverted?1:0},` +
+        `${fMeta.dot?1:0},${fMeta.triggered?1:0},${fMeta.powered?1:0},${fMeta.pressed?1:0},${fMeta.locked?1:0},` +
+        `${fMeta.delay||1},${fMeta.note||0},${fMeta.playTick||0},${fMeta.waterLevel??''},${fMeta.compostLevel||0},` +
+        `${fMeta.bites||0},${fMeta.age||0},${fMeta.charges||0},${fMeta.discId||''},${(fMeta.timer||0)>0?1:0}`
+      ) : '';
+      const obsSig = `${faceNum}:${facePow}:${faceExtra}`;
       if (num === 62) {
-        setMax(directPower, `${x + dx},${y + dy},${z + dz}`, 15);
-        addStrongSolid(x + dx, y + dy, z + dz, 15);
+        // 出力パルス終了（1RSティック出力済み → 消灯へ戻す）
+        meta.lastObsSig = obsSig;
         meta.timer = (meta.timer || 1) - 1;
         if (meta.timer <= 0) setBlockNumRaw(x, y, z, 61, true);
       } else if (meta.pendingPulse > 0) {
+        // 1RSティック遅延完了 → このティックから即座に強動力15パルスを出力！
         meta.pendingPulse--;
+        meta.lastObsSig = obsSig;
         if (meta.pendingPulse <= 0) {
           setBlockNumRaw(x, y, z, 62, true);
           meta.timer = 1;
+          setMax(frontDiodePower, `${x + dx},${y + dy},${z + dz}`, 15);
+          addStrongSolid(x + dx, y + dy, z + dz, 15);
         }
+      } else {
+        if (meta.lastObsSig !== undefined && meta.lastObsSig !== obsSig) {
+          meta.pendingPulse = 1;
+        }
+        meta.lastObsSig = obsSig;
       }
     } else if (num === 53 || num === 55) {
-      // リピーターON / コンパレーターON：前方1マスのみに直接出力＋不透過ブロックなら強動力化
+      // リピーターON / コンパレーターON：前方1マスのみに直接注入＋不透過ブロックなら強動力化（空気・ガラス経由の横漏れ防止）
       const meta = getMeta(x, y, z), [dx, dz] = DIR_VEC[meta.dir || 0];
       const outLv = num === 53 ? 15 : (meta.outLv || 15);
-      setMax(directPower, `${x + dx},${y},${z + dz}`, outLv);
+      setMax(frontDiodePower, `${x + dx},${y},${z + dz}`, outLv);
       addStrongSolid(x + dx, y, z + dz, outLv);
       devices.push([x, y, z, num]);
     } else if (num === 42 || num === 43) {
@@ -14719,7 +14895,7 @@ function stepRedstoneSimulation() {
   const wirePower = new Map();
   wires.forEach(([x, y, z]) => {
     const k = `${x},${y},${z}`;
-    let maxIn = directPower.get(k) || 0;
+    let maxIn = Math.max(directPower.get(k) || 0, frontDiodePower.get(k) || 0);
     for (const [dx, dy, dz] of [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]) {
       const nb = getBlockNum(x + dx, y + dy, z + dz);
       // リピーター/コンパレーター/オブザーバーは前方の directPower 経由でのみ供給、トーチは真下のダストを光らせない
@@ -14808,16 +14984,49 @@ function stepRedstoneSimulation() {
     const bk = `${bx},${by},${bz}`;
     return Math.max(directPower.get(bk) || 0, strongPower.get(bk) || 0, weakPower.get(bk) || 0);
   };
+  // Java版準拠：指定ブロック(nx,ny,nz)が前方出力ダイオード(リピーター/コンパレーター/オブザーバー)として(tx,ty,tz)へ直接出力しているレベル
+  const getDirectionalDiodeOutputTo = (nx, ny, nz, tx, ty, tz) => {
+    const nb = getBlockNum(nx, ny, nz);
+    if (nb === 53 || nb === 55) {
+      if (ny !== ty) return 0;
+      const sm = getMeta(nx, ny, nz);
+      const [sdx, sdz] = DIR_VEC[sm.dir || 0];
+      if (nx + sdx === tx && nz + sdz === tz) return nb === 53 ? 15 : (sm.outLv || 15);
+    } else if (nb === 62) {
+      const sm = getMeta(nx, ny, nz);
+      const [odx, ody, odz] = DIR6_VEC[sm.dir || 0] || DIR6_VEC[0];
+      if (nx + odx === tx && ny + ody === ty && nz + odz === tz) return 15;
+    }
+    return 0;
+  };
+  // Java版準拠：リピーター・コンパレーターの背面入力（直結ダイオード/オブザーバー＋通常動力）
+  const getDiodeRearPower = (x, y, z, dx, dz) => {
+    const bxR = x - dx, bzR = z - dz;
+    const dirLv = getDirectionalDiodeOutputTo(bxR, y, bzR, x, y, z);
+    if (dirLv > 0) return dirLv;
+    const rearNum = getBlockNum(bxR, y, bzR);
+    if (rearNum === 44) {
+      const tAtt = getMeta(bxR, y, bzR).attach || { dx: 0, dy: -1, dz: 0 };
+      if (bxR + tAtt.dx === x && y + tAtt.dy === y && bzR + tAtt.dz === z) return 0;
+    }
+    return getAnyPowerAt(bxR, y, bzR);
+  };
   const isDeviceDirectlyPowered = (x, y, z, ignoreDx = 99, ignoreDy = 99, ignoreDz = 99) => {
-    // 1) 自身が直接動力・強動力・弱動力を受けている（上にダスト、リピーター/コンパレーター/オブザーバー直結、レバー/ボタン直付け）
-    if (getAnyPowerAt(x, y, z) > 0) return true;
-    // 2) 隣接6マスからの動力（直接出力コンポーネント または 強動力化された不透過ブロックのみ！弱動力ブロックは隣接機器を駆動しない）
+    const selfK = `${x},${y},${z}`;
+    const hasIgnoreFace = (ignoreDx !== 99 || ignoreDy !== 99 || ignoreDz !== 99);
+    // 1) 自身が強動力・弱動力を受けている（上にダスト、レバー/ボタン直付け、または無視面以外からのdirectPower）
+    if ((strongPower.get(selfK) || 0) > 0 || (weakPower.get(selfK) || 0) > 0) return true;
+    if (!hasIgnoreFace && ((directPower.get(selfK) || 0) > 0 || (frontDiodePower.get(selfK) || 0) > 0)) return true;
+    // 2) 隣接6マスからの動力（直接出力コンポーネント・向いているダイオード/オブザーバー・強動力不透過ブロックのみ！弱動力ブロックは隣接機器を駆動しない）
     for (const [dx, dy, dz] of [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]) {
       if (dx === ignoreDx && dy === ignoreDy && dz === ignoreDz) continue;
       const nx = x + dx, ny = y + dy, nz = z + dz;
       const nb = getBlockNum(nx, ny, nz);
-      // リピーター・コンパレーター・オブザーバーは前方1マスの directPower/strongPower 経由のみ
-      if (nb === 53 || nb === 55 || nb === 62) continue;
+      // リピーター・コンパレーター・オブザーバーは出力側がこちらを向いている時のみ駆動（ピストン前面からの自爆駆動も防止）
+      if (nb === 53 || nb === 55 || nb === 62) {
+        if (getDirectionalDiodeOutputTo(nx, ny, nz, x, y, z) > 0) return true;
+        continue;
+      }
       if (nb === 44) {
         const tAtt = getMeta(nx, ny, nz).attach || { dx: 0, dy: -1, dz: 0 };
         if (dx === -tAtt.dx && dy === -tAtt.dy && dz === -tAtt.dz) continue; // トーチは設置先ブロックを駆動しない
@@ -14859,8 +15068,8 @@ function stepRedstoneSimulation() {
         meta.toggles.push(rsTickCount);
         meta.toggles = meta.toggles.filter(t => (rsTickCount - t) <= 30);
         if (meta.toggles.length >= 8) {
-          // 60ゲームティック(30RSティック)内に8回切り替わったら焼き切れ！
-          meta.burnout = 80;
+          // 60ゲームティック(30RSティック)内に8回切り替わったら焼き切れ（30RSティック=60gtで自動復帰）
+          meta.burnout = 30;
           meta.toggles = [];
           setBlockNumRaw(x, y, z, 45, true);
           playSound('fuse');
@@ -14891,27 +15100,44 @@ function stepRedstoneSimulation() {
       }
       if (locked) return; // ロック中は現在の出力状態を保持
 
-      const rearPow = getAnyPowerAt(x - dx, y, z - dz) > 0;
+      const rearPow = getDiodeRearPower(x, y, z, dx, dz) > 0;
       const delay = Math.max(1, Math.min(4, meta.delay || 1));
-      if (!Array.isArray(meta.delayLine)) meta.delayLine = [];
-      // 立ち上がり時はパルスを最低delayティック延長するJava版仕様
-      if (rearPow) {
-        meta.pulseHold = Math.max(meta.pulseHold || 0, delay);
+      const isOnNow = (num === 53);
+      // Java版完全準拠：立ち上がり/立ち下がりともに正確にdelay RSティック遅延＋短い入力パルスはdelayティックへ延長
+      if (meta.schedTarget === undefined) { meta.schedTarget = isOnNow ? 1 : 0; meta.schedTimer = 0; }
+      if (meta.schedTimer > 0) {
+        // Java版準拠：消灯予約中に背面入力が復帰した場合は消灯をキャンセルしてON維持
+        if (isOnNow && meta.schedTarget === 0 && rearPow) {
+          meta.schedTarget = 1;
+          meta.schedTimer = 0;
+        } else {
+          meta.schedTimer--;
+          if (meta.schedTimer <= 0) {
+            const nextOn = (meta.schedTarget === 1);
+            if (isOnNow !== nextOn) setBlockNumRaw(x, y, z, nextOn ? 53 : 52, true);
+            // 点灯直後に入力が既に切れていた場合は、delayティック後に消灯を予約（パルス延長）
+            if (nextOn && !rearPow) {
+              meta.schedTarget = 0;
+              meta.schedTimer = delay;
+            }
+          }
+        }
+      } else {
+        if (rearPow && !isOnNow) {
+          meta.schedTarget = 1;
+          meta.schedTimer = delay;
+        } else if (!rearPow && isOnNow) {
+          meta.schedTarget = 0;
+          meta.schedTimer = delay;
+        }
       }
-      const nextIn = (rearPow || (meta.pulseHold || 0) > 0) ? 1 : 0;
-      if ((meta.pulseHold || 0) > 0 && !rearPow) meta.pulseHold--;
-      meta.delayLine.push(nextIn);
-      while (meta.delayLine.length > delay) meta.delayLine.shift();
-      const outBit = meta.delayLine.length >= delay ? meta.delayLine[0] : (num === 53 ? 1 : 0);
-      const want = outBit ? 53 : 52;
-      if (num !== want) setBlockNumRaw(x, y, z, want, true);
       return;
     }
 
     // 3) コンパレーター（1ブロック越しコンテナ読取・側面はダスト/リピーター/コンパレーター/RSブロック限定）
     if (num === 54 || num === 55) {
       const [dx, dz] = DIR_VEC[meta.dir || 0], bxR = x - dx, bzR = z - dz;
-      let rearLv = getAnyPowerAt(bxR, y, bzR);
+      let rearLv = getDiodeRearPower(x, y, z, dx, dz);
       let contLv = readComparatorContainerLevel(bxR, y, bzR);
       if (contLv === 0 && isOpaqueFullBlockAt(bxR, y, bzR)) {
         // Java版準拠：不透過フルブロックを1枚挟んだ背後のコンテナも読み取る
@@ -14920,20 +15146,27 @@ function stepRedstoneSimulation() {
       if (contLv > rearLv) rearLv = contLv;
 
       let sLv = 0;
+      // Java版準拠：コンパレーター側面入力はダスト(42/43)・リピーター(53)・コンパレーター(55)・RSブロック(41)が有効
       for (const [sx, sz] of [[-dz, dx], [dz, -dx]]) {
         const sn = getBlockNum(x + sx, y, z + sz);
-        if (sn === 42 || sn === 43 || sn === 41) {
+        if (sn === 41) {
+          sLv = 15;
+        } else if (sn === 42 || sn === 43) {
           sLv = Math.max(sLv, directPower.get(`${x + sx},${y},${z + sz}`) || 0);
         } else if (sn === 53 || sn === 55) {
           const sm = getMeta(x + sx, y, z + sz);
           const [sdx, sdz] = DIR_VEC[sm.dir || 0];
           if (x + sx + sdx === x && z + sz + sdz === z) {
-            sLv = Math.max(sLv, sn === 53 ? 15 : (sm.outLv || 15));
+            sLv = Math.max(sLv, sn === 53 ? 15 : (sm.outLv || 0));
           }
         }
       }
-      meta.outLv = meta.sub ? Math.max(0, rearLv - sLv) : (rearLv >= sLv ? rearLv : 0);
-      const want = meta.outLv > 0 ? 55 : 54;
+      const nextOut = meta.sub ? Math.max(0, rearLv - sLv) : (rearLv >= sLv ? rearLv : 0);
+      // Java版準拠：1RSティック(2gt)遅延で出力レベルを反映（減算クロック・フェーダークロック動作）
+      const applyLv = (meta.pendingOutLv !== undefined) ? meta.pendingOutLv : nextOut;
+      meta.pendingOutLv = nextOut;
+      meta.outLv = applyLv;
+      const want = applyLv > 0 ? 55 : 54;
       if (num !== want) setBlockNumRaw(x, y, z, want, true);
       return;
     }
@@ -14975,6 +15208,7 @@ function stepRedstoneSimulation() {
       igniteTNTBlock(x, y, z);
     } else if (num === 64) {
       if (isPow && !meta.prevPowered && getBlockNum(x, y + 1, z) === 0) {
+        meta.playTick = (meta.playTick || 0) + 1;
         playNoteSound(meta.note || 0, getBlock(x, y - 1, z));
         spawnFireParticle(x + 0.5, y + 1.1, z + 0.5);
       }
@@ -14991,7 +15225,11 @@ function stepRedstoneSimulation() {
         }
       }
     } else if (NUM_TO_ID[num] && (NUM_TO_ID[num] === 'copper_bulb' || NUM_TO_ID[num].endsWith('_copper_bulb'))) {
-      // Java 1.21.4準拠：銅の電球 Tフリップフロップ（動力立ち上がりで点灯/消灯を反転し、錆度別の光レベル15/12/8/4を発光）
+      // Java 1.21.4準拠：銅の電球 Tフリップフロップ（動力立ち上がりで点灯/消灯を反転、powered状態もオブザーバー検知用に保持）
+      if (!!meta.powered !== isPow) {
+        meta.powered = isPow;
+        dirtyChunks.add(chunkKey(worldToChunkCoord(x), worldToChunkCoord(z)));
+      }
       if (isPow && !meta.prevPowered) {
         meta.lit = !meta.lit;
         const bId = NUM_TO_ID[num];
@@ -15008,69 +15246,284 @@ function stepRedstoneSimulation() {
       }
       meta.prevPowered = isPow;
     } else if (num === 65) {
-      // ディスペンサー（6方向対応）
+      // ディスペンサー（Java版準拠：インベントリからランダムスロット選択・矢/TNT/水溶岩バケツ/火打石/通常排出）
       if (isPow && !meta.prevPowered) {
         const [dx, dy, dz] = DIR6_VEC[meta.dir || 0] || DIR6_VEC[0];
-        const spX = dx + (Math.random() - 0.5) * 0.08, spY = dy + 0.08 + (Math.random() - 0.5) * 0.05, spZ = dz + (Math.random() - 0.5) * 0.08;
-        shootArrow(x + 0.5 + dx * 0.7, y + 0.5 + dy * 0.7, z + 0.5 + dz * 0.7, spX, spY, spZ, false, 0.75, null);
+        const fx = x + dx, fy = y + dy, fz = z + dz;
+        const srcArr = chestStorageMap.get(k);
+        const nonEmpty = srcArr ? srcArr.map((it, idx) => (it && it.id && it.count > 0) ? idx : -1).filter(idx => idx >= 0) : [];
+        if (nonEmpty.length === 0) {
+          playSound('stone'); // 空クリック
+        } else {
+          const pickIdx = nonEmpty[Math.floor(Math.random() * nonEmpty.length)];
+          const it = srcArr[pickIdx];
+          const spX = dx + (Math.random() - 0.5) * 0.08, spY = dy + 0.08 + (Math.random() - 0.5) * 0.05, spZ = dz + (Math.random() - 0.5) * 0.08;
+          let consume = true;
+          if (it.id === 'arrow' || it.id === 'spectral_arrow') {
+            shootArrow(x + 0.5 + dx * 0.7, y + 0.5 + dy * 0.7, z + 0.5 + dz * 0.7, spX, spY, spZ, false, 0.78, null);
+          } else if (it.id === 'snowball' || it.id === 'egg') {
+            shootArrow(x + 0.5 + dx * 0.7, y + 0.5 + dy * 0.7, z + 0.5 + dz * 0.7, spX, spY, spZ, false, 0.72, { id: it.id });
+          } else if (it.id === 'tnt') {
+            if (getBlockNum(fx, fy, fz) === 0) { setBlock(fx, fy, fz, 'tnt'); igniteTNTBlock(fx, fy, fz); }
+            else consume = false;
+          } else if (it.id === 'water_bucket' || it.id === 'lava_bucket') {
+            const fNum = getBlockNum(fx, fy, fz);
+            if (fNum === 0 || isWaterNum(fNum) || isLavaNum(fNum)) {
+              setBlock(fx, fy, fz, it.id === 'water_bucket' ? 'water' : 'lava');
+              srcArr[pickIdx] = { id: 'bucket', count: 1 };
+              consume = false;
+              playSound('water');
+            } else consume = false;
+          } else if (it.id === 'powder_snow_bucket') {
+            if (getBlockNum(fx, fy, fz) === 0 && BLOCK_NUM.powder_snow) {
+              setBlock(fx, fy, fz, 'powder_snow');
+              srcArr[pickIdx] = { id: 'bucket', count: 1 };
+              consume = false;
+              playSound('snow');
+            } else consume = false;
+          } else if (it.id === 'bucket') {
+            const fNum = getBlockNum(fx, fy, fz);
+            if (fNum === 14 || fNum === 70) {
+              setBlock(fx, fy, fz, null);
+              srcArr[pickIdx] = { id: fNum === 14 ? 'water_bucket' : 'lava_bucket', count: 1 };
+              consume = false;
+              playSound('water');
+            } else if (BLOCK_NUM.powder_snow && fNum === BLOCK_NUM.powder_snow) {
+              setBlock(fx, fy, fz, null);
+              srcArr[pickIdx] = { id: 'powder_snow_bucket', count: 1 };
+              consume = false;
+              playSound('snow');
+            } else consume = false;
+          } else if (it.id === 'flint_and_steel') {
+            const fNumFl = getBlockNum(fx, fy, fz);
+            const fIdFl = NUM_TO_ID[fNumFl] || '';
+            let usedFlint = false;
+            if (fNumFl === 23) { igniteTNTBlock(fx, fy, fz); usedFlint = true; }
+            else if (fIdFl === 'campfire' || fIdFl === 'soul_campfire' || (typeof CANDLE_NUMS !== 'undefined' && CANDLE_NUMS.has(fNumFl))) {
+              const fmFl = getMeta(fx, fy, fz);
+              if (!fmFl.lit) {
+                fmFl.lit = true;
+                lightSources.set(dimBlockKey(fx, fy, fz), fIdFl === 'campfire' ? 15 : (fIdFl === 'soul_campfire' ? 10 : 6));
+                dirtyChunks.add(chunkKey(worldToChunkCoord(fx), worldToChunkCoord(fz)));
+                usedFlint = true;
+              }
+            } else if (fNumFl === 0 && typeof placeFireAt === 'function') { placeFireAt(fx, fy, fz); usedFlint = true; }
+            if (usedFlint) {
+              playSound('fuse');
+              const maxDur = getMaxDurability('flint_and_steel') || 64;
+              it.durability = (typeof it.durability === 'number' ? it.durability : maxDur) - 1;
+              if (it.durability <= 0) { srcArr[pickIdx] = null; }
+            }
+            consume = false;
+          } else if (it.id === 'shears') {
+            let sheared = false;
+            for (const m of mobs) {
+              if (m.type === 'sheep' && !m.sheared && Math.hypot(m.x - (fx + 0.5), m.y - fy, m.z - (fz + 0.5)) < 1.35) {
+                m.sheared = true;
+                spawnDroppedItem(m.x, m.y + 0.6, m.z, 'white_wool', 1 + Math.floor(Math.random() * 3));
+                sheared = true;
+                break;
+              }
+            }
+            if (sheared) {
+              playSound('grass');
+              const maxDur = getMaxDurability('shears') || 238;
+              it.durability = (typeof it.durability === 'number' ? it.durability : maxDur) - 1;
+              if (it.durability <= 0) srcArr[pickIdx] = null;
+            }
+            consume = false;
+          } else if (it.id === 'firework_rocket') {
+            spawnFireParticle(x + 0.5 + dx * 0.9, y + 0.5 + dy * 0.9, z + 0.5 + dz * 0.9);
+            spawnFireParticle(x + 0.5 + dx * 1.4, y + 0.8 + dy * 1.2, z + 0.5 + dz * 1.4);
+            playSound('fuse');
+          } else if (it.id === 'fire_charge') {
+            if (getBlockNum(fx, fy, fz) === 23) igniteTNTBlock(fx, fy, fz);
+            else if (getBlockNum(fx, fy, fz) === 0 && typeof placeFireAt === 'function') placeFireAt(fx, fy, fz);
+            playSound('fuse');
+          } else if (it.id === 'bone_meal') {
+            const fId = getBlock(fx, fy, fz);
+            if (fId === 'wheat_crop') {
+              const fm = getMeta(fx, fy, fz);
+              fm.age = Math.min(7, (fm.age || 0) + 2 + Math.floor(Math.random() * 3));
+              dirtyChunks.add(chunkKey(worldToChunkCoord(fx), worldToChunkCoord(fz)));
+              playSound('grass');
+            } else if (fId && fId.endsWith('_sapling') && typeof growTreeAt === 'function') {
+              growTreeAt(fx, fy, fz, fId);
+              playSound('grass');
+            } else consume = false;
+          } else if (it.id && isShulkerId(it.id)) {
+            if (getBlockNum(fx, fy, fz) === 0) {
+              setBlock(fx, fy, fz, it.id);
+              chestStorageMap.set(`${fx},${fy},${fz}`, it.shulkerData ? cloneContainerArray(it.shulkerData) : new Array(STANDARD_CONTAINER_SLOTS).fill(null));
+              playSound('stone');
+            } else consume = false;
+          } else if (it.id && it.id.endsWith('_spawn_egg') && typeof spawnMob === 'function') {
+            const mType = it.id.replace('_spawn_egg', '');
+            spawnMob(mType, fx + 0.5, fy + 0.1, fz + 0.5);
+            playSound('stone');
+          } else {
+            spawnDroppedItem(x + 0.5 + dx * 0.75, y + 0.5 + dy * 0.75, z + 0.5 + dz * 0.75, it.id, 1, { x: dx * 3.4, y: dy * 3.4 + 1.2, z: dz * 3.4 });
+            playSound('stone');
+          }
+          if (consume) {
+            it.count--;
+            if (it.count <= 0) srcArr[pickIdx] = null;
+          }
+        }
       }
       meta.prevPowered = isPow;
     } else if (isDropper) {
-      // ドロッパー（6方向・QC対応：コンテナへ直接搬入または前方ドロップ）
+      // ドロッパー（Java版準拠：ランダムスロット選択・6方向・QC対応・かまど/コンテナ搬入または前方ドロップ）
       if (isPow && !meta.prevPowered) {
         const [dx, dy, dz] = DIR6_VEC[meta.dir || 0] || DIR6_VEC[0];
         const srcArr = chestStorageMap.get(k);
-        if (srcArr) {
-          const idx = srcArr.findIndex(it => it && it.id && it.count > 0);
-          if (idx >= 0) {
-            const it = srcArr[idx];
-            const tk = `${x + dx},${y + dy},${z + dz}`;
-            const dstId = getBlock(x + dx, y + dy, z + dz);
-            const isDstCont = (dstId === 'chest' || dstId === 'trapped_chest' || dstId === 'barrel' || dstId === 'hopper' || dstId === 'dropper' || dstId === 'dispenser' || isShulkerId(dstId));
-            let moved = false;
-            if (isDstCont) {
-              if (!chestStorageMap.has(tk)) chestStorageMap.set(tk, new Array(STANDARD_CONTAINER_SLOTS).fill(null));
+        const nonEmpty = srcArr ? srcArr.map((it, idx) => (it && it.id && it.count > 0) ? idx : -1).filter(idx => idx >= 0) : [];
+        if (nonEmpty.length > 0) {
+          const idx = nonEmpty[Math.floor(Math.random() * nonEmpty.length)];
+          const it = srcArr[idx];
+          const tx = x + dx, ty = y + dy, tz = z + dz;
+          const tk = `${tx},${ty},${tz}`;
+          const dstId = getBlock(tx, ty, tz);
+          const isDstCont = (dstId === 'chest' || dstId === 'trapped_chest' || dstId === 'barrel' || dstId === 'hopper' || dstId === 'dropper' || dstId === 'dispenser' || dstId === 'crafter' || isShulkerId(dstId));
+          const isDstFurnace = (dstId === 'furnace' || dstId === 'blast_furnace' || dstId === 'smoker');
+          let moved = false;
+          if (isDstFurnace) {
+            const fk = `${currentDimension}:${tk}`;
+            if (!furnaceStorageMap.has(fk)) furnaceStorageMap.set(fk, { input: null, fuel: null, output: null, burnTime: 0, maxBurn: 0, cookTime: 0 });
+            const fo = furnaceStorageMap.get(fk);
+            const slotKey = (dy === -1) ? 'input' : 'fuel';
+            const canInsertFuel = (slotKey !== 'fuel') || (ITEM_DEFS[it.id] && ITEM_DEFS[it.id].fuelValue > 0);
+            const maxS = getMaxStackSize(it.id);
+            if (canInsertFuel) {
+              if (!fo[slotKey]) { fo[slotKey] = { id: it.id, count: 1 }; moved = true; }
+              else if (fo[slotKey].id === it.id && fo[slotKey].count < maxS) { fo[slotKey].count++; moved = true; }
+            }
+          } else if (isDstCont) {
+            // Java版準拠：シュルカーボックス内へのシュルカーボックス搬入禁止＋クラフター無効スロット回避＆均等配分＋メタデータ保持
+            if (!(isShulkerId(dstId) && isShulkerId(it.id))) {
+              if (!chestStorageMap.has(tk)) chestStorageMap.set(tk, new Array(dstId === 'hopper' ? 5 : (dstId === 'crafter' ? 9 : STANDARD_CONTAINER_SLOTS)).fill(null));
               const dstArr = chestStorageMap.get(tk);
               const maxS = getMaxStackSize(it.id);
-              for (let j = 0; j < dstArr.length; j++) {
-                if (dstArr[j] && dstArr[j].id === it.id && dstArr[j].count < maxS) { dstArr[j].count++; moved = true; break; }
-              }
-              if (!moved) {
-                for (let j = 0; j < dstArr.length; j++) {
-                  if (!dstArr[j]) { dstArr[j] = { id: it.id, count: 1 }; moved = true; break; }
+              const hasMeta = !!(it.enchants || typeof it.durability === 'number' || it.shulkerData);
+              if (dstId === 'crafter') {
+                const dm = getMeta(tx, ty, tz);
+                const dis = Array.isArray(dm.disabledSlots) ? dm.disabledSlots : [];
+                let bestJ = -1, bestCnt = 999;
+                for (let j = 0; j < 9; j++) {
+                  if (dis[j]) continue;
+                  const curS = dstArr[j];
+                  if (!curS) { bestJ = j; bestCnt = 0; break; }
+                  if (!hasMeta && !curS.enchants && typeof curS.durability !== 'number' && !curS.shulkerData && curS.id === it.id && curS.count < maxS && curS.count < bestCnt) {
+                    bestJ = j; bestCnt = curS.count;
+                  }
+                }
+                if (bestJ >= 0) {
+                  if (!dstArr[bestJ]) dstArr[bestJ] = { ...it, count: 1 };
+                  else dstArr[bestJ].count++;
+                  moved = true;
+                }
+              } else {
+                if (!hasMeta) {
+                  for (let j = 0; j < dstArr.length; j++) {
+                    if (dstArr[j] && dstArr[j].id === it.id && !dstArr[j].enchants && typeof dstArr[j].durability !== 'number' && !dstArr[j].shulkerData && dstArr[j].count < maxS) {
+                      dstArr[j].count++; moved = true; break;
+                    }
+                  }
+                }
+                if (!moved) {
+                  for (let j = 0; j < dstArr.length; j++) {
+                    if (!dstArr[j]) { dstArr[j] = { ...it, count: 1 }; moved = true; break; }
+                  }
                 }
               }
-            } else {
-              spawnDroppedItem(x + 0.5 + dx * 0.75, y + 0.5 + dy * 0.75, z + 0.5 + dz * 0.75, it.id, 1, { x: dx * 3.2, y: dy * 3.2 + 1.2, z: dz * 3.2 });
-              moved = true;
             }
-            if (moved) {
-              it.count--;
-              if (it.count <= 0) srcArr[idx] = null;
-              playSound('stone');
-            }
+          } else {
+            spawnDroppedItem(x + 0.5 + dx * 0.75, y + 0.5 + dy * 0.75, z + 0.5 + dz * 0.75, it.id, 1, { x: dx * 3.2, y: dy * 3.2 + 1.2, z: dz * 3.2 }, 0.5, false, (it.shulkerData || it.enchants || typeof it.durability === 'number') ? { shulkerData: it.shulkerData, enchants: it.enchants, durability: it.durability } : null);
+            moved = true;
+          }
+          if (moved) {
+            it.count--;
+            if (it.count <= 0) srcArr[idx] = null;
+            playSound('stone');
           }
         }
       }
       meta.prevPowered = isPow;
     } else if (isHopper) {
-      // ホッパー（Java版準拠：RS通電でロック、非通電時は4RSティック毎に上から吸引＆下へ搬出）
+      // ホッパー（Java版1.21.4完全準拠：RS通電でロック、4RSティック周期、不透過ブロック貫通吸引禁止、かまど空バケツ回収、コンポスター投入、クラフター均等配分、メタデータ保持）
       meta.locked = isPow;
       if (!isPow && (rsTickCount % 4 === 0)) {
         if (!chestStorageMap.has(k)) chestStorageMap.set(k, new Array(5).fill(null));
         const hArr = chestStorageMap.get(k);
-        const addToArr = (arr, itemId) => {
+        const addItemObjToArr = (arr, srcObj, dstBlockId = '', dstMetaObj = null) => {
+          const itemId = typeof srcObj === 'string' ? srcObj : srcObj.id;
+          if (!itemId) return false;
+          if (isShulkerId(dstBlockId) && isShulkerId(itemId)) return false;
           const maxS = getMaxStackSize(itemId);
-          for (let j = 0; j < arr.length; j++) if (arr[j] && arr[j].id === itemId && arr[j].count < maxS) { arr[j].count++; return true; }
-          for (let j = 0; j < arr.length; j++) if (!arr[j]) { arr[j] = { id: itemId, count: 1 }; return true; }
+          const hasMeta = (typeof srcObj === 'object' && srcObj) ? !!(srcObj.enchants || typeof srcObj.durability === 'number' || srcObj.shulkerData) : false;
+          const makeOne = () => (typeof srcObj === 'object' && srcObj) ? { ...srcObj, count: 1 } : { id: itemId, count: 1 };
+          if (dstBlockId === 'crafter') {
+            const dis = (dstMetaObj && Array.isArray(dstMetaObj.disabledSlots)) ? dstMetaObj.disabledSlots : [];
+            let bestJ = -1, bestCnt = 999;
+            for (let j = 0; j < 9; j++) {
+              if (dis[j]) continue;
+              const curS = arr[j];
+              if (!curS) { bestJ = j; bestCnt = 0; break; }
+              if (!hasMeta && !curS.enchants && typeof curS.durability !== 'number' && !curS.shulkerData && curS.id === itemId && curS.count < maxS && curS.count < bestCnt) {
+                bestJ = j; bestCnt = curS.count;
+              }
+            }
+            if (bestJ >= 0) {
+              if (!arr[bestJ]) arr[bestJ] = makeOne();
+              else arr[bestJ].count++;
+              return true;
+            }
+            return false;
+          }
+          if (!hasMeta) {
+            for (let j = 0; j < arr.length; j++) {
+              if (arr[j] && arr[j].id === itemId && !arr[j].enchants && typeof arr[j].durability !== 'number' && !arr[j].shulkerData && arr[j].count < maxS) {
+                arr[j].count++; return true;
+              }
+            }
+          }
+          for (let j = 0; j < arr.length; j++) if (!arr[j]) { arr[j] = makeOne(); return true; }
           return false;
         };
-        // 1) 上のドロップアイテム吸引
-        if (typeof droppedItems !== 'undefined') {
+        // 1) 真上のコンテナ・かまど・コンポスターを優先吸引（インベントリも不透過フルブロックも無い時のみドロップアイテム吸引：Java版準拠）
+        const upK = `${x},${y + 1},${z}`, upId = getBlock(x, y + 1, z);
+        const hasUpInventory = (upId === 'furnace' || upId === 'blast_furnace' || upId === 'smoker' || upId === 'composter' ||
+          upId === 'chest' || upId === 'trapped_chest' || upId === 'barrel' || upId === 'hopper' || upId === 'dropper' || upId === 'dispenser' || upId === 'crafter' || isShulkerId(upId));
+        if (upId === 'furnace' || upId === 'blast_furnace' || upId === 'smoker') {
+          const fk = `${currentDimension}:${upK}`;
+          const fo = furnaceStorageMap.get(fk);
+          if (fo && fo.output && fo.output.id && fo.output.count > 0 && addItemObjToArr(hArr, fo.output)) {
+            fo.output.count--;
+            if (fo.output.count <= 0) fo.output = null;
+          } else if (fo && fo.fuel && fo.fuel.id === 'bucket' && fo.fuel.count > 0 && addItemObjToArr(hArr, fo.fuel)) {
+            // Java版準拠：溶岩バケツ燃焼後に燃料スロットに残った空バケツを下のホッパーが回収
+            fo.fuel.count--;
+            if (fo.fuel.count <= 0) fo.fuel = null;
+          }
+        } else if (upId === 'composter') {
+          const cm = getMeta(x, y + 1, z);
+          if ((cm.compostLevel || 0) >= 8 && addItemObjToArr(hArr, 'bone_meal')) {
+            cm.compostLevel = 0;
+            dirtyChunks.add(chunkKey(worldToChunkCoord(x), worldToChunkCoord(z)));
+          }
+        } else if (chestStorageMap.has(upK)) {
+          const upArr = chestStorageMap.get(upK);
+          const idx = upArr.findIndex(it => it && it.id && it.count > 0);
+          if (idx >= 0 && addItemObjToArr(hArr, upArr[idx])) {
+            upArr[idx].count--;
+            if (upArr[idx].count <= 0) upArr[idx] = null;
+          }
+        } else if (!hasUpInventory && !isOpaqueFullBlockAt(x, y + 1, z) && typeof droppedItems !== 'undefined') {
           for (let di = droppedItems.length - 1; di >= 0; di--) {
             const d = droppedItems[di];
             if (d.mesh && Math.floor(d.mesh.position.x) === x && Math.floor(d.mesh.position.z) === z && Math.abs(d.mesh.position.y - (y + 1)) < 0.75) {
-              if (addToArr(hArr, d.id)) {
+              const dObj = { id: d.id, count: 1, ...(d.extraData || {}) };
+              if (addItemObjToArr(hArr, dObj)) {
                 d.count--;
                 if (d.count <= 0) { scene.remove(d.mesh); if (d.shadow) scene.remove(d.shadow); droppedItems.splice(di, 1); }
                 break;
@@ -15078,55 +15531,129 @@ function stepRedstoneSimulation() {
             }
           }
         }
-        // 2) 真上のコンテナから1個吸引
-        const upK = `${x},${y + 1},${z}`;
-        if (chestStorageMap.has(upK)) {
-          const upArr = chestStorageMap.get(upK);
-          const idx = upArr.findIndex(it => it && it.id && it.count > 0);
-          if (idx >= 0 && addToArr(hArr, upArr[idx].id)) {
-            upArr[idx].count--;
-            if (upArr[idx].count <= 0) upArr[idx] = null;
+        // 2) ノズル向き(下または設置側面)のコンテナ・かまど・コンポスターへ1個搬出
+        const hAtt = meta.attach || { dx: 0, dy: -1, dz: 0 };
+        const tx = x + hAtt.dx, ty = y + hAtt.dy, tz = z + hAtt.dz;
+        const dnK = `${tx},${ty},${tz}`, dnId = getBlock(tx, ty, tz);
+        if (dnId === 'furnace' || dnId === 'blast_furnace' || dnId === 'smoker') {
+          const fk = `${currentDimension}:${dnK}`;
+          if (!furnaceStorageMap.has(fk)) furnaceStorageMap.set(fk, { input: null, fuel: null, output: null, burnTime: 0, maxBurn: 0, cookTime: 0 });
+          const fo = furnaceStorageMap.get(fk);
+          const slotKey = (hAtt.dy === -1) ? 'input' : 'fuel';
+          const idx = hArr.findIndex(it => it && it.id && it.count > 0 && (slotKey !== 'fuel' || (ITEM_DEFS[it.id] && ITEM_DEFS[it.id].fuelValue > 0)));
+          if (idx >= 0) {
+            const itId = hArr[idx].id, maxS = getMaxStackSize(itId);
+            if (!fo[slotKey]) { fo[slotKey] = { id: itId, count: 1 }; hArr[idx].count--; if (hArr[idx].count <= 0) hArr[idx] = null; }
+            else if (fo[slotKey].id === itId && fo[slotKey].count < maxS) { fo[slotKey].count++; hArr[idx].count--; if (hArr[idx].count <= 0) hArr[idx] = null; }
           }
-        }
-        // 3) 真下のコンテナへ1個搬出
-        const dnK = `${x},${y - 1},${z}`, dnId = getBlock(x, y - 1, z);
-        if (dnId === 'chest' || dnId === 'trapped_chest' || dnId === 'barrel' || dnId === 'hopper' || dnId === 'dropper' || dnId === 'dispenser' || isShulkerId(dnId)) {
-          if (!chestStorageMap.has(dnK)) chestStorageMap.set(dnK, new Array(dnId === 'hopper' ? 5 : STANDARD_CONTAINER_SLOTS).fill(null));
+        } else if (dnId === 'composter' && hAtt.dy === -1) {
+          const cm = getMeta(tx, ty, tz);
+          const curLv = cm.compostLevel || 0;
+          if (curLv < 7) {
+            const isCompostable = id => /^(wheat_seeds|wheat|apple|carrot|potato|baked_potato|beetroot|beetroot_seeds|melon_slice|pumpkin|bread|cookie|cake|sugar_cane|kelp|moss_block|cactus|brown_mushroom|red_mushroom|pumpkin_pie)$/.test(id) || id.endsWith('_sapling') || id.endsWith('_leaves');
+            const idx = hArr.findIndex(it => it && it.id && it.count > 0 && isCompostable(it.id));
+            if (idx >= 0) {
+              hArr[idx].count--;
+              if (hArr[idx].count <= 0) hArr[idx] = null;
+              cm.compostLevel = Math.min(8, curLv + (Math.random() < 0.65 ? 1 : 0));
+              if (cm.compostLevel === 7) cm.compostLevel = 8;
+              dirtyChunks.add(chunkKey(worldToChunkCoord(tx), worldToChunkCoord(tz)));
+            }
+          }
+        } else if (dnId === 'chest' || dnId === 'trapped_chest' || dnId === 'barrel' || dnId === 'hopper' || dnId === 'dropper' || dnId === 'dispenser' || dnId === 'crafter' || isShulkerId(dnId)) {
+          if (!chestStorageMap.has(dnK)) chestStorageMap.set(dnK, new Array(dnId === 'hopper' ? 5 : (dnId === 'crafter' ? 9 : STANDARD_CONTAINER_SLOTS)).fill(null));
           const dnArr = chestStorageMap.get(dnK);
-          const idx = hArr.findIndex(it => it && it.id && it.count > 0);
-          if (idx >= 0 && addToArr(dnArr, hArr[idx].id)) {
-            hArr[idx].count--;
-            if (hArr[idx].count <= 0) hArr[idx] = null;
+          const dnMeta = (dnId === 'crafter') ? getMeta(tx, ty, tz) : null;
+          for (let idx = 0; idx < hArr.length; idx++) {
+            if (hArr[idx] && hArr[idx].id && hArr[idx].count > 0 && addItemObjToArr(dnArr, hArr[idx], dnId, dnMeta)) {
+              hArr[idx].count--;
+              if (hArr[idx].count <= 0) hArr[idx] = null;
+              break;
+            }
           }
         }
       }
+    } else if (BLOCK_NUM.crafter && num === BLOCK_NUM.crafter) {
+      // Java 1.21.4準拠：クラフター（動力立ち上がりで3x3スロットから自動クラフト＆前方コンテナ搬入または排出）
+      if (isPow && !meta.prevPowered) {
+        const srcArr = chestStorageMap.get(k);
+        if (srcArr && typeof matchCraftGrid === 'function') {
+          const grid9 = [];
+          for (let ci = 0; ci < 9; ci++) grid9.push(srcArr[ci] && srcArr[ci].id ? srcArr[ci] : null);
+          const res = matchCraftGrid(grid9, 3);
+          if (res && res.id) {
+            for (let ci = 0; ci < 9; ci++) {
+              if (srcArr[ci] && srcArr[ci].count > 0) {
+                srcArr[ci].count--;
+                if (srcArr[ci].count <= 0) srcArr[ci] = null;
+              }
+            }
+            const [dx, dy, dz] = DIR6_VEC[meta.dir || 0] || DIR6_VEC[0];
+            const tx = x + dx, ty = y + dy, tz = z + dz, tk = `${tx},${ty},${tz}`;
+            const dstId = getBlock(tx, ty, tz);
+            let rem = res.count || 1;
+            if (dstId === 'chest' || dstId === 'trapped_chest' || dstId === 'barrel' || dstId === 'hopper' || dstId === 'dropper' || dstId === 'dispenser' || isShulkerId(dstId)) {
+              if (!chestStorageMap.has(tk)) chestStorageMap.set(tk, new Array(dstId === 'hopper' ? 5 : STANDARD_CONTAINER_SLOTS).fill(null));
+              const dstArr = chestStorageMap.get(tk), maxS = getMaxStackSize(res.id);
+              for (let j = 0; j < dstArr.length && rem > 0; j++) {
+                if (dstArr[j] && dstArr[j].id === res.id && dstArr[j].count < maxS) {
+                  const add = Math.min(rem, maxS - dstArr[j].count); dstArr[j].count += add; rem -= add;
+                }
+              }
+              for (let j = 0; j < dstArr.length && rem > 0; j++) {
+                if (!dstArr[j]) { const add = Math.min(rem, maxS); dstArr[j] = { id: res.id, count: add }; rem -= add; }
+              }
+            }
+            if (rem > 0) spawnDroppedItem(x + 0.5 + dx * 0.75, y + 0.5 + dy * 0.75, z + 0.5 + dz * 0.75, res.id, rem, { x: dx * 3.0, y: dy * 3.0 + 1.2, z: dz * 3.0 });
+            playSound('wood');
+          } else {
+            playSound('stone');
+          }
+        }
+      }
+      if (!!meta.triggered !== isPow) {
+        meta.triggered = isPow;
+        dirtyChunks.add(chunkKey(worldToChunkCoord(x), worldToChunkCoord(z)));
+      }
+      meta.prevPowered = isPow;
     }
   });
 
-  // パワードレール：最大8マス先まで隣接パワードレールへ動力を伝播
-  if (poweredRails.length > 0) {
+  // パワードレール・アクティベーターレール：Java版準拠（傾斜dy=-1..+1含む最大8マス伝播、隣接ブロックへの誤送電なし）
+  const propagateRailGroup = (railList, isActivator) => {
+    if (railList.length === 0) return;
     const railPow = new Map();
-    for (const [rx, ry, rz] of poweredRails) {
+    for (const [rx, ry, rz] of railList) {
       if (isDeviceDirectlyPowered(rx, ry, rz)) railPow.set(`${rx},${ry},${rz}`, 9);
     }
     for (let st = 0; st < 8; st++) {
       let ch = false;
-      for (const [rx, ry, rz] of poweredRails) {
+      for (const [rx, ry, rz] of railList) {
         const rk = `${rx},${ry},${rz}`;
         let cur = railPow.get(rk) || 0;
         for (const [dx, dz] of [[1,0],[-1,0],[0,1],[0,-1]]) {
-          const np = (railPow.get(`${rx + dx},${ry},${rz + dz}`) || 0) - 1;
-          if (np > cur) { cur = np; railPow.set(rk, cur); ch = true; }
+          for (let dy = -1; dy <= 1; dy++) {
+            const np = (railPow.get(`${rx + dx},${ry + dy},${rz + dz}`) || 0) - 1;
+            if (np > cur) { cur = np; railPow.set(rk, cur); ch = true; }
+          }
         }
       }
       if (!ch) break;
     }
-    for (const [rx, ry, rz] of poweredRails) {
+    for (const [rx, ry, rz] of railList) {
       const rk = `${rx},${ry},${rz}`, p = (railPow.get(rk) || 0) > 0;
-      getMeta(rx, ry, rz).powered = p;
-      if (p) setMax(directPower, rk, 15);
+      const rm = getMeta(rx, ry, rz);
+      if (!!rm.powered !== p) {
+        rm.powered = p;
+        dirtyChunks.add(chunkKey(worldToChunkCoord(rx), worldToChunkCoord(rz)));
+      }
+      if (isActivator && p) {
+        if (getBlockNum(rx, ry + 1, rz) === 23) igniteTNTBlock(rx, ry + 1, rz);
+      }
     }
-  }
+  };
+  propagateRailGroup(poweredRails, false);
+  propagateRailGroup(activatorRails, true);
 
   rsPowerMap.clear();
   for (const [k, v] of directPower.entries()) rsPowerMap.set(k, v);
@@ -23806,7 +24333,7 @@ function isInteractiveBlockId(id) {
   return !!(
     id === 'furnace' || id === 'blast_furnace' || id === 'smoker' || hitWs === 'furnace' ||
     id === 'crafting_table' || hitWs === 'crafting_table' ||
-    id === 'chest' || id === 'ender_chest' || id === 'barrel' || isShulkerId(id) || hitWs === 'chest' ||
+    id === 'chest' || id === 'trapped_chest' || id === 'ender_chest' || id === 'barrel' || id === 'dispenser' || id === 'dropper' || id === 'hopper' || id === 'crafter' || isShulkerId(id) || hitWs === 'chest' ||
     id === 'enchanting_table' || id === 'anvil' || id === 'chipped_anvil' || id === 'damaged_anvil' || id === 'bed' || id.endsWith('_bed') || id === 'tnt' ||
     id === 'lever' || id === 'lever_on' || id === 'stone_button' ||
     id === 'repeater' || id === 'repeater_on' || id === 'comparator' || id === 'comparator_on' ||
@@ -24022,7 +24549,7 @@ function executeBlockPlacement(placeSlot, usingOffhand, target, isRepeat = false
     pidPlace === 'pressure_plate' || pidPlace.endsWith('_pressure_plate') ||
     pidPlace === 'rail' || pidPlace.endsWith('_rail')
   );
-  const allowDiodeBelow = (pidPlace === 'redstone_wire' && isTransparentDiodeBlock(getBlockNum(px, py - 1, pz)));
+  const allowDiodeBelow = ((pidPlace === 'redstone_wire' || pidPlace === 'repeater' || pidPlace === 'comparator') && isTransparentDiodeBlock(getBlockNum(px, py - 1, pz)));
   if (needsTopOpaque && (normal.y !== 1 || (!isOpaqueFullBlockAt(px, py - 1, pz) && !allowDiodeBelow))) {
     if (!isRepeat) { playSound('bedrock'); showPickupToast(pidPlace, 1, '⚠️ 透過ブロックの上には置けません（不透過フルブロックの真上のみ）'); }
     return false;
@@ -24056,7 +24583,7 @@ function executeBlockPlacement(placeSlot, usingOffhand, target, isRepeat = false
 
   const meta = getMeta(px, py, pz);
   const _isAnvilPlace = (placeSlot.id === 'anvil' || placeSlot.id === 'chipped_anvil' || placeSlot.id === 'damaged_anvil');
-  const _isSixDirPlace = (placeSlot.id === 'piston' || placeSlot.id === 'sticky_piston' || placeSlot.id === 'observer' || placeSlot.id === 'dispenser' || placeSlot.id === 'dropper');
+  const _isSixDirPlace = (placeSlot.id === 'piston' || placeSlot.id === 'sticky_piston' || placeSlot.id === 'observer' || placeSlot.id === 'dispenser' || placeSlot.id === 'dropper' || placeSlot.id === 'crafter');
   let _placeDir = _isAnvilPlace ? ((getPlayerFacingDir() + 1) % 4) : getPlayerFacingDir();
   if (_isSixDirPlace) {
     // 本家Java版準拠：ピストン頭・ディスペンサー口・オブザーバー出力(赤点)はすべてプレイヤー側を向く
@@ -24065,7 +24592,9 @@ function executeBlockPlacement(placeSlot, usingOffhand, target, isRepeat = false
     else if (player.pitch > 0.9) _placeDir = 5;
   }
   meta.dir = _placeDir; meta.extended = false; meta.sticky = (placeSlot.id === 'sticky_piston'); meta.lastObsNum = -1;
-  if (needsAnyOpaque || needsTorchOpaque || needsWallOpaque) {
+  if (placeSlot.id === 'hopper') {
+    meta.attach = (normal.y !== 0) ? { dx: 0, dy: -1, dz: 0 } : { dx: -normal.x, dy: 0, dz: -normal.z };
+  } else if (needsAnyOpaque || needsTorchOpaque || needsWallOpaque) {
     meta.attach = { dx: -normal.x, dy: -normal.y, dz: -normal.z };
   } else {
     meta.attach = null;
@@ -24535,7 +25064,7 @@ function handleRightClickAction() {
   const hitIsInteractive = !!(hit && !player.sneaking && (
     hit.id === 'furnace' || hit.id === 'blast_furnace' || hit.id === 'smoker' || hitWs === 'furnace' ||
     hit.id === 'crafting_table' || hitWs === 'crafting_table' ||
-    hit.id === 'chest' || hit.id === 'ender_chest' || hit.id === 'barrel' || isShulkerId(hit.id) || hitWs === 'chest' ||
+    hit.id === 'chest' || hit.id === 'trapped_chest' || hit.id === 'ender_chest' || hit.id === 'barrel' || hit.id === 'dispenser' || hit.id === 'dropper' || hit.id === 'hopper' || hit.id === 'crafter' || isShulkerId(hit.id) || hitWs === 'chest' ||
     hit.id === 'enchanting_table' || hit.id === 'anvil' || hit.id === 'chipped_anvil' || hit.id === 'damaged_anvil' || hit.id === 'bed' || (hit.id && hit.id.endsWith('_bed')) || hit.id === 'tnt' ||
     hit.id === 'lever' || hit.id === 'lever_on' || hit.id === 'stone_button' ||
     hit.id === 'repeater' || hit.id === 'repeater_on' || hit.id === 'comparator' || hit.id === 'comparator_on' ||
@@ -24755,7 +25284,7 @@ function handleRightClickAction() {
     const cKeyDim = currentDimension === 'overworld' ? `${x},${y},${z}` : `${currentDimension}:${x},${y},${z}`;
     if (isShulkerId(id)) { toggleInventoryModal(true, 'chest', cKeyDim, 'shulker'); return; }
     if (id === 'barrel') { toggleInventoryModal(true, 'chest', cKeyDim, 'barrel'); return; }
-    if (id === 'chest' || bWs === 'chest') {
+    if (id === 'chest' || id === 'trapped_chest' || id === 'dispenser' || id === 'dropper' || id === 'hopper' || id === 'crafter' || bWs === 'chest') {
       toggleInventoryModal(true, 'chest', cKeyDim, cKeyDim === SPAWN_CHEST_KEY ? 'spawn_chest' : 'chest');
       return;
     }
@@ -24870,7 +25399,7 @@ function handleRightClickAction() {
     }
     if (id === 'repeater' || id === 'repeater_on') { meta.delay = ((meta.delay || 1) % 4) + 1; dirtyChunks.add(chunkKey(worldToChunkCoord(x), worldToChunkCoord(z))); updateInfiniteChunks(player.x, player.z, true); playSound('stone'); showPickupToast('repeater', 1, `⏱️ 遅延: ${meta.delay}T`); return; }
     if (id === 'comparator' || id === 'comparator_on') { meta.sub = !meta.sub; dirtyChunks.add(chunkKey(worldToChunkCoord(x), worldToChunkCoord(z))); updateInfiniteChunks(player.x, player.z, true); playSound('stone'); showPickupToast('comparator', 1, meta.sub ? '➖ 減算モード' : '⚖️ 比較モード'); return; }
-    if (id === 'daylight_detector') { meta.inverted = !meta.inverted; playSound('wood'); showPickupToast('daylight_detector', 1, meta.inverted ? '🌙 夜間モード' : '☀️ 昼間モード'); return; }
+    if (id === 'daylight_detector') { meta.inverted = !meta.inverted; dirtyChunks.add(chunkKey(worldToChunkCoord(x), worldToChunkCoord(z))); updateInfiniteChunks(player.x, player.z, true); playSound('wood'); showPickupToast('daylight_detector', 1, meta.inverted ? '🌙 夜間モード' : '☀️ 昼間モード'); return; }
     if (id === 'note_block') { meta.note = ((meta.note || 0) + 1) % 25; if (getBlockNum(x, y + 1, z) === 0) { const instName = playNoteSound(meta.note, getBlock(x, y - 1, z)); spawnFireParticle(x + 0.5, y + 1.1, z + 0.5); showPickupToast('note_block', 1, `🎵 ${instName} (音階 ${meta.note}/24)`); } else { showPickupToast('note_block', 1, '🔇 上にブロックがあるため鳴りません'); } return; }
     if (id === 'dragon_egg') { teleportDragonEgg(x, y, z); swingAnim = 1.0; return; }
   }
@@ -25040,7 +25569,7 @@ function updateMining(dt) {
     }
     playSound(bDef.sound || 'stone'); spawnBreakBurst(x, y, z, id);
     let brokenShulkerData = null;
-    if ((id === 'chest' || id === 'barrel') && chestStorageMap.has(k)) {
+    if ((id === 'chest' || id === 'trapped_chest' || id === 'barrel' || id === 'dispenser' || id === 'dropper' || id === 'hopper' || id === 'crafter') && chestStorageMap.has(k)) {
       chestStorageMap.get(k).forEach(it => { if (it && it.id) spawnDroppedItem(x + 0.5, y + 0.5, z + 0.5, it.id, it.count, null, 0.5, false, (it.shulkerData || it.enchants || typeof it.durability === 'number') ? { shulkerData: it.shulkerData, enchants: it.enchants, durability: it.durability } : null); });
       chestStorageMap.delete(k);
     } else if (isShulkerId(id)) {
@@ -25074,7 +25603,7 @@ function updateMining(dt) {
         const belowIce = getBlockNum(x, y - 1, z);
         if (belowIce !== 0) setBlock(x, y, z, 'water');
       }
-      let dropId = (bDef.drop !== undefined) ? bDef.drop : id;
+      let dropId = (id === 'piston_head') ? (getMeta(x, y, z).sticky ? 'sticky_piston' : 'piston') : ((bDef.drop !== undefined) ? bDef.drop : id);
       let dropCnt = 1;
       let useFortuneInSpawn = true;
       let scatterDrops = false;
