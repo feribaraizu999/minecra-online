@@ -14289,9 +14289,9 @@ const PISTON_IMMOVABLE_IDS = new Set([
   'campfire', 'soul_campfire', 'barrier', 'light', 'conduit', 'grindstone', 'bell', 'crafter',
   'chiseled_bookshelf', 'beehive', 'bee_nest', 'sculk_sensor', 'calibrated_sculk_sensor',
   'sculk_catalyst', 'sculk_shrieker', 'decorated_pot', 'command_block', 'chain_command_block',
-  'repeating_command_block', 'structure_block', 'jigsaw', 'end_gateway'
+  'repeating_command_block', 'structure_block', 'jigsaw', 'end_gateway', 'daylight_detector'
 ]);
-const PISTON_BREAK_IDS = new Set(['dragon_egg', 'pumpkin', 'melon', 'jack_o_lantern', 'leaves', 'oak_leaves', 'spruce_leaves', 'birch_leaves', 'jungle_leaves', 'acacia_leaves', 'dark_oak_leaves', 'mangrove_leaves', 'cherry_leaves', 'azalea_leaves']);
+const PISTON_BREAK_IDS = new Set(['dragon_egg', 'pumpkin', 'melon', 'jack_o_lantern', 'leaves', 'oak_leaves', 'spruce_leaves', 'birch_leaves', 'jungle_leaves', 'acacia_leaves', 'dark_oak_leaves', 'mangrove_leaves', 'cherry_leaves', 'azalea_leaves', 'cobweb', 'cactus', 'sugar_cane', 'bamboo', 'cake', 'flower_pot', 'lantern', 'soul_lantern']);
 const PISTON_NON_STICKY_IDS = new Set(['glazed_terracotta']);
 
 let rsTickCount = 0;
@@ -14441,6 +14441,8 @@ function movePistonBlocks(list, dx, dy, dz) {
         spawnDroppedItem(it.x + 0.5, it.y + 0.35, it.z + 0.5, itId, 1, null, 0.5, false, sData ? { shulkerData: sData } : null);
       } else {
         const dropId = (itId && ITEM_DEFS[itId] && ITEM_DEFS[itId].drop !== undefined) ? ITEM_DEFS[itId].drop : itId;
+        lightSources.delete(dimBlockKey(it.x, it.y, it.z));
+        rsMetaMap.delete(`${it.x},${it.y},${it.z}`);
         setBlockNumRaw(it.x, it.y, it.z, 0, true);
         if (dropId) spawnDroppedItem(it.x + 0.5, it.y + 0.3, it.z + 0.5, dropId, 1);
       }
@@ -14631,8 +14633,11 @@ function stepRedstoneSimulation() {
   const setMax = (map, k, v) => { if (v > (map.get(k) || 0)) map.set(k, v); };
   const isRsConductorAt = (bx, by, bz) => {
     const bn = getBlockNum(bx, by, bz);
-    if (bn === 61 || bn === 62) return false; // Java版：オブザーバーはレッドストーン非導通
-    if (BLOCK_NUM.slime_block && bn === BLOCK_NUM.slime_block) return true; // Java版：スライムブロックは導通（ハチミツブロックは非導通）
+    // Java版1.21.4準拠：オブザーバー・ピストン・粘着ピストン・ピストンヘッド・RSブロック・TNT・ハチミツ・氷はレッドストーン非導通
+    if (bn === 41 || bn === 58 || bn === 59 || bn === 60 || bn === 61 || bn === 62 || bn === 23) return false;
+    if (BLOCK_NUM.honey_block && bn === BLOCK_NUM.honey_block) return false;
+    if (BLOCK_NUM.ice && bn === BLOCK_NUM.ice) return false;
+    if (BLOCK_NUM.slime_block && bn === BLOCK_NUM.slime_block) return true; // スライムブロックは導通
     return isOpaqueFullBlockAt(bx, by, bz);
   };
   const addStrongSolid = (bx, by, bz, lv) => {
@@ -14713,8 +14718,13 @@ function stepRedstoneSimulation() {
       let entCount = 0;
       if (Math.floor(player.x) === x && Math.floor(player.y + 0.1) === y && Math.floor(player.z) === z) entCount++;
       for (const m of mobs) if (Math.floor(m.x) === x && Math.floor(m.y + 0.1) === y && Math.floor(m.z) === z) entCount++;
-      if (!isBlackstoneP && typeof droppedItems !== 'undefined') {
-        for (const d of droppedItems) if (d.mesh && Math.floor(d.mesh.position.x) === x && Math.floor(d.mesh.position.y) === y && Math.floor(d.mesh.position.z) === z) entCount++;
+      if (!isBlackstoneP) {
+        if (typeof droppedItems !== 'undefined') {
+          for (const d of droppedItems) if (d.mesh && Math.floor(d.mesh.position.x) === x && Math.floor(d.mesh.position.y) === y && Math.floor(d.mesh.position.z) === z) entCount++;
+        }
+        if (typeof arrowsInFlight !== 'undefined') {
+          for (const ar of arrowsInFlight) if (!ar.isSnowball && Math.floor(ar.x) === x && Math.floor(ar.y) === y && Math.floor(ar.z) === z) entCount++;
+        }
       }
       let sig = 0;
       if (entCount > 0) {
@@ -15057,8 +15067,10 @@ function stepRedstoneSimulation() {
     if (num === 44 || num === 45) {
       if ((meta.burnout || 0) > 0) {
         meta.burnout--;
-        if (num !== 45) setBlockNumRaw(x, y, z, 45, true);
-        return;
+        if (meta.burnout > 0) {
+          if (num !== 45) setBlockNumRaw(x, y, z, 45, true);
+          return;
+        }
       }
       const tAtt = meta.attach || { dx: 0, dy: -1, dz: 0 };
       const basePowered = getAnyPowerAt(x + tAtt.dx, y + tAtt.dy, z + tAtt.dz) > 0;
@@ -15098,7 +15110,12 @@ function stepRedstoneSimulation() {
         meta.locked = locked;
         dirtyChunks.add(chunkKey(worldToChunkCoord(x), worldToChunkCoord(z)));
       }
-      if (locked) return; // ロック中は現在の出力状態を保持
+      if (locked) {
+        // Java版準拠：ロック中は出力を固定し、ロック前の予約タイマーを持ち越さない
+        meta.schedTimer = 0;
+        meta.schedTarget = (num === 53) ? 1 : 0;
+        return;
+      }
 
       const rearPow = getDiodeRearPower(x, y, z, dx, dz) > 0;
       const delay = Math.max(1, Math.min(4, meta.delay || 1));
@@ -15134,25 +15151,39 @@ function stepRedstoneSimulation() {
       return;
     }
 
-    // 3) コンパレーター（1ブロック越しコンテナ読取・側面はダスト/リピーター/コンパレーター/RSブロック限定）
+    // 3) コンパレーター（Java版1.21.4準拠：アナログ出力優先、1ブロック越し読取、側面はダスト/リピーター/コンパレーターのみ、1RSティック遅延）
     if (num === 54 || num === 55) {
       const [dx, dz] = DIR_VEC[meta.dir || 0], bxR = x - dx, bzR = z - dz;
-      let rearLv = getDiodeRearPower(x, y, z, dx, dz);
-      let contLv = readComparatorContainerLevel(bxR, y, bzR);
-      if (contLv === 0 && isOpaqueFullBlockAt(bxR, y, bzR)) {
-        // Java版準拠：不透過フルブロックを1枚挟んだ背後のコンテナも読み取る
-        contLv = readComparatorContainerLevel(bxR - dx, y, bzR - dz);
+      const rearId = getBlock(bxR, y, bzR) || '';
+      const isDirectAnalog = (
+        rearId === 'chest' || rearId === 'trapped_chest' || rearId === 'barrel' || rearId === 'hopper' ||
+        rearId === 'dispenser' || rearId === 'dropper' || rearId === 'crafter' || isShulkerId(rearId) ||
+        rearId === 'furnace' || rearId === 'blast_furnace' || rearId === 'smoker' ||
+        rearId === 'jukebox' || rearId === 'respawn_anchor' || rearId === 'cauldron' || rearId === 'composter' ||
+        rearId === 'cake' || rearId === 'end_portal_frame_eye' || rearId === 'lectern' ||
+        rearId === 'chiseled_bookshelf' || rearId === 'beehive' || rearId === 'bee_nest' ||
+        rearId === 'sculk_sensor' || rearId === 'calibrated_sculk_sensor' || rearId.endsWith('copper_bulb')
+      );
+      let rearLv = 0;
+      if (isDirectAnalog) {
+        // Java版準拠：直背がコンテナ・銅電球等のアナログ出力ブロックなら、通電レベルよりアナログ値を優先
+        rearLv = readComparatorContainerLevel(bxR, y, bzR);
+      } else {
+        rearLv = getDiodeRearPower(x, y, z, dx, dz);
+        if (rearLv < 15 && isRsConductorAt(bxR, y, bzR)) {
+          // 不透過導通ブロックを1枚挟んだ背後のコンテナを読み取る（手前ブロックが15未満の場合）
+          const behindCont = readComparatorContainerLevel(bxR - dx, y, bzR - dz);
+          if (behindCont > rearLv) rearLv = behindCont;
+        }
       }
-      if (contLv > rearLv) rearLv = contLv;
 
       let sLv = 0;
-      // Java版準拠：コンパレーター側面入力はダスト(42/43)・リピーター(53)・コンパレーター(55)・RSブロック(41)が有効
+      // Java版準拠：コンパレーター側面入力はダスト(42/43・ドット以外)・向いているリピーター(53)・コンパレーター(55)のみ（RSブロックは無効）
       for (const [sx, sz] of [[-dz, dx], [dz, -dx]]) {
         const sn = getBlockNum(x + sx, y, z + sz);
-        if (sn === 41) {
-          sLv = 15;
-        } else if (sn === 42 || sn === 43) {
-          sLv = Math.max(sLv, directPower.get(`${x + sx},${y},${z + sz}`) || 0);
+        if (sn === 42 || sn === 43) {
+          const swc = getRedstoneWireConnections(x + sx, y, z + sz);
+          if (!swc.isDot) sLv = Math.max(sLv, directPower.get(`${x + sx},${y},${z + sz}`) || 0);
         } else if (sn === 53 || sn === 55) {
           const sm = getMeta(x + sx, y, z + sz);
           const [sdx, sdz] = DIR_VEC[sm.dir || 0];
@@ -15162,8 +15193,8 @@ function stepRedstoneSimulation() {
         }
       }
       const nextOut = meta.sub ? Math.max(0, rearLv - sLv) : (rearLv >= sLv ? rearLv : 0);
-      // Java版準拠：1RSティック(2gt)遅延で出力レベルを反映（減算クロック・フェーダークロック動作）
-      const applyLv = (meta.pendingOutLv !== undefined) ? meta.pendingOutLv : nextOut;
+      // Java版準拠：初回起動も含め1RSティック(2gt)遅延で出力レベルを反映（減算クロック・フェーダークロック動作）
+      const applyLv = (meta.pendingOutLv !== undefined) ? meta.pendingOutLv : (num === 55 ? (meta.outLv || 0) : 0);
       meta.pendingOutLv = nextOut;
       meta.outLv = applyLv;
       const want = applyLv > 0 ? 55 : 54;
@@ -20052,22 +20083,31 @@ function updateParticlesAndDrops(dt) {
       const nx = a.x + a.vx * subDt, ny = a.y + a.vy * subDt, nz = a.z + a.vz * subDt;
       const hbx = Math.floor(nx), hby = Math.floor(ny), hbz = Math.floor(nz);
       if (isSolidAt(hbx, hby, hbz)) {
+        const hitBlkId = getBlock(hbx, hby, hbz) || '';
+        if (hitBlkId === 'target') {
+          const tMeta = getMeta(hbx, hby, hbz);
+          const dxC = Math.abs((a.x - hbx) - 0.5), dyC = Math.abs((a.y - hby) - 0.5), dzC = Math.abs((a.z - hbz) - 0.5);
+          const edgeDist = Math.max(Math.min(dxC, dyC), Math.min(Math.max(dxC, dyC), dzC));
+          tMeta.targetPower = Math.max(1, Math.min(15, 15 - Math.floor(edgeDist * 28)));
+          tMeta.timer = a.isSnowball ? 4 : 10; // Java版準拠：雪玉・卵は4RSティック(8gt)、矢は10RSティック(20gt)
+          showPickupToast('target', 1, `🎯 的に命中！レッドストーン出力 ${tMeta.targetPower}/15`);
+        }
         if (a.isSnowball) {
           spawnCritParticles(a.x, a.y, a.z, 6, false);
           playSound('grass');
           scene.remove(a.mesh); arrowsInFlight.splice(i, 1); removed = true; break;
         }
-        if (a.flameLv > 0 && getBlock(hbx, hby, hbz) === 'tnt') {
+        if (a.flameLv > 0 && hitBlkId === 'tnt') {
           igniteTNTBlock(hbx, hby, hbz);
           scene.remove(a.mesh); arrowsInFlight.splice(i, 1); removed = true; break;
         }
-        if (getBlock(hbx, hby, hbz) === 'target') {
-          const tMeta = getMeta(hbx, hby, hbz);
-          const dxC = Math.abs((a.x - hbx) - 0.5), dyC = Math.abs((a.y - hby) - 0.5), dzC = Math.abs((a.z - hbz) - 0.5);
-          const edgeDist = Math.max(Math.min(dxC, dyC), Math.min(Math.max(dxC, dyC), dzC));
-          tMeta.targetPower = Math.max(1, Math.min(15, 15 - Math.floor(edgeDist * 28)));
-          tMeta.timer = 10;
-          showPickupToast('target', 1, `🎯 的に命中！レッドストーン出力 ${tMeta.targetPower}/15`);
+        const hitBlkNum = getBlockNum(hbx, hby, hbz);
+        if (typeof WOOD_BUTTON_NUMS !== 'undefined' && WOOD_BUTTON_NUMS.has(hitBlkNum) && !hitBlkId.includes('blackstone')) {
+          // Java版準拠：木のボタンは矢の命中で起動
+          const wbMeta = getMeta(hbx, hby, hbz);
+          wbMeta.timer = 15;
+          dirtyChunks.add(chunkKey(worldToChunkCoord(hbx), worldToChunkCoord(hbz)));
+          playSound('wood');
         }
         a.stuck = true; a.stuckBx = hbx; a.stuckBy = hby; a.stuckBz = hbz;
         a.shakeTimer = 0.25; a.life = 60.0; a.vx = a.vy = a.vz = 0;
