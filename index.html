@@ -530,12 +530,12 @@
   #anvil-cost-banner.ok  { display: inline-block; color: #80ff20; }
   #anvil-cost-banner.err { display: inline-block; color: #ff6060; }
   #japan-hud-badge {
-    display: none; position: fixed; top: 10px; left: 10px; z-index: 26;
-    background: rgba(12, 20, 32, 0.76); color: #f0f9ff;
+    display: none; position: fixed; top: max(10px, env(safe-area-inset-top)); left: max(64px, calc(env(safe-area-inset-left) + 56px)); z-index: 26;
+    background: rgba(12, 20, 32, 0.78); color: #f0f9ff;
     border: 1px solid rgba(125, 211, 252, 0.45); border-radius: 6px;
-    padding: 5px 10px; font-size: 12px; line-height: 1.45;
+    padding: 4px 10px; font-size: 11.5px; line-height: 1.38; max-width: calc(100vw - 440px);
     text-shadow: 1px 1px 0 #000; pointer-events: auto; cursor: pointer;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.45);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.45); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   #japan-hud-badge:hover { background: rgba(18, 34, 54, 0.88); }
   #japan-hud-badge .jp-elev { color: #fde047; font-weight: bold; }
@@ -691,7 +691,7 @@
     }
     #hud-basic-info { font-size: 11.5px; gap: 6px; flex-wrap: wrap; }
     #hud-bottom {
-      bottom: max(4px, env(safe-area-inset-bottom));
+      bottom: max(14px, calc(env(safe-area-inset-bottom) + 8px));
       transform: translateX(-50%) scale(0.76);
       transform-origin: bottom center;
     }
@@ -746,7 +746,7 @@
     .mc-death-cause { font-size: 12.5px; }
     .mc-death-score { font-size: 13px; margin-bottom: 4px; }
     #hud-bottom {
-      bottom: max(4px, env(safe-area-inset-bottom));
+      bottom: max(14px, calc(env(safe-area-inset-bottom) + 8px));
       transform: translateX(-50%) scale(0.66);
       transform-origin: bottom center;
     }
@@ -1203,7 +1203,8 @@
       <button class="jp-btn" data-jp-preset="fuji_5th">🗻 富士山 五合目<small>標高2,305m・雲海＆登山口</small></button>
       <button class="jp-btn" data-jp-preset="chiba_sky">🗺️ 千葉県一望（市原上空）<small>高度+1,800m・70km遠景</small></button>
       <button class="jp-btn" data-jp-preset="funabashi">🌊 千葉県 船橋・東京湾岸<small>船橋〜幕張〜東京湾</small></button>
-      <button class="jp-btn" data-jp-preset="tokyo">🗼 東京駅・丸の内<small>関東平野・東京湾</small></button>
+      <button class="jp-btn" data-jp-preset="tokyo_tower">🗼 東京タワー（芝公園）<small>1cm精度 332.60m完全再現</small></button>
+      <button class="jp-btn" data-jp-preset="tokyo">🏙️ 東京駅・丸の内<small>関東平野・東京湾</small></button>
       <button class="jp-btn" data-jp-preset="yarigatake">⛰️ 北アルプス 槍ヶ岳<small>標高3,180m・鋭峰</small></button>
       <button class="jp-btn" data-jp-preset="kyoto">⛩️ 京都 清水寺・東山<small>京都盆地と山並み</small></button>
       <button class="jp-btn" data-jp-preset="sakurajima">🌋 桜島（鹿児島湾）<small>標高1,117m・活火山</small></button>
@@ -1227,8 +1228,8 @@
 
     <div class="jp-sec-title">🎨 遠景の見た目 ＆ ✈️ クリエイティブ飛行速度</div>
     <div class="jp-row" style="margin-bottom:6px;">
-      <button class="jp-btn" id="jp-btn-lod-photo">衛星写真テクスチャ (リアル)</button>
-      <button class="jp-btn" id="jp-btn-lod-color">標高・地形カラー (超軽量)</button>
+      <button class="jp-btn" id="jp-btn-lod-color">🧱 マイクラブロック色 (統一)</button>
+      <button class="jp-btn" id="jp-btn-lod-photo">🛰️ 衛星写真テクスチャ</button>
     </div>
     <div class="jp-row" id="jp-flyspd-row">
       <button class="jp-btn" data-jp-fly="1">飛行 1x (通常)</button>
@@ -1370,6 +1371,7 @@
         <option value="fuji_5th">富士山 五合目 (2,305m)</option>
         <option value="funabashi">千葉県 船橋・東京湾岸</option>
         <option value="chiba_sky">千葉県一望（市原上空）</option>
+        <option value="tokyo_tower">東京タワー（芝公園・332.60m）</option>
         <option value="tokyo">東京駅・丸の内</option>
         <option value="yarigatake">北アルプス 槍ヶ岳 (3,180m)</option>
         <option value="kyoto">京都 清水寺・東山</option>
@@ -10580,7 +10582,7 @@ let WORLD_HEIGHT = NORMAL_WORLD_HEIGHT;
 let japanMode = false, japanModalOpen = false;
 let currentWorldType = 'normal'; // 'normal' | 'superflat'
 let japanOriginLat = 35.5011, japanOriginLon = 138.7652, japanPlaceLabel = '河口湖（富士山正面）';
-let japanLodKm = 30, japanLodStyle = 'photo', japanFlyMult = 5;
+let japanLodKm = 30, japanLodStyle = 'terrain', japanFlyMult = 5;
 let japanOriginMercX = 0, japanOriginMercY = 0;
 let RENDER_RADIUS = 3;
 const WORLDS_INDEX_KEY = 'web_mc_worlds_index_v1';
@@ -12561,9 +12563,12 @@ function setBlock(wx, wy, wz, id, recordSave = true) {
     const bx = wx - dx, by = wy - dy, bz = wz - dz;
     const backNum = getBlockNum(bx, by, bz);
     if (backNum === 58 || backNum === 59) {
-      // Java版準拠：伸長中のピストンヘッドを破壊すると本体ごと破壊される
+      // Java版準拠：伸長中のピストンヘッドを破壊すると本体ごと破壊されサバイバル時はドロップ
       getMeta(bx, by, bz).extended = false;
       setBlockNumRaw(bx, by, bz, 0, true);
+      if (gameMode !== 'creative' && typeof spawnDroppedItem === 'function') {
+        spawnDroppedItem(bx + 0.5, by + 0.35, bz + 0.5, backNum === 59 ? 'sticky_piston' : 'piston', 1);
+      }
     }
   }
 
@@ -14285,13 +14290,13 @@ const PISTON_IMMOVABLE_IDS = new Set([
   'bedrock', 'obsidian', 'crying_obsidian', 'chest', 'trapped_chest', 'ender_chest', 'furnace', 'blast_furnace', 'smoker',
   'barrel', 'enchanting_table', 'respawn_anchor', 'end_portal_frame', 'end_portal_frame_eye', 'end_portal',
   'nether_portal', 'reinforced_deepslate', 'beacon', 'spawner', 'trial_spawner', 'vault', 'jukebox', 'lodestone',
-  'dispenser', 'dropper', 'hopper', 'brewing_stand', 'lectern', 'anvil', 'chipped_anvil', 'damaged_anvil',
-  'campfire', 'soul_campfire', 'barrier', 'light', 'conduit', 'grindstone', 'bell', 'crafter',
+  'dispenser', 'dropper', 'hopper', 'brewing_stand', 'lectern',
+  'campfire', 'soul_campfire', 'barrier', 'light', 'conduit', 'crafter',
   'chiseled_bookshelf', 'beehive', 'bee_nest', 'sculk_sensor', 'calibrated_sculk_sensor',
   'sculk_catalyst', 'sculk_shrieker', 'decorated_pot', 'command_block', 'chain_command_block',
   'repeating_command_block', 'structure_block', 'jigsaw', 'end_gateway', 'daylight_detector'
 ]);
-const PISTON_BREAK_IDS = new Set(['dragon_egg', 'pumpkin', 'melon', 'jack_o_lantern', 'leaves', 'oak_leaves', 'spruce_leaves', 'birch_leaves', 'jungle_leaves', 'acacia_leaves', 'dark_oak_leaves', 'mangrove_leaves', 'cherry_leaves', 'azalea_leaves', 'cobweb', 'cactus', 'sugar_cane', 'bamboo', 'cake', 'flower_pot', 'lantern', 'soul_lantern']);
+const PISTON_BREAK_IDS = new Set(['dragon_egg', 'pumpkin', 'melon', 'jack_o_lantern', 'leaves', 'oak_leaves', 'spruce_leaves', 'birch_leaves', 'jungle_leaves', 'acacia_leaves', 'dark_oak_leaves', 'mangrove_leaves', 'cherry_leaves', 'azalea_leaves', 'cobweb', 'cactus', 'sugar_cane', 'bamboo', 'cake', 'flower_pot', 'lantern', 'soul_lantern', 'bell', 'bed']);
 const PISTON_NON_STICKY_IDS = new Set(['glazed_terracotta']);
 
 let rsTickCount = 0;
@@ -14337,7 +14342,7 @@ function getRedstoneWireConnections(wx, y, wz) {
     const nid = NUM_TO_ID[nb];
     if (!nid) return false;
     return nid === 'target' || nid === 'daylight_detector' || nid === 'trapped_chest' ||
-           nid === 'tripwire_hook' || nid === 'detector_rail' ||
+           nid === 'tripwire_hook' || nid === 'detector_rail' || nid === 'lightning_rod' ||
            nid === 'sculk_sensor' || nid === 'calibrated_sculk_sensor' || nid === 'lectern' ||
            nid.endsWith('_button') || nid.endsWith('_pressure_plate');
   };
@@ -14417,6 +14422,9 @@ function collectPistonStructure(startX, startY, startZ, dx, dy, dz, pistonX, pis
           const an = getBlockNum(ax, ay, az);
           if (an === 0 || isWaterNum(an) || isLavaNum(an) || isPistonImmovableNum(an)) continue;
           if ((an === 58 || an === 59) && getMeta(ax, ay, az).extended) continue;
+          const aId = NUM_TO_ID[an];
+          const aBreak = !!(NON_SOLID_RS_NUMS.has(an) || an === BLOCK_NUM.torch || an === BLOCK_NUM.soul_torch || an === 44 || an === 45 || an === 46 || an === 47 || an === 48 || an === 49 || an === BLOCK_NUM.wheat_crop || (typeof WOOD_BUTTON_NUMS !== 'undefined' && WOOD_BUTTON_NUMS.has(an)) || (typeof WOOD_PLATE_NUMS !== 'undefined' && WOOD_PLATE_NUMS.has(an)) || (typeof CARPET_NUMS !== 'undefined' && CARPET_NUMS.has(an)) || (typeof CROSS_PLANT_NUMS !== 'undefined' && CROSS_PLANT_NUMS.has(an)) || (aId && (PISTON_BREAK_IDS.has(aId) || isShulkerId(aId) || aId.endsWith('_bed') || aId.endsWith('_sign') || aId.endsWith('_banner'))));
+          if (aBreak) continue; // Java版準拠：DESTROY反応ブロックはスライム/ハチミツ側面に粘着しない
           if (canBlocksStickTogether(n, an)) queue.push([ax, ay, az]);
         }
       }
@@ -14471,9 +14479,13 @@ function movePistonBlocks(list, dx, dy, dz) {
     }
     rsMetaMap.set(`${tx},${ty},${tz}`, movedMeta);
     setBlockNumRaw(tx, ty, tz, placedMoveNum, true);
-    // Java版準拠：押し出し先または上面にいるプレイヤー・モブを押し出し（スライムブロックなら大きく跳ね上げ！）
+    // Java版準拠：押し出し先のエンティティ押出＋ハチミツブロック上面のエンティティ運搬＋スライム跳ね上げ
+    const isThisHoney = (NUM_TO_ID[it.num] === 'honey_block');
+    const pOnHoney = isThisHoney && (Math.floor(player.x) === it.x && Math.floor(player.z) === it.z && Math.abs(player.y - (it.y + 1)) < 0.45);
     const pNear = (Math.floor(player.x) === tx && Math.floor(player.z) === tz && (Math.floor(player.y) === ty || Math.floor(player.y) === ty + 1));
-    if (pNear) {
+    if (pOnHoney) {
+      player.x += dx; player.y += dy; player.z += dz;
+    } else if (pNear) {
       player.x += dx * 0.9; player.y += Math.max(0, dy * 1.05); player.z += dz * 0.9;
       if (hasSlime) {
         if (dy > 0) player.vy = Math.max(player.vy, 11.8);
@@ -14482,7 +14494,10 @@ function movePistonBlocks(list, dx, dy, dz) {
       }
     }
     mobs.forEach(m => {
-      if (Math.floor(m.x) === tx && Math.floor(m.z) === tz && (Math.floor(m.y) === ty || Math.floor(m.y) === ty + 1)) {
+      const mOnHoney = isThisHoney && (Math.floor(m.x) === it.x && Math.floor(m.z) === it.z && Math.abs(m.y - (it.y + 1)) < 0.45);
+      if (mOnHoney) {
+        m.x += dx; m.y += dy; m.z += dz;
+      } else if (Math.floor(m.x) === tx && Math.floor(m.z) === tz && (Math.floor(m.y) === ty || Math.floor(m.y) === ty + 1)) {
         m.x += dx * 0.9; m.y += Math.max(0, dy * 1.05); m.z += dz * 0.9;
         if (hasSlime) {
           if (dy > 0) m.vy = Math.max(m.vy || 0, 11.5);
@@ -14581,6 +14596,14 @@ function readComparatorContainerLevel(bx, by, bz) {
   if (bId === 'jukebox') {
     const disc = getMeta(bx, by, bz).discId;
     if (!disc) return 0;
+    const DISC_POWER = {
+      music_disc_13: 1, music_disc_cat: 2, music_disc_blocks: 3, music_disc_chirp: 4,
+      music_disc_far: 5, music_disc_mall: 6, music_disc_mellohi: 7, music_disc_stal: 8,
+      music_disc_strad: 9, music_disc_ward: 10, music_disc_11: 11, music_disc_wait: 12,
+      music_disc_pigstep: 13, music_disc_otherside: 14, music_disc_5: 15,
+      music_disc_relic: 14, music_disc_precipice: 13, music_disc_creator: 12, music_disc_creator_music_box: 11
+    };
+    if (DISC_POWER[disc] !== undefined) return DISC_POWER[disc];
     let h = 0; for (let i = 0; i < disc.length; i++) h = (h * 31 + disc.charCodeAt(i)) % 15;
     return 1 + h;
   }
@@ -14602,7 +14625,22 @@ function readComparatorContainerLevel(bx, by, bz) {
     return occ;
   }
   if (bId === 'end_portal_frame_eye') return 15;
-  if (bId === 'lectern') return 15;
+  if (bId === 'lectern') {
+    const lm = getMeta(bx, by, bz);
+    if (lm.hasBook === false) return 0;
+    const maxP = Math.max(1, lm.maxPages || 15);
+    const curP = Math.max(1, Math.min(maxP, lm.page || maxP));
+    return maxP === 1 ? 15 : (1 + Math.floor(((curP - 1) / (maxP - 1)) * 14));
+  }
+  if (bId === 'item_frame' || bId === 'glow_item_frame') {
+    const fm = getMeta(bx, by, bz);
+    return fm.itemId ? (1 + ((fm.rot || 0) % 8)) : 0;
+  }
+  if (bId === 'detector_rail') {
+    const onR = (Math.floor(player.x) === bx && Math.floor(player.y + 0.1) === by && Math.floor(player.z) === bz) ||
+                mobs.some(m => Math.floor(m.x) === bx && Math.floor(m.y + 0.1) === by && Math.floor(m.z) === bz);
+    return onR ? 15 : 0;
+  }
   if (bId === 'chiseled_bookshelf') return Math.max(0, Math.min(6, getMeta(bx, by, bz).books !== undefined ? getMeta(bx, by, bz).books : 6));
   if (bId === 'beehive' || bId === 'bee_nest') return Math.max(0, Math.min(5, getMeta(bx, by, bz).honey !== undefined ? getMeta(bx, by, bz).honey : 5));
   if (bId === 'target') return (getMeta(bx, by, bz).timer > 0) ? (getMeta(bx, by, bz).targetPower || 15) : 0;
@@ -14649,6 +14687,8 @@ function stepRedstoneSimulation() {
 
   const poweredRails = [];
   const activatorRails = [];
+  const observersPending = [];
+  const hopperReceivedThisTick = new Set();
   for (let y = minY; y <= maxY; y++) for (let z = pzC - scanR; z <= pzC + scanR; z++) for (let x = pxC - scanR; x <= pxC + scanR; x++) {
     const num = getBlockNum(x, y, z);
     if (num === 0) continue;
@@ -14840,9 +14880,7 @@ function stepRedstoneSimulation() {
         if (outLv > 0) setMax(directPower, k, outLv);
       }
     } else if (num === 61 || num === 62) {
-      // Java版完全準拠オブザーバー（6方向対応）：
-      // ・前面のブロックID/ダスト信号強度/ブロック状態変化のみ検知（通常固体ブロックの通電変化は誤検知しない）
-      // ・検知から正確に1RSティック(2gt)遅延で1RSティック(2gt)の強動力15パルスを出力面(meta.dir)へ放出
+      // Java版完全準拠オブザーバー（走査順序非依存のスナップショット方式：向かい合わせクロックも完全対称2RSティック周期）
       const meta = getMeta(x, y, z), [dx, dy, dz] = DIR6_VEC[meta.dir || 0] || DIR6_VEC[0];
       const fx = x - dx, fy = y - dy, fz = z - dz;
       const faceNum = getBlockNum(fx, fy, fz);
@@ -14856,26 +14894,10 @@ function stepRedstoneSimulation() {
       ) : '';
       const obsSig = `${faceNum}:${facePow}:${faceExtra}`;
       if (num === 62) {
-        // 出力パルス終了（1RSティック出力済み → 消灯へ戻す）
-        meta.lastObsSig = obsSig;
-        meta.timer = (meta.timer || 1) - 1;
-        if (meta.timer <= 0) setBlockNumRaw(x, y, z, 61, true);
-      } else if (meta.pendingPulse > 0) {
-        // 1RSティック遅延完了 → このティックから即座に強動力15パルスを出力！
-        meta.pendingPulse--;
-        meta.lastObsSig = obsSig;
-        if (meta.pendingPulse <= 0) {
-          setBlockNumRaw(x, y, z, 62, true);
-          meta.timer = 1;
-          setMax(frontDiodePower, `${x + dx},${y + dy},${z + dz}`, 15);
-          addStrongSolid(x + dx, y + dy, z + dz, 15);
-        }
-      } else {
-        if (meta.lastObsSig !== undefined && meta.lastObsSig !== obsSig) {
-          meta.pendingPulse = 1;
-        }
-        meta.lastObsSig = obsSig;
+        setMax(frontDiodePower, `${x + dx},${y + dy},${z + dz}`, 15);
+        addStrongSolid(x + dx, y + dy, z + dz, 15);
       }
+      observersPending.push([x, y, z, num, obsSig]);
     } else if (num === 53 || num === 55) {
       // リピーターON / コンパレーターON：前方1マスのみに直接注入＋不透過ブロックなら強動力化（空気・ガラス経由の横漏れ防止）
       const meta = getMeta(x, y, z), [dx, dz] = DIR_VEC[meta.dir || 0];
@@ -14898,6 +14920,28 @@ function stepRedstoneSimulation() {
       (NUM_TO_ID[num] && (NUM_TO_ID[num] === 'copper_bulb' || NUM_TO_ID[num].endsWith('_copper_bulb')))
     ) {
       devices.push([x, y, z, num]);
+    }
+  }
+
+  // オブザーバーの次ティック状態遷移をスナップショットから一括確定（方向・座標順による非対称を完全解消）
+  for (const [ox, oy, oz, onum, obsSig] of observersPending) {
+    const meta = getMeta(ox, oy, oz);
+    if (onum === 62) {
+      meta.lastObsSig = obsSig;
+      meta.timer = (meta.timer || 1) - 1;
+      if (meta.timer <= 0) setBlockNumRaw(ox, oy, oz, 61, true);
+    } else if (meta.pendingPulse > 0) {
+      meta.pendingPulse--;
+      meta.lastObsSig = obsSig;
+      if (meta.pendingPulse <= 0) {
+        setBlockNumRaw(ox, oy, oz, 62, true);
+        meta.timer = 1;
+      }
+    } else {
+      if (meta.lastObsSig !== undefined && meta.lastObsSig !== obsSig) {
+        meta.pendingPulse = 1;
+      }
+      meta.lastObsSig = obsSig;
     }
   }
 
@@ -15141,11 +15185,23 @@ function stepRedstoneSimulation() {
         }
       } else {
         if (rearPow && !isOnNow) {
-          meta.schedTarget = 1;
-          meta.schedTimer = delay;
+          if (delay <= 1) {
+            setBlockNumRaw(x, y, z, 53, true);
+            meta.schedTarget = 1;
+            meta.schedTimer = 0;
+          } else {
+            meta.schedTarget = 1;
+            meta.schedTimer = delay - 1;
+          }
         } else if (!rearPow && isOnNow) {
-          meta.schedTarget = 0;
-          meta.schedTimer = delay;
+          if (delay <= 1) {
+            setBlockNumRaw(x, y, z, 52, true);
+            meta.schedTarget = 0;
+            meta.schedTimer = 0;
+          } else {
+            meta.schedTarget = 0;
+            meta.schedTimer = delay - 1;
+          }
         }
       }
       return;
@@ -15193,11 +15249,9 @@ function stepRedstoneSimulation() {
         }
       }
       const nextOut = meta.sub ? Math.max(0, rearLv - sLv) : (rearLv >= sLv ? rearLv : 0);
-      // Java版準拠：初回起動も含め1RSティック(2gt)遅延で出力レベルを反映（減算クロック・フェーダークロック動作）
-      const applyLv = (meta.pendingOutLv !== undefined) ? meta.pendingOutLv : (num === 55 ? (meta.outLv || 0) : 0);
-      meta.pendingOutLv = nextOut;
-      meta.outLv = applyLv;
-      const want = applyLv > 0 ? 55 : 54;
+      // Java版完全準拠：正確に1RSティック(2gt)後＝次ティック先頭から出力反映（減算クロック5Hz・フェーダークロック完全動作）
+      meta.outLv = nextOut;
+      const want = nextOut > 0 ? 55 : 54;
       if (num !== want) setBlockNumRaw(x, y, z, want, true);
       return;
     }
@@ -15363,6 +15417,20 @@ function stepRedstoneSimulation() {
               if (it.durability <= 0) srcArr[pickIdx] = null;
             }
             consume = false;
+          } else if (it.id === 'honeycomb') {
+            const fIdHc = getBlock(fx, fy, fz) || '';
+            const waxCand = fIdHc && !fIdHc.startsWith('waxed_') && fIdHc.includes('copper') ? `waxed_${fIdHc}` : null;
+            if (waxCand && BLOCK_NUM[waxCand]) {
+              setBlock(fx, fy, fz, waxCand);
+              playSound('wood');
+            } else consume = false;
+          } else if (it.id === 'glass_bottle') {
+            const fNumGb = getBlockNum(fx, fy, fz);
+            if (isWaterNum(fNumGb)) {
+              const outWaterId = ITEM_DEFS.potion ? 'potion' : 'glass_bottle';
+              spawnDroppedItem(x + 0.5 + dx * 0.75, y + 0.5 + dy * 0.75, z + 0.5 + dz * 0.75, outWaterId, 1);
+              playSound('water');
+            } else consume = false;
           } else if (it.id === 'firework_rocket') {
             spawnFireParticle(x + 0.5 + dx * 0.9, y + 0.5 + dy * 0.9, z + 0.5 + dz * 0.9);
             spawnFireParticle(x + 0.5 + dx * 1.4, y + 0.8 + dy * 1.2, z + 0.5 + dz * 1.4);
@@ -15521,10 +15589,55 @@ function stepRedstoneSimulation() {
           for (let j = 0; j < arr.length; j++) if (!arr[j]) { arr[j] = makeOne(); return true; }
           return false;
         };
-        // 1) 真上のコンテナ・かまど・コンポスターを優先吸引（インベントリも不透過フルブロックも無い時のみドロップアイテム吸引：Java版準拠）
+        // 1) Java版完全準拠：搬出(PUSH)を先に実行し、同ティックに受け取った下流ホッパーの瞬間連鎖転送を防止
+        if (!hopperReceivedThisTick.has(k)) {
+          const hAtt = meta.attach || { dx: 0, dy: -1, dz: 0 };
+          const tx = x + hAtt.dx, ty = y + hAtt.dy, tz = z + hAtt.dz;
+          const dnK = `${tx},${ty},${tz}`, dnId = getBlock(tx, ty, tz);
+          if (dnId === 'furnace' || dnId === 'blast_furnace' || dnId === 'smoker') {
+            const fk = `${currentDimension}:${dnK}`;
+            if (!furnaceStorageMap.has(fk)) furnaceStorageMap.set(fk, { input: null, fuel: null, output: null, burnTime: 0, maxBurn: 0, cookTime: 0 });
+            const fo = furnaceStorageMap.get(fk);
+            const slotKey = (hAtt.dy === -1) ? 'input' : 'fuel';
+            const idx = hArr.findIndex(it => it && it.id && it.count > 0 && (slotKey !== 'fuel' || (ITEM_DEFS[it.id] && ITEM_DEFS[it.id].fuelValue > 0)));
+            if (idx >= 0) {
+              const itId = hArr[idx].id, maxS = getMaxStackSize(itId);
+              if (!fo[slotKey]) { fo[slotKey] = { id: itId, count: 1 }; hArr[idx].count--; if (hArr[idx].count <= 0) hArr[idx] = null; }
+              else if (fo[slotKey].id === itId && fo[slotKey].count < maxS) { fo[slotKey].count++; hArr[idx].count--; if (hArr[idx].count <= 0) hArr[idx] = null; }
+            }
+          } else if (dnId === 'composter' && hAtt.dy === -1) {
+            const cm = getMeta(tx, ty, tz);
+            const curLv = cm.compostLevel || 0;
+            if (curLv < 7) {
+              const isCompostable = id => /^(wheat_seeds|wheat|apple|carrot|potato|baked_potato|beetroot|beetroot_seeds|melon_slice|pumpkin|bread|cookie|cake|sugar_cane|kelp|moss_block|cactus|brown_mushroom|red_mushroom|pumpkin_pie)$/.test(id) || id.endsWith('_sapling') || id.endsWith('_leaves');
+              const idx = hArr.findIndex(it => it && it.id && it.count > 0 && isCompostable(it.id));
+              if (idx >= 0) {
+                hArr[idx].count--;
+                if (hArr[idx].count <= 0) hArr[idx] = null;
+                cm.compostLevel = Math.min(8, curLv + (Math.random() < 0.65 ? 1 : 0));
+                if (cm.compostLevel === 7) cm.compostLevel = 8;
+                dirtyChunks.add(chunkKey(worldToChunkCoord(tx), worldToChunkCoord(tz)));
+              }
+            }
+          } else if (dnId === 'chest' || dnId === 'trapped_chest' || dnId === 'barrel' || dnId === 'hopper' || dnId === 'dropper' || dnId === 'dispenser' || dnId === 'crafter' || isShulkerId(dnId)) {
+            if (!chestStorageMap.has(dnK)) chestStorageMap.set(dnK, new Array(dnId === 'hopper' ? 5 : (dnId === 'crafter' ? 9 : STANDARD_CONTAINER_SLOTS)).fill(null));
+            const dnArr = chestStorageMap.get(dnK);
+            const dnMeta = (dnId === 'crafter') ? getMeta(tx, ty, tz) : null;
+            for (let idx = 0; idx < hArr.length; idx++) {
+              if (hArr[idx] && hArr[idx].id && hArr[idx].count > 0 && addItemObjToArr(dnArr, hArr[idx], dnId, dnMeta)) {
+                hArr[idx].count--;
+                if (hArr[idx].count <= 0) hArr[idx] = null;
+                if (dnId === 'hopper') hopperReceivedThisTick.add(dnK);
+                break;
+              }
+            }
+          }
+        }
+        // 2) 真上のコンテナ・かまど・コンポスターを優先吸引（上に不透過ブロックがあるチェストはロック扱い・インベントリも不透過ブロックも無い時のみドロップ吸引）
         const upK = `${x},${y + 1},${z}`, upId = getBlock(x, y + 1, z);
         const hasUpInventory = (upId === 'furnace' || upId === 'blast_furnace' || upId === 'smoker' || upId === 'composter' ||
           upId === 'chest' || upId === 'trapped_chest' || upId === 'barrel' || upId === 'hopper' || upId === 'dropper' || upId === 'dispenser' || upId === 'crafter' || isShulkerId(upId));
+        const upChestBlocked = ((upId === 'chest' || upId === 'trapped_chest') && isOpaqueFullBlockAt(x, y + 2, z));
         if (upId === 'furnace' || upId === 'blast_furnace' || upId === 'smoker') {
           const fk = `${currentDimension}:${upK}`;
           const fo = furnaceStorageMap.get(fk);
@@ -15532,7 +15645,6 @@ function stepRedstoneSimulation() {
             fo.output.count--;
             if (fo.output.count <= 0) fo.output = null;
           } else if (fo && fo.fuel && fo.fuel.id === 'bucket' && fo.fuel.count > 0 && addItemObjToArr(hArr, fo.fuel)) {
-            // Java版準拠：溶岩バケツ燃焼後に燃料スロットに残った空バケツを下のホッパーが回収
             fo.fuel.count--;
             if (fo.fuel.count <= 0) fo.fuel = null;
           }
@@ -15542,7 +15654,7 @@ function stepRedstoneSimulation() {
             cm.compostLevel = 0;
             dirtyChunks.add(chunkKey(worldToChunkCoord(x), worldToChunkCoord(z)));
           }
-        } else if (chestStorageMap.has(upK)) {
+        } else if (!upChestBlocked && chestStorageMap.has(upK)) {
           const upArr = chestStorageMap.get(upK);
           const idx = upArr.findIndex(it => it && it.id && it.count > 0);
           if (idx >= 0 && addItemObjToArr(hArr, upArr[idx])) {
@@ -15559,47 +15671,6 @@ function stepRedstoneSimulation() {
                 if (d.count <= 0) { scene.remove(d.mesh); if (d.shadow) scene.remove(d.shadow); droppedItems.splice(di, 1); }
                 break;
               }
-            }
-          }
-        }
-        // 2) ノズル向き(下または設置側面)のコンテナ・かまど・コンポスターへ1個搬出
-        const hAtt = meta.attach || { dx: 0, dy: -1, dz: 0 };
-        const tx = x + hAtt.dx, ty = y + hAtt.dy, tz = z + hAtt.dz;
-        const dnK = `${tx},${ty},${tz}`, dnId = getBlock(tx, ty, tz);
-        if (dnId === 'furnace' || dnId === 'blast_furnace' || dnId === 'smoker') {
-          const fk = `${currentDimension}:${dnK}`;
-          if (!furnaceStorageMap.has(fk)) furnaceStorageMap.set(fk, { input: null, fuel: null, output: null, burnTime: 0, maxBurn: 0, cookTime: 0 });
-          const fo = furnaceStorageMap.get(fk);
-          const slotKey = (hAtt.dy === -1) ? 'input' : 'fuel';
-          const idx = hArr.findIndex(it => it && it.id && it.count > 0 && (slotKey !== 'fuel' || (ITEM_DEFS[it.id] && ITEM_DEFS[it.id].fuelValue > 0)));
-          if (idx >= 0) {
-            const itId = hArr[idx].id, maxS = getMaxStackSize(itId);
-            if (!fo[slotKey]) { fo[slotKey] = { id: itId, count: 1 }; hArr[idx].count--; if (hArr[idx].count <= 0) hArr[idx] = null; }
-            else if (fo[slotKey].id === itId && fo[slotKey].count < maxS) { fo[slotKey].count++; hArr[idx].count--; if (hArr[idx].count <= 0) hArr[idx] = null; }
-          }
-        } else if (dnId === 'composter' && hAtt.dy === -1) {
-          const cm = getMeta(tx, ty, tz);
-          const curLv = cm.compostLevel || 0;
-          if (curLv < 7) {
-            const isCompostable = id => /^(wheat_seeds|wheat|apple|carrot|potato|baked_potato|beetroot|beetroot_seeds|melon_slice|pumpkin|bread|cookie|cake|sugar_cane|kelp|moss_block|cactus|brown_mushroom|red_mushroom|pumpkin_pie)$/.test(id) || id.endsWith('_sapling') || id.endsWith('_leaves');
-            const idx = hArr.findIndex(it => it && it.id && it.count > 0 && isCompostable(it.id));
-            if (idx >= 0) {
-              hArr[idx].count--;
-              if (hArr[idx].count <= 0) hArr[idx] = null;
-              cm.compostLevel = Math.min(8, curLv + (Math.random() < 0.65 ? 1 : 0));
-              if (cm.compostLevel === 7) cm.compostLevel = 8;
-              dirtyChunks.add(chunkKey(worldToChunkCoord(tx), worldToChunkCoord(tz)));
-            }
-          }
-        } else if (dnId === 'chest' || dnId === 'trapped_chest' || dnId === 'barrel' || dnId === 'hopper' || dnId === 'dropper' || dnId === 'dispenser' || dnId === 'crafter' || isShulkerId(dnId)) {
-          if (!chestStorageMap.has(dnK)) chestStorageMap.set(dnK, new Array(dnId === 'hopper' ? 5 : (dnId === 'crafter' ? 9 : STANDARD_CONTAINER_SLOTS)).fill(null));
-          const dnArr = chestStorageMap.get(dnK);
-          const dnMeta = (dnId === 'crafter') ? getMeta(tx, ty, tz) : null;
-          for (let idx = 0; idx < hArr.length; idx++) {
-            if (hArr[idx] && hArr[idx].id && hArr[idx].count > 0 && addItemObjToArr(dnArr, hArr[idx], dnId, dnMeta)) {
-              hArr[idx].count--;
-              if (hArr[idx].count <= 0) hArr[idx] = null;
-              break;
             }
           }
         }
@@ -15623,8 +15694,8 @@ function stepRedstoneSimulation() {
             const tx = x + dx, ty = y + dy, tz = z + dz, tk = `${tx},${ty},${tz}`;
             const dstId = getBlock(tx, ty, tz);
             let rem = res.count || 1;
-            if (dstId === 'chest' || dstId === 'trapped_chest' || dstId === 'barrel' || dstId === 'hopper' || dstId === 'dropper' || dstId === 'dispenser' || isShulkerId(dstId)) {
-              if (!chestStorageMap.has(tk)) chestStorageMap.set(tk, new Array(dstId === 'hopper' ? 5 : STANDARD_CONTAINER_SLOTS).fill(null));
+            if (dstId === 'chest' || dstId === 'trapped_chest' || dstId === 'barrel' || dstId === 'hopper' || dstId === 'dropper' || dstId === 'dispenser' || dstId === 'crafter' || isShulkerId(dstId)) {
+              if (!chestStorageMap.has(tk)) chestStorageMap.set(tk, new Array(dstId === 'hopper' ? 5 : (dstId === 'crafter' ? 9 : STANDARD_CONTAINER_SLOTS)).fill(null));
               const dstArr = chestStorageMap.get(tk), maxS = getMaxStackSize(res.id);
               for (let j = 0; j < dstArr.length && rem > 0; j++) {
                 if (dstArr[j] && dstArr[j].id === res.id && dstArr[j].count < maxS) {
@@ -25906,9 +25977,8 @@ function syncTouchUiMode() {
 }
 syncTouchUiMode();
 if (isTouchDevice) {
-  // スマホGPU負荷軽減（解像度上限1.25・描画距離を軽量最適化）
   if (typeof renderer !== 'undefined' && renderer.setPixelRatio) {
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+    renderer.setPixelRatio(gameConfig.perfMode ? 1.0 : Math.min(window.devicePixelRatio || 1, 2.0));
   }
 }
 
@@ -27963,6 +28033,7 @@ const JAPAN_PRESETS = {
   fuji_5th:    { name: '富士山 五合目 (2,305m)', lat: 35.3947, lon: 138.7327, yaw: Math.PI, pitch: 0.16, lodKm: 30, flyAlt: 0, creative: false },
   chiba_sky:   { name: '千葉県一望（市原上空）', lat: 35.4200, lon: 140.1800, yaw: Math.PI * 0.85, pitch: -0.35, lodKm: 70, flyAlt: 1850, creative: true, flyMult: 25 },
   funabashi:   { name: '千葉県 船橋・東京湾岸', lat: 35.6858, lon: 139.9904, yaw: Math.PI, pitch: -0.02, lodKm: 30, flyAlt: 0, creative: false },
+  tokyo_tower: { name: '東京タワー（芝公園）', lat: 35.6572, lon: 139.7454, yaw: 0.0, pitch: 0.28, lodKm: 30, flyAlt: 0, creative: false },
   tokyo:       { name: '東京駅・丸の内', lat: 35.6812, lon: 139.7671, yaw: Math.PI * 0.65, pitch: 0.0, lodKm: 30, flyAlt: 0, creative: false },
   yarigatake:  { name: '北アルプス 槍ヶ岳 (3,180m)', lat: 36.3420, lon: 137.6476, yaw: Math.PI, pitch: -0.08, lodKm: 30, flyAlt: 0, creative: false },
   kyoto:       { name: '京都 清水寺・東山', lat: 34.9949, lon: 135.7850, yaw: Math.PI * 0.5, pitch: -0.04, lodKm: 15, flyAlt: 0, creative: false },
@@ -28007,17 +28078,21 @@ const _jpTileCanvas = document.createElement('canvas');
 _jpTileCanvas.width = 256; _jpTileCanvas.height = 256;
 const _jpTileCtx = _jpTileCanvas.getContext('2d', { willReadFrequently: true });
 
-let _jpLodDirty = true, _jpLodCenterX = 1e9, _jpLodCenterZ = 1e9, _jpLodBuiltKm = -1, _jpLodBuiltStyle = '';
+let _jpLodDirty = true, _jpLodCenterX = 1e9, _jpLodCenterZ = 1e9, _jpLodBuiltKm = -1, _jpLodBuiltStyle = '', _jpLodBuiltZoom = -1;
 let _jpLodRebuildCooldown = 0, _jpChunksNeedRefresh = false, _jpChunkRefreshCooldown = 0;
 let _jpWarpSnapTimer = 0, _jpWarpFlyAlt = 0;
-let _jpHudTimer = 0, _jpLastPrecisionLabel = '読込中...';
-let japanLodMesh = null;
+let _jpHudTimer = 0, _jpLastPrecisionLabel = '1cm高精度DEM', _jpActivePhotoZ = 15;
+let japanLodMesh = null; // THREE.Group of crisp textured slippy-tile meshes
+const _jpTileMeshPool = new Map();
 
 function _evictOldMapEntries(map, maxSize) {
   if (map.size <= maxSize) return;
   const over = map.size - maxSize;
   let n = 0;
-  for (const k of map.keys()) {
+  for (const [k, val] of map.entries()) {
+    if (val && val.texture && typeof val.texture.dispose === 'function') {
+      try { val.texture.dispose(); } catch (e) {}
+    }
     map.delete(k);
     if (++n >= over) break;
   }
@@ -28029,7 +28104,7 @@ function jpRequestDemTile(layer, z, tx, ty) {
   if (existing) return existing;
   const entry = { status: 'loading', data: null, layer, z, tx, ty };
   jpDemCache.set(key, entry);
-  _evictOldMapEntries(jpDemCache, 180);
+  _evictOldMapEntries(jpDemCache, 320);
 
   const img = new Image();
   img.crossOrigin = 'anonymous';
@@ -28049,6 +28124,7 @@ function jpRequestDemTile(layer, z, tx, ty) {
       entry.status = 'ok';
       if (z >= 14) _jpChunksNeedRefresh = true;
       _jpLodDirty = true;
+      _jpStructDemDirty = true;
     } catch (e) {
       entry.status = 'err';
     }
@@ -28069,20 +28145,35 @@ function jpRequestPhotoTile(z, tx, ty) {
   const key = `${z}/${tx}/${ty}`;
   const existing = jpPhotoCache.get(key);
   if (existing) return existing;
-  const entry = { status: 'loading', data: null };
+  const entry = { status: 'loading', data: null, texture: null, img: null };
   jpPhotoCache.set(key, entry);
-  _evictOldMapEntries(jpPhotoCache, 140);
+  _evictOldMapEntries(jpPhotoCache, 340);
 
   const img = new Image();
   img.crossOrigin = 'anonymous';
   img.onload = () => {
     try {
-      _jpTileCtx.clearRect(0, 0, 256, 256);
-      _jpTileCtx.drawImage(img, 0, 0, 256, 256);
-      entry.data = new Uint8ClampedArray(_jpTileCtx.getImageData(0, 0, 256, 256).data);
+      const tex = new THREE.Texture(img);
+      tex.needsUpdate = true;
+      tex.generateMipmaps = true;
+      tex.minFilter = THREE.LinearMipmapLinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+      tex.wrapS = THREE.ClampToEdgeWrapping;
+      tex.wrapT = THREE.ClampToEdgeWrapping;
+      if (typeof renderer !== 'undefined' && renderer.capabilities) {
+        tex.anisotropy = Math.min(16, renderer.capabilities.getMaxAnisotropy() || 4);
+      }
+      entry.texture = tex;
+      entry.img = img;
+      // チャンク地表判定用ピクセルは必要なズームのみ抽出（高ズーム時のCPU負荷削減）
+      if (z <= 15) {
+        _jpTileCtx.clearRect(0, 0, 256, 256);
+        _jpTileCtx.drawImage(img, 0, 0, 256, 256);
+        entry.data = new Uint8ClampedArray(_jpTileCtx.getImageData(0, 0, 256, 256).data);
+      }
       entry.status = 'ok';
       _jpLodDirty = true;
-      if (z >= 14) _jpChunksNeedRefresh = true;
+      if (z >= 14 && z <= 15) _jpChunksNeedRefresh = true;
     } catch (e) {
       entry.status = 'err';
     }
@@ -28236,10 +28327,10 @@ function generateJapanChunk(cx, cz, key) {
         const [r, g, b] = rgb;
         const bright = (r + g + b) / 3;
         const sat = Math.max(r, g, b) - Math.min(r, g, b);
-        if (b > r + 14 && b >= g - 4 && bright < 125 && slope < 0.45) isPhotoWater = true;
+        if (((elevM < 4.5 && b > r + 16 && b >= g - 2 && bright < 120) || (b > r + 28 && b > g + 12 && bright < 110)) && slope < 0.22) isPhotoWater = true;
         else if (elevM > 2200 && bright > 175 && sat < 28) isPhotoSnow = true;
-        else if (g > r + 6 && g >= b + 4 && bright < 135) isPhotoForest = true;
-        else if (elevM < 450 && slope < 0.35 && sat < 24 && bright > 95) isPhotoUrban = true;
+        else if (g > r + 6 && g >= b + 4 && bright < 145) isPhotoForest = true;
+        else if (elevM < 450 && slope < 0.35 && sat < 28 && bright > 65) isPhotoUrban = true;
       }
 
       let surfB = B_GRASS, subB = B_DIRT;
@@ -28319,26 +28410,341 @@ function generateJapanChunk(cx, cz, key) {
 }
 
 // =============================================================================
-// ULTRA-LIGHTWEIGHT LOD DISTANT TERRAIN (1 Draw Call / up to 70km Chiba & Mt.Fuji!)
+// ULTRA-SHARP MULTI-RING TEXTURED 1cm-PRECISION TERRAIN (GSI Z18 Photo + DEM5A)
 // =============================================================================
-function jpGetLodElevation(lat, lon, lodZ) {
-  const ft = jpLatLonToTileFloat(lat, lon, lodZ);
-  const tx = Math.floor(ft.tx), ty = Math.floor(ft.ty);
-  const entry = jpRequestDemTile('dem_png', lodZ, tx, ty);
-  if (entry && entry.status === 'ok') {
-    const s = jpSampleDemFromEntry(entry, ft.tx, ft.ty);
-    if (s.ok) return Number.isNaN(s.elev) ? 0.0 : s.elev;
+function jpTileToWorldBounds(z, tx, ty) {
+  const n = Math.pow(2, z);
+  const cosLat = Math.cos(japanOriginLat * Math.PI / 180);
+  const scale = 1.0 / Math.max(0.15, cosLat);
+  const halfWorld = Math.PI * JP_EARTH_R;
+  const mx0 = halfWorld * (2 * tx / n - 1);
+  const mx1 = halfWorld * (2 * (tx + 1) / n - 1);
+  const my0 = halfWorld * (1 - 2 * ty / n);       // North edge (larger Mercator Y -> smaller wz)
+  const my1 = halfWorld * (1 - 2 * (ty + 1) / n); // South edge (smaller Mercator Y -> larger wz)
+  return {
+    wx0: (mx0 - japanOriginMercX) / scale,
+    wx1: (mx1 - japanOriginMercX) / scale,
+    wz0: -(my0 - japanOriginMercY) / scale,
+    wz1: -(my1 - japanOriginMercY) / scale
+  };
+}
+
+function jpGet1cmElevationInfo(lat, lon, preferZ) {
+  // 1cm垂直精度 (0.01m) DEM階層サンプリング: DEM5A(z15) -> DEM5B(z15) -> DEM10B(z14) -> DEM(lodZ)
+  if (preferZ >= 14) {
+    const f15 = jpLatLonToTileFloat(lat, lon, 15);
+    const tx15 = Math.floor(f15.tx), ty15 = Math.floor(f15.ty);
+    const e5a = jpRequestDemTile('dem5a_png', 15, tx15, ty15);
+    if (e5a && e5a.status === 'ok') {
+      const s = jpSampleDemFromEntry(e5a, f15.tx, f15.ty);
+      if (s.ok) return { elev: Number.isNaN(s.elev) ? 0.0 : s.elev, ready: true, z: 15 };
+    }
+    if (e5a && e5a.status === 'err') {
+      const e5b = jpRequestDemTile('dem5b_png', 15, tx15, ty15);
+      if (e5b && e5b.status === 'ok') {
+        const s = jpSampleDemFromEntry(e5b, f15.tx, f15.ty);
+        if (s.ok) return { elev: Number.isNaN(s.elev) ? 0.0 : s.elev, ready: true, z: 15 };
+      }
+    }
   }
-  return jpFallbackElevation(lat, lon);
+  const demZ = Math.max(10, Math.min(14, preferZ));
+  const fd = jpLatLonToTileFloat(lat, lon, demZ);
+  const txd = Math.floor(fd.tx), tyd = Math.floor(fd.ty);
+  const ed = jpRequestDemTile('dem_png', demZ, txd, tyd);
+  if (ed && ed.status === 'ok') {
+    const s = jpSampleDemFromEntry(ed, fd.tx, fd.ty);
+    if (s.ok) return { elev: Number.isNaN(s.elev) ? 0.0 : s.elev, ready: true, z: demZ };
+  }
+  // 親ズームのDEMキャッシュがあれば即座に補間表示（読み込み中の段差を防止）
+  for (let pz = demZ - 1; pz >= 10; pz--) {
+    const fp = jpLatLonToTileFloat(lat, lon, pz);
+    const ep = jpDemCache.get(`dem_png/${pz}/${Math.floor(fp.tx)}/${Math.floor(fp.ty)}`);
+    if (ep && ep.status === 'ok') {
+      const s = jpSampleDemFromEntry(ep, fp.tx, fp.ty);
+      if (s.ok) return { elev: Number.isNaN(s.elev) ? 0.0 : s.elev, ready: true, z: pz };
+    }
+  }
+  return { elev: jpFallbackElevation(lat, lon), ready: false, z: 0 };
+}
+
+function jpGet1cmElevationAt(lat, lon, preferZ) {
+  return jpGet1cmElevationInfo(lat, lon, preferZ).elev;
+}
+
+function jpFindPhotoTextureWithFallback(z, tx, ty) {
+  const exact = jpRequestPhotoTile(z, tx, ty);
+  if (exact && exact.status === 'ok' && exact.texture) {
+    return { texture: exact.texture, u0: 0, v0: 0, u1: 1, v1: 1, exact: true };
+  }
+  // 読み込み中は親タイルの該当UV領域を即座に表示（白抜けゼロ）
+  for (let d = 1; d <= 5 && (z - d) >= 9; d++) {
+    const pz = z - d;
+    const ptx = tx >> d, pty = ty >> d;
+    const pe = jpPhotoCache.get(`${pz}/${ptx}/${pty}`) || (d === 2 ? jpRequestPhotoTile(pz, ptx, pty) : null);
+    if (pe && pe.status === 'ok' && pe.texture) {
+      const span = 1 << d;
+      const fx = (tx - (ptx << d)) / span;
+      const fy = (ty - (pty << d)) / span;
+      return {
+        texture: pe.texture,
+        u0: fx, u1: fx + 1 / span,
+        v0: fy, v1: fy + 1 / span,
+        exact: false
+      };
+    }
+  }
+  return null;
+}
+
+let _jpMcBlockPalette = null;
+let _jpMcDetailTex = null;
+
+function _jpAvgCanvasRGB(canvas, fallback) {
+  try {
+    if (!canvas || !canvas.width || !canvas.height) return fallback;
+    const tc = document.createElement('canvas');
+    tc.width = 16; tc.height = 16;
+    const ctx = tc.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(canvas, 0, 0, 16, 16);
+    const d = ctx.getImageData(0, 0, 16, 16).data;
+    let r = 0, g = 0, b = 0, n = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i + 3] < 128) continue;
+      r += d[i]; g += d[i + 1]; b += d[i + 2]; n++;
+    }
+    if (n === 0) return fallback;
+    return [r / (n * 255), g / (n * 255), b / (n * 255)];
+  } catch (e) {
+    return fallback;
+  }
+}
+
+function jpGetMcBlockPalette() {
+  if (_jpMcBlockPalette) return _jpMcBlockPalette;
+  const pick = (id, fb) => {
+    const cv = (typeof uiIconCanvases !== 'undefined' && uiIconCanvases[id]) ? uiIconCanvases[id] : null;
+    return _jpAvgCanvasRGB(cv, fb);
+  };
+  _jpMcBlockPalette = {
+    water:     [0.19, 0.42, 0.78],
+    sand:      pick('sand',                [0.86, 0.81, 0.64]),
+    grass:     [0.44, 0.66, 0.30],
+    forest:    [0.33, 0.54, 0.24],
+    podzol:    pick('podzol',              [0.43, 0.35, 0.22]),
+    andesite:  pick('andesite',            [0.53, 0.53, 0.53]),
+    stone:     pick('stone',               [0.49, 0.49, 0.49]),
+    gravel:    pick('gravel',              [0.51, 0.50, 0.50]),
+    deepslate: pick('deepslate',           [0.31, 0.31, 0.34]),
+    basalt:    pick('basalt',              [0.31, 0.30, 0.33]),
+    snow:      pick('snow_block',          [0.95, 0.98, 0.98]),
+    concrete:  pick('light_gray_concrete', [0.64, 0.65, 0.63]),
+    road:      [0.48, 0.50, 0.52]
+  };
+  return _jpMcBlockPalette;
+}
+
+function jpGetMcDetailTexture() {
+  if (_jpMcDetailTex) return _jpMcDetailTex;
+  const cv = document.createElement('canvas');
+  cv.width = 32; cv.height = 32;
+  const ctx = cv.getContext('2d');
+  for (let y = 0; y < 32; y++) {
+    for (let x = 0; x < 32; x++) {
+      const h = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
+      const n = h - Math.floor(h);
+      const v = Math.round(234 + n * 21); // subtle 16x16 Minecraft block pixel grain
+      ctx.fillStyle = `rgb(${v},${v},${v})`;
+      ctx.fillRect(x, y, 1, 1);
+    }
+  }
+  const tex = new THREE.CanvasTexture(cv);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.magFilter = THREE.NearestFilter;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.needsUpdate = true;
+  _jpMcDetailTex = tex;
+  return tex;
+}
+
+// マイクラ本体の generateJapanChunk と完全一致するブロック色分類（富士山の色違和感を完全解消）
+function jpGetTerrainColorRGB(elev, slope = 0, wx = 0, wz = 0, rgb = null) {
+  const P = jpGetMcBlockPalette();
+  let isPhotoWater = false, isPhotoUrban = false, isPhotoForest = false, isPhotoSnow = false;
+  if (rgb) {
+    const [r, g, b] = rgb;
+    const bright = (r + g + b) / 3;
+    const sat = Math.max(r, g, b) - Math.min(r, g, b);
+    if (((elev < 4.5 && b > r + 16 && b >= g - 2 && bright < 120) || (b > r + 28 && b > g + 12 && bright < 110)) && slope < 0.22) isPhotoWater = true;
+    else if (elev > 2200 && bright > 175 && sat < 28) isPhotoSnow = true;
+    else if (g > r + 6 && g >= b + 4 && bright < 145) isPhotoForest = true;
+    else if (elev < 450 && slope < 0.35 && sat < 28 && bright > 65) isPhotoUrban = true;
+  }
+  if (elev <= 0.05) return P.water;
+  if (isPhotoWater) return P.water;
+  if (isPhotoSnow || elev >= 2950 || (elev >= 2650 && slope < 0.85)) return P.snow;
+  if (elev >= 2300) {
+    const hN = hash2D(Math.floor(wx * 0.25), Math.floor(wz * 0.25));
+    if (slope > 0.9 || hN < 0.45) return P.basalt;
+    return hN < 0.78 ? P.gravel : P.deepslate;
+  }
+  if (slope >= 1.25) return slope > 1.9 ? P.deepslate : P.andesite;
+  if (elev <= 2.4 && slope < 0.45 && !isPhotoUrban && !isPhotoForest) return P.sand;
+  if (isPhotoUrban) {
+    const hU = hash2D(Math.floor(wx * 0.25), Math.floor(wz * 0.25));
+    return (rgb && (rgb[0] + rgb[1] + rgb[2]) < 300) ? P.road : (hU < 0.55 ? P.concrete : P.andesite);
+  }
+  if (elev >= 1500) {
+    const hP = hash2D(Math.floor(wx * 0.2), Math.floor(wz * 0.2));
+    return hP < 0.35 ? P.podzol : P.forest;
+  }
+  if (isPhotoForest || elev >= 450) return P.forest;
+  return P.grass;
 }
 
 function disposeJapanLodMesh() {
   if (japanLodMesh) {
     scene.remove(japanLodMesh);
-    if (japanLodMesh.geometry) japanLodMesh.geometry.dispose();
-    if (japanLodMesh.material) japanLodMesh.material.dispose();
+    japanLodMesh.traverse(obj => {
+      if (obj.isMesh) {
+        if (obj.geometry) obj.geometry.dispose();
+        if (obj.material) obj.material.dispose();
+      }
+    });
     japanLodMesh = null;
   }
+  _jpTileMeshPool.clear();
+}
+
+function jpPickInnerPhotoZoom(agl) {
+  if (agl < 180)  return 18; // ~0.48m/px (建物・車線・公園がクッキリ)
+  if (agl < 650)  return 17; // ~0.96m/px
+  if (agl < 1800) return 16; // ~1.9m/px
+  if (agl < 5200) return 15; // ~3.8m/px (高度4000mでも街並み・海岸線が超鮮明)
+  return 14;
+}
+
+function jpBuildSingleTileMesh(z, tx, ty, ringIdx, segs, usePhoto, cutoutBox) {
+  const b = jpTileToWorldBounds(z, tx, ty);
+  const vCount = (segs + 1) * (segs + 1);
+  const pos = new Float32Array(vCount * 3);
+  const uv  = new Float32Array(vCount * 2);
+  const col = new Float32Array(vCount * 3);
+  const elevs = new Float32Array(vCount);
+  const yDrop = -ringIdx * 0.35;
+
+  const texInfo = usePhoto ? jpFindPhotoTextureWithFallback(z, tx, ty) : null;
+  const uStart = texInfo ? texInfo.u0 : 0, uSpan = texInfo ? (texInfo.u1 - texInfo.u0) : 1;
+  const vStart = texInfo ? texInfo.v0 : 0, vSpan = texInfo ? (texInfo.v1 - texInfo.v0) : 1;
+
+  for (let iz = 0; iz <= segs; iz++) {
+    const fv = iz / segs;
+    const wz = b.wz0 + (b.wz1 - b.wz0) * fv;
+    for (let ix = 0; ix <= segs; ix++) {
+      const fu = ix / segs;
+      const wx = b.wx0 + (b.wx1 - b.wx0) * fu;
+      const vi = iz * (segs + 1) + ix;
+      const ll = jpWorldXZToLatLon(wx, wz);
+      const rawElev = jpGet1cmElevationAt(ll.lat, ll.lon, z);
+      // 1cm単位 (0.01m) の正確な標高を丸めずに保持、海域は波打ちノイズなしの完全フラット
+      const elev = (rawElev <= 0.02) ? 0.0 : Math.round(rawElev * 100) / 100;
+      elevs[vi] = elev;
+
+      pos[vi * 3]     = wx;
+      pos[vi * 3 + 1] = SEA_LEVEL + elev + yDrop;
+      pos[vi * 3 + 2] = wz;
+
+      // Three.jsのTexture UVは上がv=1、下がv=0
+      if (usePhoto && texInfo) {
+        uv[vi * 2]     = uStart + fu * uSpan;
+        uv[vi * 2 + 1] = 1.0 - (vStart + fv * vSpan);
+        col[vi * 3] = 1.0; col[vi * 3 + 1] = 1.0; col[vi * 3 + 2] = 1.0;
+      } else {
+        // マイクラブロック色統一モード：16x16ブロック粒度ディテールUVをワールド座標でタイリング
+        uv[vi * 2]     = wx * 0.0625;
+        uv[vi * 2 + 1] = wz * 0.0625;
+        col[vi * 3] = 1.0; col[vi * 3 + 1] = 1.0; col[vi * 3 + 2] = 1.0;
+      }
+    }
+  }
+
+  // 1cm精度DEMから勾配・マイクラブロック色分類・陰影（ヒルシェード）を計算
+  const cellW = Math.max(0.5, Math.abs(b.wx1 - b.wx0) / segs);
+  const cellH = Math.max(0.5, Math.abs(b.wz1 - b.wz0) / segs);
+  for (let iz = 0; iz <= segs; iz++) {
+    const iz0 = Math.max(0, iz - 1), iz1 = Math.min(segs, iz + 1);
+    const dz = Math.max(0.5, (iz1 - iz0) * cellH);
+    for (let ix = 0; ix <= segs; ix++) {
+      const ix0 = Math.max(0, ix - 1), ix1 = Math.min(segs, ix + 1);
+      const dx = Math.max(0.5, (ix1 - ix0) * cellW);
+      const vi = iz * (segs + 1) + ix;
+      const ev = elevs[vi];
+      const hx = (elevs[iz * (segs + 1) + ix1] - elevs[iz * (segs + 1) + ix0]) / dx;
+      const hz = (elevs[iz1 * (segs + 1) + ix] - elevs[iz0 * (segs + 1) + ix]) / dz;
+      const slope = Math.hypot(hx, hz);
+      if (!(usePhoto && texInfo)) {
+        const wxV = pos[vi * 3], wzV = pos[vi * 3 + 2];
+        const llV = jpWorldXZToLatLon(wxV, wzV);
+        const rgbV = jpSamplePhotoRGB(llV.lat, llV.lon, 14, false);
+        const tc = jpGetTerrainColorRGB(ev, slope, wxV, wzV, rgbV);
+        col[vi * 3] = tc[0]; col[vi * 3 + 1] = tc[1]; col[vi * 3 + 2] = tc[2];
+      }
+      if (ev <= 0.02) continue;
+      const nx = -hx, ny = 1.0, nz = -hz;
+      const nLen = Math.hypot(nx, ny, nz) || 1;
+      const ndl = (nx * 0.48 + ny * 0.80 + nz * -0.35) / nLen;
+      const shade = (usePhoto && texInfo)
+        ? Math.max(0.84, Math.min(1.08, 0.72 + ndl * 0.38))
+        : Math.max(0.72, Math.min(1.10, 0.68 + ndl * 0.42));
+      col[vi * 3]     = Math.min(1, col[vi * 3]     * shade);
+      col[vi * 3 + 1] = Math.min(1, col[vi * 3 + 1] * shade);
+      col[vi * 3 + 2] = Math.min(1, col[vi * 3 + 2] * shade);
+    }
+  }
+
+  const idxArr = [];
+  for (let iz = 0; iz < segs; iz++) {
+    for (let ix = 0; ix < segs; ix++) {
+      const i00 = iz * (segs + 1) + ix;
+      const i10 = i00 + 1;
+      const i01 = i00 + (segs + 1);
+      const i11 = i01 + 1;
+      if (cutoutBox) {
+        const mx = (pos[i00 * 3] + pos[i11 * 3]) * 0.5;
+        const mz = (pos[i00 * 3 + 2] + pos[i11 * 3 + 2]) * 0.5;
+        if (mx > cutoutBox.minX && mx < cutoutBox.maxX && mz > cutoutBox.minZ && mz < cutoutBox.maxZ) continue;
+      }
+      idxArr.push(i00, i01, i10, i10, i01, i11);
+    }
+  }
+  if (idxArr.length === 0) return null;
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  geo.setIndex(idxArr);
+  geo.computeVertexNormals();
+
+  const matOpts = {
+    vertexColors: true,
+    side: THREE.FrontSide,
+    polygonOffset: ringIdx > 0,
+    polygonOffsetFactor: ringIdx * 2,
+    polygonOffsetUnits: ringIdx * 2
+  };
+  if (usePhoto && texInfo && texInfo.texture) {
+    matOpts.map = texInfo.texture;
+  } else {
+    matOpts.map = jpGetMcDetailTexture();
+  }
+  const mat = new THREE.MeshBasicMaterial(matOpts);
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.frustumCulled = true;
+  mesh.castShadow = false;
+  mesh.receiveShadow = false;
+  mesh.renderOrder = -ringIdx;
+  return mesh;
 }
 
 function rebuildJapanLodMesh() {
@@ -28348,116 +28754,836 @@ function rebuildJapanLodMesh() {
     return;
   }
 
-  const radiusM = japanLodKm * 1000;
-  const lodZ = (japanLodKm <= 6) ? 13 : (japanLodKm <= 16 ? 12 : (japanLodKm <= 35 ? 11 : 10));
-  const photoZ = Math.min(12, lodZ);
-  const N = (japanLodKm >= 50) ? 132 : 112;
-  const snapStep = Math.max(16, Math.round(radiusM / 120));
-  const centerX = Math.round(player.x / snapStep) * snapStep;
-  const centerZ = Math.round(player.z / snapStep) * snapStep;
-  _jpLodCenterX = centerX; _jpLodCenterZ = centerZ;
-  _jpLodBuiltKm = japanLodKm; _jpLodBuiltStyle = japanLodStyle;
+  const llP = jpWorldXZToLatLon(player.x, player.z);
+  const groundRes = jpGetExactElevationAtLatLon(llP.lat, llP.lon, false);
+  const groundElev = (groundRes && groundRes.ready && !Number.isNaN(groundRes.elev)) ? Math.max(0, groundRes.elev) : 0;
+  const agl = Math.max(0, (player.y - SEA_LEVEL) - groundElev);
 
-  const coords = new Float32Array(N + 1);
-  const innerLinear = Math.min(radiusM * 0.14, 1800);
-  for (let i = 0; i <= N; i++) {
-    const t = (i / N) * 2 - 1;
-    const at = Math.abs(t);
-    const dist = innerLinear * at + (radiusM - innerLinear) * (at * at);
-    coords[i] = (t < 0 ? -dist : dist);
-  }
+  const z0 = jpPickInnerPhotoZoom(agl);
+  _jpActivePhotoZ = z0;
+  _jpLodCenterX = player.x;
+  _jpLodCenterZ = player.z;
+  _jpLodBuiltKm = japanLodKm;
+  _jpLodBuiltStyle = japanLodStyle;
+  _jpLodBuiltZoom = z0;
 
-  const vCount = (N + 1) * (N + 1);
-  const pos = new Float32Array(vCount * 3);
-  const col = new Float32Array(vCount * 3);
-  const elevs = new Float32Array(vCount);
+  // 古いリングを破棄して新しい高精細マルチリンググループを構築
+  disposeJapanLodMesh();
+  const group = new THREE.Group();
   const usePhoto = (japanLodStyle === 'photo');
 
+  // 低空(90m以下)の時のみプレイヤー直下の1:1ボクセルチャンク窓を開ける。高空飛行時は中央まで隙間なく超高精細航空写真で描画！
   const blockHalf = Math.max(16, (RENDER_RADIUS - 0.5) * CHUNK_SIZE);
   const pChunkCenterX = worldToChunkCoord(Math.floor(player.x)) * 16 + 8;
   const pChunkCenterZ = worldToChunkCoord(Math.floor(player.z)) * 16 + 8;
+  const voxelCutout = (agl <= 90) ? {
+    minX: pChunkCenterX - blockHalf, maxX: pChunkCenterX + blockHalf,
+    minZ: pChunkCenterZ - blockHalf, maxZ: pChunkCenterZ + blockHalf
+  } : null;
 
-  for (let iz = 0; iz <= N; iz++) {
-    const wz = centerZ + coords[iz];
-    for (let ix = 0; ix <= N; ix++) {
-      const wx = centerX + coords[ix];
-      const vi = iz * (N + 1) + ix;
-      const ll = jpWorldXZToLatLon(wx, wz);
-      const elev = jpGetLodElevation(ll.lat, ll.lon, lodZ);
-      elevs[vi] = elev;
+  // 最大半径(japanLodKm)をカバーするよう3〜4段の同心円リングズームを自動決定
+  const ringDefs = [];
+  const cosLat = Math.max(0.2, Math.cos(llP.lat * Math.PI / 180));
+  const worldCirc = 2 * Math.PI * JP_EARTH_R * cosLat;
+  const targetRadiusM = japanLodKm * 1000;
 
-      const dToBlock = Math.max(Math.abs(wx - pChunkCenterX), Math.abs(wz - pChunkCenterZ)) - blockHalf;
-      const seamDrop = (dToBlock < 64) ? -1.2 : 0.0;
-      const wy = SEA_LEVEL + Math.max(0, elev) + seamDrop;
-      pos[vi * 3]     = wx;
-      pos[vi * 3 + 1] = wy;
-      pos[vi * 3 + 2] = wz;
+  // Ring 0: 直下の超高精細リング (5x5タイル, 20分割/タイル)
+  ringDefs.push({ z: z0, halfTiles: 2, segs: 20 });
+  let curZ = z0 - 2;
+  while (curZ >= 10 && ringDefs.length < 4) {
+    const tileM = worldCirc / Math.pow(2, curZ);
+    const halfT = (curZ <= 11 || ringDefs.length === 3) ? Math.min(4, Math.max(2, Math.ceil(targetRadiusM / tileM))) : 2;
+    ringDefs.push({ z: curZ, halfTiles: halfT, segs: (ringDefs.length === 1 ? 16 : 12) });
+    if (tileM * (halfT + 0.5) >= targetRadiusM) break;
+    curZ -= 2;
+  }
 
-      let r, g, b;
-      const rgb = usePhoto ? jpSamplePhotoRGB(ll.lat, ll.lon, photoZ, true) : null;
-      if (rgb) {
-        r = rgb[0] / 255; g = rgb[1] / 255; b = rgb[2] / 255;
-        if (elev <= 0.08) { r = r * 0.45 + 0.06; g = g * 0.55 + 0.22; b = b * 0.65 + 0.34; }
-      } else {
-        if (elev <= 0.08) { r = 0.14; g = 0.42; b = 0.68; }
-        else if (elev < 25) { r = 0.46; g = 0.62; b = 0.38; }
-        else if (elev < 600) { r = 0.32; g = 0.53; b = 0.27; }
-        else if (elev < 1500) { r = 0.22; g = 0.42; b = 0.22; }
-        else if (elev < 2350) { r = 0.24; g = 0.34; b = 0.22; }
-        else if (elev < 2900) { r = 0.34; g = 0.32; b = 0.31; }
-        else { r = 0.93; g = 0.95; b = 0.98; }
+  let prevInnerBounds = voxelCutout;
+  for (let rIdx = 0; rIdx < ringDefs.length; rIdx++) {
+    const rd = ringDefs[rIdx];
+    const ft = jpLatLonToTileFloat(llP.lat, llP.lon, rd.z);
+    const cTx = Math.floor(ft.tx), cTy = Math.floor(ft.ty);
+    const maxTile = (1 << rd.z) - 1;
+
+    let ringMinX = Infinity, ringMaxX = -Infinity, ringMinZ = Infinity, ringMaxZ = -Infinity;
+    for (let dty = -rd.halfTiles; dty <= rd.halfTiles; dty++) {
+      const ty = cTy + dty;
+      if (ty < 0 || ty > maxTile) continue;
+      for (let dtx = -rd.halfTiles; dtx <= rd.halfTiles; dtx++) {
+        const tx = cTx + dtx;
+        if (tx < 0 || tx > maxTile) continue;
+        const tb = jpTileToWorldBounds(rd.z, tx, ty);
+        if (tb.wx0 < ringMinX) ringMinX = tb.wx0;
+        if (tb.wx1 > ringMaxX) ringMaxX = tb.wx1;
+        if (tb.wz0 < ringMinZ) ringMinZ = tb.wz0;
+        if (tb.wz1 > ringMaxZ) ringMaxZ = tb.wz1;
+
+        // 内側リングに完全に覆われているタイルは描画スキップして高速化
+        if (prevInnerBounds && tb.wx0 >= prevInnerBounds.minX && tb.wx1 <= prevInnerBounds.maxX &&
+            tb.wz0 >= prevInnerBounds.minZ && tb.wz1 <= prevInnerBounds.maxZ) {
+          continue;
+        }
+        const mesh = jpBuildSingleTileMesh(rd.z, tx, ty, rIdx, rd.segs, usePhoto, rIdx === 0 ? voxelCutout : prevInnerBounds);
+        if (mesh) group.add(mesh);
       }
-      col[vi * 3] = r; col[vi * 3 + 1] = g; col[vi * 3 + 2] = b;
     }
+    prevInnerBounds = { minX: ringMinX, maxX: ringMaxX, minZ: ringMinZ, maxZ: ringMaxZ };
   }
 
-  const idxArr = [];
-  for (let iz = 0; iz < N; iz++) {
-    for (let ix = 0; ix < N; ix++) {
-      const i00 = iz * (N + 1) + ix;
-      const i10 = i00 + 1;
-      const i01 = i00 + (N + 1);
-      const i11 = i01 + 1;
-      const midX = (pos[i00 * 3] + pos[i11 * 3]) * 0.5;
-      const midZ = (pos[i00 * 3 + 2] + pos[i11 * 3 + 2]) * 0.5;
-      if (Math.abs(midX - pChunkCenterX) < blockHalf && Math.abs(midZ - pChunkCenterZ) < blockHalf) continue;
-      idxArr.push(i00, i01, i10, i10, i01, i11);
-    }
-  }
+  japanLodMesh = group;
+  scene.add(japanLodMesh);
+}
 
-  for (let iz = 1; iz < N; iz++) {
-    for (let ix = 1; ix < N; ix++) {
-      const vi = iz * (N + 1) + ix;
-      const dx = pos[(vi + 1) * 3] - pos[(vi - 1) * 3];
-      const dz = pos[(vi + (N + 1)) * 3 + 2] - pos[(vi - (N + 1)) * 3 + 2];
-      const hx = (elevs[vi + 1] - elevs[vi - 1]) / Math.max(1, dx);
-      const hz = (elevs[vi + (N + 1)] - elevs[vi - (N + 1)]) / Math.max(1, dz);
-      const nx = -hx, ny = 1.0, nz = -hz;
-      const nLen = Math.hypot(nx, ny, nz) || 1;
-      const ndl = (nx * 0.52 + ny * 0.76 + nz * -0.38) / nLen;
-      const shade = Math.max(0.62, Math.min(1.18, 0.55 + ndl * 0.62));
-      col[vi * 3]     = Math.min(1, col[vi * 3]     * shade);
-      col[vi * 3 + 1] = Math.min(1, col[vi * 3 + 1] * shade);
-      col[vi * 3 + 2] = Math.min(1, col[vi * 3 + 2] * shade);
-    }
-  }
+// =============================================================================
+// 1cm-PRECISION (0.01m) REAL-WORLD STRUCTURES, LANDMARKS, HOUSES & TREES ENGINE
+// 東京タワー・東京スカイツリー・鳥居・清水寺・一軒家・ビル・電柱・街灯・自販機・1cm樹木
+// =============================================================================
+let japanStructuresGroup = null;
+let japanLandmarkGroup = null;
+const _jpOsmCellCache = new Map();       // cellKey -> { status, buildings }
+const _jpStructCellMeshes = new Map();   // cellKey -> { mesh, mode }
+let _jpStructLastCellX = 1e9, _jpStructLastCellZ = 1e9;
+let _jpStructCooldown = 0, _jpLandmarksBuiltOriginKey = '';
+const JP_STRUCT_CELL_M = 200; // 200m x 200m セル単位で1cm精度建築物を生成・管理
 
+function jpCm(v) { return Math.round(v * 100) / 100; }
+
+function jpLatLonToWorldXZ(lat, lon) {
+  const m = jpLatLonToMerc(lat, lon);
+  const cosLat = Math.cos(japanOriginLat * Math.PI / 180);
+  const scale = 1.0 / Math.max(0.15, cosLat);
+  return {
+    wx: jpCm((m.mx - japanOriginMercX) / scale),
+    wz: jpCm(-(m.my - japanOriginMercY) / scale)
+  };
+}
+
+// 高速バッチビルダー：1cm(0.01m)単位の直方体・三角屋根・傾斜柱を1つのBufferGeometryに統合
+function jpCreateGeomBatch() {
+  return { pos: [], norm: [], col: [], idx: [], vc: 0 };
+}
+
+function jpPushBoxCm(B, cx, y0, cz, sx, sy, sz, hex, rotY = 0) {
+  cx = jpCm(cx); y0 = jpCm(y0); cz = jpCm(cz);
+  sx = jpCm(sx); sy = jpCm(sy); sz = jpCm(sz);
+  const hx = sx * 0.5, hz = sz * 0.5;
+  const c = Math.cos(rotY), s = Math.sin(rotY);
+  const r0 = ((hex >> 16) & 255) / 255, g0 = ((hex >> 8) & 255) / 255, b0 = (hex & 255) / 255;
+  const faces = [
+    { n: [0, 1, 0],  sh: 1.00, v: [[-hx, sy, -hz], [-hx, sy, hz], [hx, sy, hz], [hx, sy, -hz]] },
+    { n: [0, -1, 0], sh: 0.55, v: [[-hx, 0, hz], [-hx, 0, -hz], [hx, 0, -hz], [hx, 0, hz]] },
+    { n: [0, 0, 1],  sh: 0.86, v: [[-hx, 0, hz], [hx, 0, hz], [hx, sy, hz], [-hx, sy, hz]] },
+    { n: [0, 0, -1], sh: 0.78, v: [[hx, 0, -hz], [-hx, 0, -hz], [-hx, sy, -hz], [hx, sy, -hz]] },
+    { n: [1, 0, 0],  sh: 0.82, v: [[hx, 0, hz], [hx, 0, -hz], [hx, sy, -hz], [hx, sy, hz]] },
+    { n: [-1, 0, 0], sh: 0.72, v: [[-hx, 0, -hz], [-hx, 0, hz], [-hx, sy, hz], [-hx, sy, -hz]] }
+  ];
+  for (let fi = 0; fi < 6; fi++) {
+    const f = faces[fi];
+    const nx = f.n[0] * c - f.n[2] * s, ny = f.n[1], nz = f.n[0] * s + f.n[2] * c;
+    const rr = r0 * f.sh, gg = g0 * f.sh, bb = b0 * f.sh;
+    for (let vi = 0; vi < 4; vi++) {
+      const p = f.v[vi];
+      const rx = p[0] * c - p[2] * s, rz = p[0] * s + p[2] * c;
+      B.pos.push(cx + rx, y0 + p[1], cz + rz);
+      B.norm.push(nx, ny, nz);
+      B.col.push(rr, gg, bb);
+    }
+    B.idx.push(B.vc, B.vc + 1, B.vc + 2, B.vc, B.vc + 2, B.vc + 3);
+    B.vc += 4;
+  }
+}
+
+// 2点間を結ぶ1cm精度の鉄骨トラス/電線ビーム（東京タワー・スカイツリー・電線用）
+function jpPushStrutCm(B, x1, y1, z1, x2, y2, z2, thick, hex) {
+  const dx = x2 - x1, dy = y2 - y1, dz = z2 - z1;
+  const len = Math.hypot(dx, dy, dz);
+  if (len < 0.02) return;
+  const ux = dx / len, uy = dy / len, uz = dz / len;
+  let ax = 0, ay = 1, az = 0;
+  if (Math.abs(uy) > 0.92) { ax = 1; ay = 0; az = 0; }
+  // right = normalize(u x a)
+  let rx = uy * az - uz * ay, ry = uz * ax - ux * az, rz = ux * ay - uy * ax;
+  const rl = Math.hypot(rx, ry, rz) || 1; rx /= rl; ry /= rl; rz /= rl;
+  // up2 = right x u
+  const vx = ry * uz - rz * uy, vy = rz * ux - rx * uz, vz = rx * uy - ry * ux;
+  const ht = jpCm(thick) * 0.5;
+  const r0 = ((hex >> 16) & 255) / 255, g0 = ((hex >> 8) & 255) / 255, b0 = (hex & 255) / 255;
+  const p = (t, s1, s2) => [
+    x1 + dx * t + (rx * s1 + vx * s2) * ht,
+    y1 + dy * t + (ry * s1 + vy * s2) * ht,
+    z1 + dz * t + (rz * s1 + vz * s2) * ht
+  ];
+  const quads = [
+    { n: [rx, ry, rz],   sh: 0.92, pts: [p(0, 1, -1), p(0, 1, 1), p(1, 1, 1), p(1, 1, -1)] },
+    { n: [-rx, -ry, -rz],sh: 0.74, pts: [p(0, -1, 1), p(0, -1, -1), p(1, -1, -1), p(1, -1, 1)] },
+    { n: [vx, vy, vz],   sh: 0.96, pts: [p(0, 1, 1), p(0, -1, 1), p(1, -1, 1), p(1, 1, 1)] },
+    { n: [-vx, -vy, -vz],sh: 0.70, pts: [p(0, -1, -1), p(0, 1, -1), p(1, 1, -1), p(1, -1, -1)] }
+  ];
+  for (let qi = 0; qi < 4; qi++) {
+    const q = quads[qi];
+    const rr = r0 * q.sh, gg = g0 * q.sh, bb = b0 * q.sh;
+    for (let vi = 0; vi < 4; vi++) {
+      B.pos.push(q.pts[vi][0], q.pts[vi][1], q.pts[vi][2]);
+      B.norm.push(q.n[0], q.n[1], q.n[2]);
+      B.col.push(rr, gg, bb);
+    }
+    B.idx.push(B.vc, B.vc + 1, B.vc + 2, B.vc, B.vc + 2, B.vc + 3);
+    B.vc += 4;
+  }
+}
+
+function jpFinalizeGeomBatch(B) {
+  if (B.vc === 0) return null;
   const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  geo.setIndex(idxArr);
-  geo.computeVertexNormals();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(B.pos, 3));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(B.norm, 3));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(B.col, 3));
+  geo.setIndex(B.idx);
+  const mat = new THREE.MeshLambertMaterial({ vertexColors: true, map: jpGetMcDetailTexture() });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.frustumCulled = true;
+  mesh.castShadow = false;
+  mesh.receiveShadow = true;
+  return mesh;
+}
 
-  if (!japanLodMesh) {
-    const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.FrontSide });
-    japanLodMesh = new THREE.Mesh(geo, mat);
-    japanLodMesh.frustumCulled = false;
-    japanLodMesh.castShadow = false;
-    japanLodMesh.receiveShadow = false;
-    scene.add(japanLodMesh);
+// =============================================================================
+// 1cm精度：日本の象徴的ランドマーク（東京タワー 332.60m / スカイツリー 634.00m / 鳥居 / 清水寺）
+// =============================================================================
+function jpBuildTokyoTower(B, wx, gy, wz) {
+  // 東京タワー実寸（1cm単位）：全高332.60m、基部スパン88.00m(半径44.00m)、メインデッキ150.00m、トップデッキ250.00m
+  const RED = 0xd93b26, WHITE = 0xf2f4f5, DARK = 0x2c343d, GLASS = 0x5c8ab8, FOOT = 0xdcd9d0, ROOF = 0x5a5e64, PIER = 0x9e9c96;
+  const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+
+  const halfSpanAt = h => {
+    if (h <= 150) return jpCm(32.50 * Math.pow(1 - h / 165.0, 1.45) + 11.50);
+    if (h <= 250) return jpCm(7.50 * (1 - (h - 150) / 118.0) + 3.40);
+    return jpCm(Math.max(0.45, 3.00 * (1 - (h - 250) / 86.0)));
+  };
+
+  // 1) フットタウン（地上4階建て商業棟 50.00m x 50.00m x 20.00m・傾斜地でも浮かないよう基礎を-8mまで延長）
+  jpPushBoxCm(B, wx, gy - 8.00, wz, 50.00, 28.00, 50.00, FOOT);
+  jpPushBoxCm(B, wx, gy + 20.00, wz, 51.00, 1.20, 51.00, ROOF);
+  for (let fl = 0; fl < 4; fl++) {
+    jpPushBoxCm(B, wx, gy + 2.20 + fl * 4.40, wz, 50.28, 2.00, 50.28, GLASS);
+  }
+  // 正面エントランス庇
+  jpPushBoxCm(B, wx, gy + 4.00, wz + 26.80, 16.00, 0.85, 3.80, RED);
+
+  // 1b) 4脚の大型コンクリート基礎ピア（芝公園の傾斜地でも脚が絶対に宙に浮かないよう各角の実標高-6mまで接地）
+  const rBase = halfSpanAt(0);
+  for (let ci = 0; ci < 4; ci++) {
+    const c0 = corners[ci];
+    const cx = wx + c0[0] * rBase, cz = wz + c0[1] * rBase;
+    const cLL = jpWorldXZToLatLon(cx, cz);
+    const cElev = jpGet1cmElevationAt(cLL.lat, cLL.lon, 14);
+    const cGy = SEA_LEVEL + jpCm(Math.max(0, cElev));
+    const pierBot = Math.min(gy, cGy) - 6.00;
+    const pierTop = gy + 4.50;
+    jpPushBoxCm(B, cx, pierBot, cz, 8.20, pierTop - pierBot, 8.20, PIER);
+    jpPushBoxCm(B, cx, pierTop, cz, 7.20, 1.20, 7.20, RED);
+  }
+
+  // 2) 4本脚カーブトラス塔体（フットタウン上端24mまでは4本主脚＋アーチのみ、24m以上から綺麗なX字トラス）
+  const bands = [
+    { y0: 0.00,   y1: 24.00,  col: RED,   lowerLegsOnly: true },
+    { y0: 24.00,  y1: 56.00,  col: RED,   lowerLegsOnly: false },
+    { y0: 56.00,  y1: 102.00, col: WHITE, lowerLegsOnly: false },
+    { y0: 102.00, y1: 150.00, col: RED,   lowerLegsOnly: false },
+    { y0: 150.00, y1: 190.00, col: WHITE, lowerLegsOnly: false },
+    { y0: 190.00, y1: 225.00, col: RED,   lowerLegsOnly: false },
+    { y0: 225.00, y1: 250.00, col: WHITE, lowerLegsOnly: false },
+    { y0: 250.00, y1: 300.00, col: RED,   lowerLegsOnly: false },
+    { y0: 300.00, y1: 332.60, col: WHITE, lowerLegsOnly: false }
+  ];
+
+  for (const band of bands) {
+    const steps = band.lowerLegsOnly ? 2 : (band.y1 <= 150 ? 4 : (band.y1 <= 250 ? 3 : 3));
+    const stepH = (band.y1 - band.y0) / steps;
+    const legThick = band.y0 < 150 ? 2.60 : (band.y0 < 250 ? 1.50 : 0.75);
+    const braceThick = legThick * 0.48;
+    for (let s = 0; s < steps; s++) {
+      const ha = band.y0 + s * stepH, hb = ha + stepH;
+      const ra = halfSpanAt(ha), rb = halfSpanAt(hb);
+      for (let ci = 0; ci < 4; ci++) {
+        const c0 = corners[ci], c1 = corners[(ci + 1) % 4];
+        const x0a = wx + c0[0] * ra, z0a = wz + c0[1] * ra;
+        const x0b = wx + c0[0] * rb, z0b = wz + c0[1] * rb;
+        const x1a = wx + c1[0] * ra, z1a = wz + c1[1] * ra;
+        const x1b = wx + c1[0] * rb, z1b = wz + c1[1] * rb;
+        // 主柱
+        jpPushStrutCm(B, x0a, gy + ha, z0a, x0b, gy + hb, z0b, legThick, band.col);
+        if (!band.lowerLegsOnly) {
+          // 水平リング梁
+          jpPushStrutCm(B, x0b, gy + hb, z0b, x1b, gy + hb, z1b, braceThick, band.col);
+          // X字トラス斜材
+          jpPushStrutCm(B, x0a, gy + ha, z0a, x1b, gy + hb, z1b, braceThick * 0.82, band.col);
+          jpPushStrutCm(B, x1a, gy + ha, z1a, x0b, gy + hb, z0b, braceThick * 0.82, band.col);
+        }
+      }
+    }
+  }
+
+  // 3) 4脚間の象徴的な下部アーチ（高さ24m〜34m）
+  for (let ci = 0; ci < 4; ci++) {
+    const c0 = corners[ci], c1 = corners[(ci + 1) % 4];
+    const rLow = halfSpanAt(24), rMid = halfSpanAt(34);
+    const mx = wx + (c0[0] + c1[0]) * 0.5 * rMid, mz = wz + (c0[1] + c1[1]) * 0.5 * rMid;
+    jpPushStrutCm(B, wx + c0[0] * rLow, gy + 24, wz + c0[1] * rLow, mx, gy + 34, mz, 1.55, RED);
+    jpPushStrutCm(B, wx + c1[0] * rLow, gy + 24, wz + c1[1] * rLow, mx, gy + 34, mz, 1.55, RED);
+    jpPushStrutCm(B, wx + c0[0] * rLow, gy + 24, wz + c0[1] * rLow, wx + c1[0] * rLow, gy + 24, wz + c1[1] * rLow, 1.25, RED);
+  }
+
+  // 4) メインデッキ（大展望台 150.00m・2層構造）
+  jpPushBoxCm(B, wx, gy + 142.00, wz, 30.40, 3.20, 30.40, WHITE);
+  jpPushBoxCm(B, wx, gy + 145.20, wz, 31.20, 5.40, 31.20, GLASS);
+  jpPushBoxCm(B, wx, gy + 150.60, wz, 32.00, 1.80, 32.00, RED);
+  jpPushBoxCm(B, wx, gy + 152.40, wz, 29.60, 4.60, 29.60, GLASS);
+  jpPushBoxCm(B, wx, gy + 157.00, wz, 30.40, 2.20, 30.40, WHITE);
+
+  // 5) トップデッキ（特別展望台 250.00m）
+  jpPushBoxCm(B, wx, gy + 245.00, wz, 12.80, 2.20, 12.80, WHITE);
+  jpPushBoxCm(B, wx, gy + 247.20, wz, 13.60, 5.20, 13.60, GLASS);
+  jpPushBoxCm(B, wx, gy + 252.40, wz, 12.60, 2.40, 12.60, RED);
+
+  // 6) 中央エレベーターシャフト & 頂部デジタルアンテナ・航空障害灯 (332.60m)
+  jpPushBoxCm(B, wx, gy + 20.00, wz, 5.40, 226.00, 5.40, DARK);
+  jpPushBoxCm(B, wx, gy + 328.00, wz, 0.90, 4.60, 0.90, WHITE);
+  jpPushBoxCm(B, wx, gy + 332.60, wz, 1.40, 1.40, 1.40, 0xff2211);
+}
+
+function jpBuildTokyoSkytree(B, wx, gy, wz) {
+  // 東京スカイツリー実寸（1cm単位）：全高634.00m、天望デッキ350.00m、天望回廊450.00m
+  const SKY = 0xdbe3ec, STEEL = 0x9aa8b8, GLASS = 0x5d88b3, RED = 0xff2211;
+  const radiusAt = h => {
+    if (h <= 350) return jpCm(34.00 * Math.pow(1 - h / 430.0, 1.25) + 7.50);
+    if (h <= 495) return jpCm(11.00 * (1 - (h - 350) / 185.0) + 4.00);
+    return jpCm(Math.max(0.80, 4.50 * (1 - (h - 495) / 142.0)));
+  };
+  const segs = 6;
+  const levels = [0, 60, 120, 180, 240, 300, 350, 400, 450, 495, 560, 634];
+  for (let li = 0; li < levels.length - 1; li++) {
+    const ha = levels[li], hb = levels[li + 1];
+    const ra = radiusAt(ha), rb = radiusAt(hb);
+    const th = ha < 350 ? 2.20 : (ha < 495 ? 1.40 : 0.75);
+    for (let si = 0; si < segs; si++) {
+      const a0 = (si / segs) * Math.PI * 2, a1 = ((si + 1) / segs) * Math.PI * 2;
+      const x0a = wx + Math.cos(a0) * ra, z0a = wz + Math.sin(a0) * ra;
+      const x0b = wx + Math.cos(a0) * rb, z0b = wz + Math.sin(a0) * rb;
+      const x1b = wx + Math.cos(a1) * rb, z1b = wz + Math.sin(a1) * rb;
+      jpPushStrutCm(B, x0a, gy + ha, z0a, x0b, gy + hb, z0b, th, SKY);
+      jpPushStrutCm(B, x0b, gy + hb, z0b, x1b, gy + hb, z1b, th * 0.65, STEEL);
+      jpPushStrutCm(B, x0a, gy + ha, z0a, x1b, gy + hb, z1b, th * 0.55, SKY);
+    }
+  }
+  jpPushBoxCm(B, wx, gy, wz, 8.00, 495.00, 8.00, STEEL);
+  // 天望デッキ 350m
+  jpPushBoxCm(B, wx, gy + 344.00, wz, 34.00, 4.00, 34.00, SKY);
+  jpPushBoxCm(B, wx, gy + 348.00, wz, 35.60, 10.00, 35.60, GLASS);
+  jpPushBoxCm(B, wx, gy + 358.00, wz, 33.00, 3.50, 33.00, SKY);
+  // 天望回廊 450m
+  jpPushBoxCm(B, wx, gy + 445.00, wz, 22.00, 3.00, 22.00, SKY);
+  jpPushBoxCm(B, wx, gy + 448.00, wz, 23.20, 7.50, 23.20, GLASS);
+  jpPushBoxCm(B, wx, gy + 455.50, wz, 21.00, 2.50, 21.00, SKY);
+  // 頂部航空灯 634.00m
+  jpPushBoxCm(B, wx, gy + 634.00, wz, 1.80, 1.80, 1.80, RED);
+}
+
+function jpBuildToriiCm(B, wx, gy, wz, rotY = 0, scale = 1.0) {
+  const VERM = 0xc83222, BLACK = 0x222226, STONE = 0x76767a;
+  const s = scale;
+  // 台石（亀腹）
+  jpPushBoxCm(B, wx - 2.40 * s, gy - 0.50, wz, 0.96 * s, 1.25 * s, 0.96 * s, STONE, rotY);
+  jpPushBoxCm(B, wx + 2.40 * s, gy - 0.50, wz, 0.96 * s, 1.25 * s, 0.96 * s, STONE, rotY);
+  // 2本柱
+  jpPushBoxCm(B, wx - 2.35 * s, gy + 0.70 * s, wz, 0.58 * s, 5.80 * s, 0.58 * s, VERM, rotY);
+  jpPushBoxCm(B, wx + 2.35 * s, gy + 0.70 * s, wz, 0.58 * s, 5.80 * s, 0.58 * s, VERM, rotY);
+  // 貫・額束
+  jpPushBoxCm(B, wx, gy + 5.15 * s, wz, 6.80 * s, 0.42 * s, 0.34 * s, VERM, rotY);
+  jpPushBoxCm(B, wx, gy + 5.55 * s, wz, 0.65 * s, 0.95 * s, 0.24 * s, BLACK, rotY);
+  // 島木・笠木
+  jpPushBoxCm(B, wx, gy + 6.45 * s, wz, 7.60 * s, 0.40 * s, 0.68 * s, VERM, rotY);
+  jpPushBoxCm(B, wx, gy + 6.85 * s, wz, 8.20 * s, 0.36 * s, 0.86 * s, BLACK, rotY);
+}
+
+function jpBuildKiyomizuStageCm(B, wx, gy, wz) {
+  const WOOD = 0x6b4a2b, DARK_WOOD = 0x452d19, ROOF = 0x3c342e, WHITE = 0xe8e5dc;
+  // 懸造り木製舞台の柱群（1cm精度）
+  for (let ix = -3; ix <= 3; ix++) {
+    for (let iz = -2; iz <= 2; iz++) {
+      jpPushBoxCm(B, wx + ix * 3.20, gy - 8.00, wz + iz * 3.20, 0.48, 13.00, 0.48, DARK_WOOD);
+    }
+  }
+  // 貫梁
+  for (let h = 1.50; h <= 4.50; h += 1.50) {
+    jpPushBoxCm(B, wx, gy + h, wz, 20.50, 0.24, 13.50, WOOD);
+  }
+  // 舞台床・高欄（手すり）
+  jpPushBoxCm(B, wx, gy + 5.00, wz, 21.60, 0.42, 14.40, WOOD);
+  jpPushBoxCm(B, wx, gy + 6.05, wz + 7.05, 21.60, 0.16, 0.18, DARK_WOOD);
+  jpPushBoxCm(B, wx, gy + 6.05, wz - 7.05, 21.60, 0.16, 0.18, DARK_WOOD);
+  // 本堂＆檜皮葺き入母屋屋根
+  jpPushBoxCm(B, wx, gy + 5.42, wz - 2.50, 18.00, 6.20, 8.20, WHITE);
+  for (let layer = 0; layer < 5; layer++) {
+    jpPushBoxCm(B, wx, gy + 11.40 + layer * 1.15, wz - 2.50, 22.40 - layer * 2.20, 1.18, 12.40 - layer * 1.65, ROOF);
+  }
+}
+
+// =============================================================================
+// 1cm精度：日本の一般建築物（一軒家・マンション・ビル）・電柱・街灯・自販機・1cm樹木
+// =============================================================================
+function jpBuildJapaneseHouseCm(B, cx, gy, cz, w, d, floors, rotY, seed) {
+  // 1cm(0.01m)単位の日本の一般的な一軒家（基礎40cm・外壁・切妻/寄棟瓦屋根・軒35cm・窓枠8cm・玄関庇・ベランダ・室外機）
+  w = jpCm(Math.max(5.40, Math.min(13.50, w)));
+  d = jpCm(Math.max(5.00, Math.min(11.50, d)));
+  const wallH = jpCm(floors >= 2 ? 5.65 : 2.95);
+  const wallPal = [0xe8e4da, 0xd8cfc0, 0xd2d6d8, 0xe2d4be, 0xc9c2b8];
+  const roofPal = [0x383c44, 0x453b36, 0x2f3b46, 0x5c3a32, 0x3d4045];
+  const wallCol = wallPal[Math.floor(seed * wallPal.length) % wallPal.length];
+  const roofCol = roofPal[Math.floor((seed * 7.3) % roofPal.length)];
+  const FOUND = 0x8f9294, GLASS = 0x628eb0, FRAME = 0x3b4046, DOOR = 0x694225, AC = 0xdce0e2;
+
+  // 1) コンクリート基礎（地中2.20mまで伸ばして傾斜地でも浮かない＋地上0.40m）
+  jpPushBoxCm(B, cx, gy - 2.20, cz, w + 0.12, 2.60, d + 0.12, FOUND, rotY);
+  // 2) 外壁本体
+  jpPushBoxCm(B, cx, gy + 0.40, cz, w, wallH, d, wallCol, rotY);
+
+  // 3) 玄関ドア(0.90m x 2.05m) & 玄関庇(12cm厚) & 室外機(0.78m x 0.55m x 0.28m)
+  const cR = Math.cos(rotY), sR = Math.sin(rotY);
+  const localToW = (lx, lz) => [cx + lx * cR - lz * sR, cz + lx * sR + lz * cR];
+  const [dxW, dzW] = localToW(-w * 0.22, d * 0.5 + 0.04);
+  jpPushBoxCm(B, dxW, gy + 0.40, dzW, 0.92, 2.05, 0.10, DOOR, rotY);
+  const [axW, azW] = localToW(-w * 0.22, d * 0.5 + 0.36);
+  jpPushBoxCm(B, axW, gy + 2.52, azW, 1.48, 0.12, 0.72, FRAME, rotY);
+
+  // エアコン室外機（側面設置・1cm実寸）
+  const [acX, acZ] = localToW(w * 0.5 + 0.18, d * 0.18);
+  jpPushBoxCm(B, acX, gy + 0.10, acZ, 0.28, 0.55, 0.78, AC, rotY);
+
+  // 4) サッシ窓（1階・2階、前後面に1cm単位で配置）
+  const winLevels = floors >= 2 ? [1.35, 4.10] : [1.35];
+  for (const wyOff of winLevels) {
+    for (const side of [-1, 1]) {
+      const [wx1, wz1] = localToW(w * 0.22, side * (d * 0.5 + 0.03));
+      jpPushBoxCm(B, wx1, gy + wyOff, wz1, 1.64, 1.24, 0.08, FRAME, rotY);
+      jpPushBoxCm(B, wx1, gy + wyOff + 0.08, wz1, 1.48, 1.08, 0.10, GLASS, rotY);
+      if (wyOff > 3.0 || side < 0) {
+        const [wx2, wz2] = localToW(-w * 0.22, side * (d * 0.5 + 0.03));
+        jpPushBoxCm(B, wx2, gy + wyOff, wz2, 1.32, 1.16, 0.08, FRAME, rotY);
+        jpPushBoxCm(B, wx2, gy + wyOff + 0.08, wz2, 1.16, 1.00, 0.10, GLASS, rotY);
+      }
+    }
+  }
+
+  // 5) 2階ベランダ（高さ1.10m・奥行き0.95m）
+  if (floors >= 2) {
+    const [bxW, bzW] = localToW(w * 0.16, d * 0.5 + 0.48);
+    jpPushBoxCm(B, bxW, gy + 3.25, bzW, w * 0.56, 0.16, 0.96, FOUND, rotY);
+    jpPushBoxCm(B, bxW, gy + 3.41, bzW, w * 0.56, 0.98, 0.94, wallCol, rotY);
+    jpPushBoxCm(B, bxW, gy + 4.39, bzW, w * 0.58, 0.08, 0.98, FRAME, rotY);
+  }
+
+  // 6) 軒付き切妻/寄棟瓦屋根（軒出35cm・段々瓦シルエット＋棟瓦）
+  const roofBaseY = gy + 0.40 + wallH;
+  const eaveW = w + 0.70, eaveD = d + 0.70;
+  const roofTiers = 5;
+  const ridgeH = jpCm(Math.min(2.60, d * 0.28));
+  const tierH = ridgeH / roofTiers;
+  for (let t = 0; t < roofTiers; t++) {
+    const frac = t / roofTiers;
+    const tw = jpCm(eaveW - frac * (eaveW * 0.18));
+    const td = jpCm(eaveD * (1 - frac * 0.86));
+    jpPushBoxCm(B, cx, roofBaseY + t * tierH, cz, tw, tierH + 0.04, td, roofCol, rotY);
+  }
+  // 棟瓦（屋根頂部ビーム）
+  jpPushBoxCm(B, cx, roofBaseY + ridgeH, cz, eaveW * 0.84, 0.22, 0.34, 0x26282c, rotY);
+}
+
+function jpBuildMidriseBuildingCm(B, cx, gy, cz, w, d, heightM, rotY, seed) {
+  w = jpCm(Math.max(8.00, Math.min(44.00, w)));
+  d = jpCm(Math.max(7.00, Math.min(44.00, d)));
+  const h = jpCm(Math.max(9.00, Math.min(180.00, heightM)));
+  const bodyPal = [0xc9cdd0, 0xb8b5ae, 0xd4d2cc, 0x9aa4ae, 0xc4b5a5];
+  const bodyCol = bodyPal[Math.floor(seed * bodyPal.length) % bodyPal.length];
+  const GLASS = 0x4c7496, TRIM = 0x525860, ROOF = 0x6c7075;
+
+  jpPushBoxCm(B, cx, gy - 2.50, cz, w, h + 2.50, d, bodyCol, rotY);
+  // 3.10m階高ごとの窓帯
+  const floors = Math.max(3, Math.min(28, Math.floor(h / 3.10)));
+  for (let fl = 0; fl < floors; fl++) {
+    const wy = gy + 1.15 + fl * (h / floors);
+    if (wy + 1.45 >= gy + h - 0.50) break;
+    jpPushBoxCm(B, cx, wy, cz, w + 0.12, 1.35, d - 0.60, GLASS, rotY);
+    jpPushBoxCm(B, cx, wy, cz, w - 0.60, 1.35, d + 0.12, GLASS, rotY);
+  }
+  // 屋上パラペット(1.10m) & 塔屋（ペントハウス）
+  jpPushBoxCm(B, cx, gy + h, cz, w + 0.24, 1.10, d + 0.24, TRIM, rotY);
+  jpPushBoxCm(B, cx, gy + h + 1.10, cz, w * 0.36, 2.80, d * 0.36, ROOF, rotY);
+  if (h >= 36) {
+    jpPushBoxCm(B, cx, gy + h + 3.90, cz, 0.35, 8.50, 0.35, 0xd8dce0, rotY);
+    jpPushBoxCm(B, cx, gy + h + 12.40, cz, 0.55, 0.55, 0.55, 0xff2211, rotY);
+  }
+}
+
+function jpBuildUtilityPoleCm(B, wx, gy, wz, rotY = 0) {
+  // 日本のコンクリート電柱（直径26cm・高さ9.50m・腕金・碍子・変圧器）
+  jpPushBoxCm(B, wx, gy - 1.60, wz, 0.26, 11.10, 0.26, 0x9b9e9c, rotY);
+  jpPushBoxCm(B, wx, gy + 8.85, wz, 1.85, 0.10, 0.10, 0x62686e, rotY);
+  jpPushBoxCm(B, wx, gy + 7.90, wz, 1.45, 0.08, 0.08, 0x62686e, rotY);
+  jpPushBoxCm(B, wx + 0.32, gy + 6.75, wz, 0.44, 0.88, 0.44, 0x7b8186, rotY); // 柱上変圧器
+}
+
+function jpBuildVendingMachineCm(B, wx, gy, wz, rotY = 0, seed = 0) {
+  // 日本の自動販売機（幅1.15m × 高さ1.83m × 奥行0.72m）
+  const cols = [0xd83228, 0x2674c8, 0xf0f2f4];
+  const body = cols[Math.floor(seed * cols.length) % cols.length];
+  jpPushBoxCm(B, wx, gy - 0.80, wz, 1.22, 0.82, 0.78, 0x8f9294, rotY);
+  jpPushBoxCm(B, wx, gy, wz, 1.15, 1.83, 0.72, body, rotY);
+  jpPushBoxCm(B, wx, gy + 0.78, wz + 0.37, 0.96, 0.78, 0.04, 0xeef8ff, rotY); // 商品ディスプレイ窓
+  jpPushBoxCm(B, wx, gy + 0.20, wz + 0.37, 0.86, 0.32, 0.05, 0x2a2d32, rotY); // 取り出し口
+}
+
+function jpBuildDetailedTreeCm(B, wx, gy, wz, kind, seed) {
+  // 1cm精度の詳細樹木（根張り・テーパー幹・枝・多層マイクラ色葉クラスタ）
+  const hScale = 0.85 + (seed % 0.45);
+  const logCol = kind === 'birch' ? 0xdcd9cf : (kind === 'spruce' ? 0x452d1a : 0x6b4c2a);
+  const leafCol = kind === 'sakura' ? 0xf2a7c3 : (kind === 'spruce' ? 0x355930 : (kind === 'birch' ? 0x5f8f3b : 0x46782d));
+
+  if (kind === 'spruce') {
+    // 杉・檜（スギ・ヒノキ）：高さ8m〜12m
+    const th = jpCm(9.20 * hScale);
+    jpPushBoxCm(B, wx, gy - 1.40, wz, 0.48, 2.20, 0.48, logCol);
+    jpPushBoxCm(B, wx, gy + 0.80, wz, 0.34, th * 0.55, 0.34, logCol);
+    jpPushBoxCm(B, wx, gy + 0.80 + th * 0.55, wz, 0.22, th * 0.45, 0.22, logCol);
+    const tiers = 5;
+    for (let t = 0; t < tiers; t++) {
+      const ty = jpCm(gy + 2.40 + t * ((th - 1.80) / tiers));
+      const rad = jpCm((2.50 - t * 0.42) * hScale);
+      jpPushBoxCm(B, wx, ty, wz, rad * 2, jpCm(1.55 * hScale), rad * 2, leafCol);
+    }
+    jpPushBoxCm(B, wx, gy + th + 0.40, wz, 0.72, 1.15, 0.72, leafCol);
   } else {
-    japanLodMesh.geometry.dispose();
-    japanLodMesh.geometry = geo;
+    // 広葉樹・桜（サクラ）：根張り＋太幹＋Y字枝＋立体葉冠
+    const th = jpCm(4.40 * hScale);
+    jpPushBoxCm(B, wx, gy - 1.40, wz, 0.54, 2.05, 0.54, logCol);
+    jpPushBoxCm(B, wx, gy + 0.65, wz, 0.38, th * 0.65, 0.38, logCol);
+    jpPushBoxCm(B, wx, gy + 0.65 + th * 0.65, wz, 0.28, th * 0.45, 0.28, logCol);
+    // 枝
+    jpPushStrutCm(B, wx, gy + th * 0.65, wz, wx + 1.15 * hScale, gy + th + 0.40, wz + 0.65 * hScale, 0.16, logCol);
+    jpPushStrutCm(B, wx, gy + th * 0.70, wz, wx - 1.05 * hScale, gy + th + 0.55, wz - 0.70 * hScale, 0.15, logCol);
+    // 多層ブロック葉クラスタ
+    const cr = jpCm(2.35 * hScale);
+    jpPushBoxCm(B, wx, gy + th - 0.20, wz, cr * 2.0, jpCm(1.65 * hScale), cr * 1.9, leafCol);
+    jpPushBoxCm(B, wx + 0.65, gy + th + 0.75, wz + 0.35, cr * 1.45, jpCm(1.45 * hScale), cr * 1.45, leafCol);
+    jpPushBoxCm(B, wx - 0.55, gy + th + 0.90, wz - 0.40, cr * 1.35, jpCm(1.35 * hScale), cr * 1.35, leafCol);
+    jpPushBoxCm(B, wx, gy + th + 1.75, wz, cr * 1.10, jpCm(0.95 * hScale), cr * 1.10, leafCol);
+  }
+}
+
+// OpenStreetMap Overpass API から実世界の建物フットプリントを非同期取得（失敗/オフライン時も無停止フォールバック）
+let _jpOsmInFlight = 0;
+function jpRequestOsmCell(cellX, cellZ) {
+  const key = `${cellX},${cellZ}`;
+  const existing = _jpOsmCellCache.get(key);
+  if (existing) return existing;
+  if (_jpOsmInFlight >= 2) return null;
+
+  const entry = { status: 'loading', buildings: [] };
+  _jpOsmCellCache.set(key, entry);
+  _evictOldMapEntries(_jpOsmCellCache, 48);
+
+  const wx0 = cellX * JP_STRUCT_CELL_M, wx1 = wx0 + JP_STRUCT_CELL_M;
+  const wz0 = cellZ * JP_STRUCT_CELL_M, wz1 = wz0 + JP_STRUCT_CELL_M;
+  const llNW = jpWorldXZToLatLon(wx0, wz0);
+  const llSE = jpWorldXZToLatLon(wx1, wz1);
+  const sLat = Math.min(llNW.lat, llSE.lat).toFixed(5);
+  const nLat = Math.max(llNW.lat, llSE.lat).toFixed(5);
+  const wLon = Math.min(llNW.lon, llSE.lon).toFixed(5);
+  const eLon = Math.max(llNW.lon, llSE.lon).toFixed(5);
+
+  const q = `[out:json][timeout:8];way["building"](${sLat},${wLon},${nLat},${eLon});out body geom 90;`;
+  _jpOsmInFlight++;
+  fetch('https://overpass-api.de/api/interpreter', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+    body: 'data=' + encodeURIComponent(q)
+  }).then(r => {
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  }).then(json => {
+    const list = [];
+    if (json && Array.isArray(json.elements)) {
+      for (const el of json.elements) {
+        if (!el.geometry || el.geometry.length < 3) continue;
+        let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+        for (const pt of el.geometry) {
+          const p = jpLatLonToWorldXZ(pt.lat, pt.lon);
+          if (p.wx < minX) minX = p.wx; if (p.wx > maxX) maxX = p.wx;
+          if (p.wz < minZ) minZ = p.wz; if (p.wz > maxZ) maxZ = p.wz;
+        }
+        const bw = jpCm(maxX - minX), bd = jpCm(maxZ - minZ);
+        if (bw < 2.2 || bd < 2.2 || bw > 140 || bd > 140) continue;
+        const tags = el.tags || {};
+        const bType = tags.building || 'yes';
+        const bName = (tags.name || tags['name:ja'] || tags['name:en'] || '').toLowerCase();
+        if (bType === 'tower' || tags.man_made === 'tower' || bName.includes('東京タワー') || bName.includes('tokyo tower') || bName.includes('スカイツリー') || bName.includes('skytree')) continue;
+        const parsedH = parseFloat(tags.height);
+        const parsedLv = parseInt(tags['building:levels'], 10);
+        const area = bw * bd;
+        let floors = Number.isFinite(parsedLv) ? parsedLv : (Number.isFinite(parsedH) ? Math.max(1, Math.round(parsedH / 3.1)) : (area < 155 ? 2 : (area < 450 ? 4 : 7)));
+        const hM = Number.isFinite(parsedH) ? parsedH : (floors * 3.10);
+        // 建物の主軸角度を最初の長辺から算出
+        let rotY = 0;
+        const p0 = jpLatLonToWorldXZ(el.geometry[0].lat, el.geometry[0].lon);
+        const p1 = jpLatLonToWorldXZ(el.geometry[1].lat, el.geometry[1].lon);
+        if (Math.hypot(p1.wx - p0.wx, p1.wz - p0.wz) > 1.5) {
+          rotY = Math.atan2(p1.wz - p0.wz, p1.wx - p0.wx);
+        }
+        list.push({
+          cx: jpCm((minX + maxX) * 0.5),
+          cz: jpCm((minZ + maxZ) * 0.5),
+          w: bw, d: bd, floors, hM: jpCm(hM), bType, rotY,
+          seed: Math.abs(Math.sin((el.id || 1) * 12.9898) * 43758.5453) % 1
+        });
+      }
+    }
+    entry.buildings = list;
+    entry.status = 'ok';
+    _jpOsmInFlight = Math.max(0, _jpOsmInFlight - 1);
+    // 既存の仮セルがあればOSM実建物版で再構築
+    const curCell = _jpStructCellMeshes.get(key);
+    if (curCell && curCell.mode !== 'osm' && list.length > 0) {
+      jpRebuildSingleStructureCell(cellX, cellZ);
+    }
+  }).catch(() => {
+    entry.status = 'err';
+    _jpOsmInFlight = Math.max(0, _jpOsmInFlight - 1);
+  });
+  return entry;
+}
+
+function jpRebuildSingleStructureCell(cellX, cellZ) {
+  if (!japanStructuresGroup) return;
+  const key = `${cellX},${cellZ}`;
+  const prev = _jpStructCellMeshes.get(key);
+  if (prev && prev.mesh) {
+    japanStructuresGroup.remove(prev.mesh);
+    prev.mesh.geometry.dispose();
+    prev.mesh.material.dispose();
+  }
+
+  const B = jpCreateGeomBatch();
+  const wx0 = cellX * JP_STRUCT_CELL_M, wz0 = cellZ * JP_STRUCT_CELL_M;
+  const osm = _jpOsmCellCache.get(key);
+  const useOsm = !!(osm && osm.status === 'ok' && osm.buildings.length > 0);
+  const builtRects = [];
+  // ランドマーク敷地保護ゾーン（東京タワー・スカイツリー・清水寺・鳥居に建物や木が貫通するのを完全防止）
+  const lmExcl = JP_LANDMARK_SPECS.map(lm => {
+    const p = jpLatLonToWorldXZ(lm.lat, lm.lon);
+    return [p.wx, p.wz, lm.exclR];
+  });
+  const hitsLandmark = (tx, tz, extraR = 0) => {
+    for (let i = 0; i < lmExcl.length; i++) {
+      if (Math.hypot(tx - lmExcl[i][0], tz - lmExcl[i][1]) < lmExcl[i][2] + extraR) return true;
+    }
+    return false;
+  };
+
+  let hasPendingDem = false;
+  if (useOsm) {
+    for (const b of osm.buildings) {
+      if (hitsLandmark(b.cx, b.cz, Math.max(b.w, b.d) * 0.52)) continue;
+      const ll = jpWorldXZToLatLon(b.cx, b.cz);
+      const eInfo = jpGet1cmElevationInfo(ll.lat, ll.lon, 15);
+      if (!eInfo.ready) { hasPendingDem = true; continue; }
+      const elev = eInfo.elev;
+      if (elev <= 0.15) continue;
+      const gy = SEA_LEVEL + jpCm(elev);
+      const isHouse = (b.bType === 'house' || b.bType === 'detached' || b.bType === 'residential' || (b.floors <= 2 && b.w * b.d <= 190));
+      if (isHouse) jpBuildJapaneseHouseCm(B, b.cx, gy, b.cz, b.w, b.d, b.floors, b.rotY, b.seed);
+      else jpBuildMidriseBuildingCm(B, b.cx, gy, b.cz, b.w, b.d, b.hM, b.rotY, b.seed);
+      builtRects.push([b.cx, b.cz, Math.max(b.w, b.d) * 0.65 + 2.5]);
+    }
+  } else {
+    // オフライン／OSM読込中：日本の住宅街・市街地に1cm精度の一軒家・電柱・自販機を即座に配置
+    const step = 22;
+    for (let ox = 10; ox < JP_STRUCT_CELL_M; ox += step) {
+      for (let oz = 10; oz < JP_STRUCT_CELL_M; oz += step) {
+        const wx = wx0 + ox + (hash2D(wx0 + ox, wz0 + oz) - 0.5) * 6;
+        const wz = wz0 + oz + (hash2D(wx0 + ox + 31, wz0 + oz - 19) - 0.5) * 6;
+        if (hitsLandmark(wx, wz, 8.0)) continue;
+        const ll = jpWorldXZToLatLon(wx, wz);
+        const eInfo = jpGet1cmElevationInfo(ll.lat, ll.lon, 15);
+        if (!eInfo.ready) { hasPendingDem = true; continue; }
+        const elev = eInfo.elev;
+        if (elev <= 1.2 || elev > 1100) continue;
+        const eX = jpGet1cmElevationAt(jpWorldXZToLatLon(wx + 4, wz).lat, jpWorldXZToLatLon(wx + 4, wz).lon, 15);
+        const eZ = jpGet1cmElevationAt(jpWorldXZToLatLon(wx, wz + 4).lat, jpWorldXZToLatLon(wx, wz + 4).lon, 15);
+        const slope = Math.hypot(eX - elev, eZ - elev) / 4.0;
+        if (slope > 0.24) continue;
+        const rgb = jpSamplePhotoRGB(ll.lat, ll.lon, 14, false);
+        let urbanLike = (elev < 120 && slope < 0.14);
+        if (rgb) {
+          const [r, g, b] = rgb;
+          const bright = (r + g + b) / 3, sat = Math.max(r, g, b) - Math.min(r, g, b);
+          if (b > r + 14 && bright < 125) continue; // 水域スキップ
+          if (g > r + 8 && g >= b + 6 && bright < 130) urbanLike = false; // 森林は木へ
+          else if (sat < 30 && bright > 90) urbanLike = true;
+        }
+        const hSeed = hash2D(Math.floor(wx), Math.floor(wz));
+        if (urbanLike && hSeed < 0.42) {
+          const gy = SEA_LEVEL + jpCm(elev);
+          const rotY = (Math.floor(hSeed * 16) % 4) * (Math.PI * 0.5);
+          const bw = 7.40 + (hSeed * 13 % 3.60), bd = 6.40 + (hSeed * 19 % 3.10);
+          jpBuildJapaneseHouseCm(B, wx, gy, wz, bw, bd, hSeed < 0.14 ? 1 : 2, rotY, hSeed);
+          builtRects.push([wx, wz, 7.5]);
+          if (hSeed < 0.11) jpBuildUtilityPoleCm(B, wx + bw * 0.5 + 1.80, gy, wz + bd * 0.5 + 1.20, rotY);
+          if (hSeed > 0.35 && hSeed < 0.40) jpBuildVendingMachineCm(B, wx - bw * 0.5 - 1.20, gy, wz + bd * 0.5 + 0.60, rotY, hSeed);
+        }
+      }
+    }
+  }
+
+  // 1cm精度の樹木（森林・里山・公園・街路樹）をセル内へ配置（建物と重ならない位置のみ）
+  const treeStep = 18;
+  for (let ox = 6; ox < JP_STRUCT_CELL_M; ox += treeStep) {
+    for (let oz = 6; oz < JP_STRUCT_CELL_M; oz += treeStep) {
+      const s1 = hash2D(wx0 + ox * 7 + 5, wz0 + oz * 7 - 11);
+      if (s1 > 0.34) continue;
+      const wx = jpCm(wx0 + ox + (s1 - 0.17) * 18);
+      const wz = jpCm(wz0 + oz + (hash2D(wx0 + ox, wz0 + oz + 73) - 0.5) * 12);
+      let overlapsBldg = false;
+      for (let bi = 0; bi < builtRects.length; bi++) {
+        if (Math.hypot(wx - builtRects[bi][0], wz - builtRects[bi][1]) < builtRects[bi][2]) { overlapsBldg = true; break; }
+      }
+      if (overlapsBldg || hitsLandmark(wx, wz, 2.0)) continue;
+      const ll = jpWorldXZToLatLon(wx, wz);
+      const eInfo = jpGet1cmElevationInfo(ll.lat, ll.lon, 15);
+      if (!eInfo.ready) { hasPendingDem = true; continue; }
+      const elev = eInfo.elev;
+      if (elev <= 1.5 || elev > 2250) continue;
+      const rgb = jpSamplePhotoRGB(ll.lat, ll.lon, 14, false);
+      if (rgb && rgb[2] > rgb[0] + 14 && (rgb[0] + rgb[1] + rgb[2]) < 375) continue; // 水域スキップ
+      const gy = SEA_LEVEL + jpCm(elev);
+      const tKind = elev >= 1200 ? 'spruce' : (s1 < 0.04 ? 'sakura' : (s1 < 0.14 ? 'spruce' : (s1 < 0.21 ? 'birch' : 'oak')));
+      jpBuildDetailedTreeCm(B, wx, gy, wz, tKind, s1 * 10);
+    }
+  }
+
+  const mesh = jpFinalizeGeomBatch(B);
+  if (mesh) japanStructuresGroup.add(mesh);
+  _jpStructCellMeshes.set(key, { mesh, mode: useOsm ? 'osm' : 'proc', demReady: !hasPendingDem });
+}
+
+const JP_LANDMARK_SPECS = [
+  { name: 'tokyo_tower',       lat: 35.658581, lon: 139.745433, exclR: 66 },
+  { name: 'tokyo_skytree',     lat: 35.710063, lon: 139.810700, exclR: 58 },
+  { name: 'kawaguchiko_torii', lat: 35.5008,   lon: 138.7658,   exclR: 14 },
+  { name: 'fuji_5th_torii',    lat: 35.3947,   lon: 138.7327,   exclR: 14 },
+  { name: 'fuji_summit_torii', lat: 35.3606,   lon: 138.7274,   exclR: 14 },
+  { name: 'kiyomizu',          lat: 34.9949,   lon: 135.7850,   exclR: 34 }
+];
+
+function rebuildJapanLandmarks() {
+  const originKey = `${japanOriginLat.toFixed(4)},${japanOriginLon.toFixed(4)}`;
+  if (_jpLandmarksBuiltOriginKey === originKey && japanLandmarkGroup) return;
+  if (japanLandmarkGroup) {
+    scene.remove(japanLandmarkGroup);
+    japanLandmarkGroup.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } });
+    japanLandmarkGroup = null;
+  }
+  _jpLandmarksBuiltOriginKey = originKey;
+  const B = jpCreateGeomBatch();
+  const maxDistM = 32000;
+
+  const landmarks = [
+    { name: 'tokyo_tower',   lat: 35.658581, lon: 139.745433, fn: (wx, gy, wz) => jpBuildTokyoTower(B, wx, gy, wz) },
+    { name: 'tokyo_skytree', lat: 35.710063, lon: 139.810700, fn: (wx, gy, wz) => jpBuildTokyoSkytree(B, wx, gy, wz) },
+    { name: 'kawaguchiko_torii', lat: 35.5008, lon: 138.7658, fn: (wx, gy, wz) => jpBuildToriiCm(B, wx, gy, wz, 0, 1.15) },
+    { name: 'fuji_5th_torii',    lat: 35.3947, lon: 138.7327, fn: (wx, gy, wz) => jpBuildToriiCm(B, wx, gy, wz, 0, 1.0) },
+    { name: 'fuji_summit_torii', lat: 35.3606, lon: 138.7274, fn: (wx, gy, wz) => jpBuildToriiCm(B, wx, gy, wz, 0, 0.95) },
+    { name: 'kiyomizu',      lat: 34.9949, lon: 135.7850, fn: (wx, gy, wz) => jpBuildKiyomizuStageCm(B, wx, gy, wz) }
+  ];
+
+  for (const lm of landmarks) {
+    const p = jpLatLonToWorldXZ(lm.lat, lm.lon);
+    if (Math.hypot(p.wx, p.wz) > maxDistM) continue;
+    const elev = jpGet1cmElevationAt(lm.lat, lm.lon, 14);
+    const gy = SEA_LEVEL + jpCm(Math.max(0, elev));
+    lm.fn(p.wx, gy, p.wz);
+  }
+
+  const mesh = jpFinalizeGeomBatch(B);
+  if (mesh) {
+    japanLandmarkGroup = new THREE.Group();
+    japanLandmarkGroup.add(mesh);
+    scene.add(japanLandmarkGroup);
+  }
+}
+
+function disposeJapanStructures() {
+  if (japanStructuresGroup) {
+    scene.remove(japanStructuresGroup);
+    japanStructuresGroup.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } });
+    japanStructuresGroup = null;
+  }
+  if (japanLandmarkGroup) {
+    scene.remove(japanLandmarkGroup);
+    japanLandmarkGroup.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } });
+    japanLandmarkGroup = null;
+  }
+  _jpStructCellMeshes.clear();
+  _jpStructLastCellX = 1e9;
+  _jpStructLastCellZ = 1e9;
+  _jpLandmarksBuiltOriginKey = '';
+}
+
+let _jpStructDemDirty = false;
+function updateJapanStructures(dt) {
+  if (!japanMode || currentDimension !== 'overworld') {
+    if (japanStructuresGroup || japanLandmarkGroup) disposeJapanStructures();
+    return;
+  }
+  if (!japanStructuresGroup) {
+    japanStructuresGroup = new THREE.Group();
+    scene.add(japanStructuresGroup);
+  }
+  rebuildJapanLandmarks();
+
+  if (_jpStructCooldown > 0) { _jpStructCooldown -= dt; return; }
+  const pcx = Math.floor(player.x / JP_STRUCT_CELL_M);
+  const pcz = Math.floor(player.z / JP_STRUCT_CELL_M);
+  const needDemRebuild = _jpStructDemDirty;
+  if (!needDemRebuild && pcx === _jpStructLastCellX && pcz === _jpStructLastCellZ && _jpStructCellMeshes.size > 0) return;
+
+  _jpStructLastCellX = pcx;
+  _jpStructLastCellZ = pcz;
+  _jpStructDemDirty = false;
+  _jpStructCooldown = 0.45;
+
+  const rad = 1; // 周囲 3x3 セル (600m x 600m) を1cm精度建築・樹木で自動構築
+  const keep = new Set();
+  for (let dz = -rad; dz <= rad; dz++) {
+    for (let dx = -rad; dx <= rad; dx++) {
+      const cx = pcx + dx, cz = pcz + dz;
+      const k = `${cx},${cz}`;
+      keep.add(k);
+      jpRequestOsmCell(cx, cz);
+      const existingCell = _jpStructCellMeshes.get(k);
+      if (!existingCell || needDemRebuild || !existingCell.demReady) {
+        jpRebuildSingleStructureCell(cx, cz);
+      }
+    }
+  }
+  for (const [k, obj] of _jpStructCellMeshes.entries()) {
+    if (!keep.has(k)) {
+      if (obj && obj.mesh) {
+        japanStructuresGroup.remove(obj.mesh);
+        obj.mesh.geometry.dispose();
+        obj.mesh.material.dispose();
+      }
+      _jpStructCellMeshes.delete(k);
+    }
   }
 }
 
@@ -28529,6 +29655,7 @@ function warpToJapanLocation(lat, lon, opts = {}) {
   _jpWarpFlyAlt = opts.flyAlt || 0;
   _jpWarpSnapTimer = 3.5;
 
+  disposeJapanStructures();
   clearAllChunksForWorldSwitch();
   if (opts.creative) {
     gameMode = 'creative';
@@ -28566,6 +29693,7 @@ function exitJapanModeToNormal() {
   japanMode = false;
   WORLD_HEIGHT = NORMAL_WORLD_HEIGHT;
   disposeJapanLodMesh();
+  disposeJapanStructures();
   clearAllChunksForWorldSwitch();
   player.x = naturalSpawn.x; player.y = naturalSpawn.y; player.z = naturalSpawn.z;
   player.vx = player.vy = player.vz = 0; player.fallStartY = null;
@@ -28580,8 +29708,10 @@ function exitJapanModeToNormal() {
 function updateJapanModeTick(dt) {
   if (!japanMode || currentDimension !== 'overworld') {
     if (japanLodMesh) disposeJapanLodMesh();
+    if (japanStructuresGroup || japanLandmarkGroup) disposeJapanStructures();
     return;
   }
+  updateJapanStructures(dt);
 
   if (_jpChunkRefreshCooldown > 0) _jpChunkRefreshCooldown -= dt;
   if (_jpChunksNeedRefresh && _jpChunkRefreshCooldown <= 0) {
@@ -28622,9 +29752,17 @@ function updateJapanModeTick(dt) {
 
   if (_jpLodRebuildCooldown > 0) _jpLodRebuildCooldown -= dt;
   const moveFromLod = Math.hypot(player.x - _jpLodCenterX, player.z - _jpLodCenterZ);
-  const lodMoveThresh = Math.max(48, Math.min(350, japanLodKm * 12));
-  if ((_jpLodDirty || moveFromLod > lodMoveThresh || _jpLodBuiltKm !== japanLodKm || _jpLodBuiltStyle !== japanLodStyle) && _jpLodRebuildCooldown <= 0) {
+  const curAglEst = Math.max(0, player.y - SEA_LEVEL);
+  const wantPhotoZ = jpPickInnerPhotoZoom(curAglEst);
+  const lodMoveThresh = (wantPhotoZ >= 18) ? 35 : (wantPhotoZ >= 17 ? 70 : (wantPhotoZ >= 16 ? 140 : 280));
+  if ((_jpLodDirty || moveFromLod > lodMoveThresh || _jpLodBuiltKm !== japanLodKm || _jpLodBuiltStyle !== japanLodStyle || _jpLodBuiltZoom !== wantPhotoZ) && _jpLodRebuildCooldown <= 0) {
+    const wasDirty = _jpLodDirty;
     rebuildJapanLodMesh();
+    if (wasDirty) {
+      // DEMタイル到着時に東京タワー等のランドマーク標高も最新の1cmDEMへ即座に再接地
+      _jpLandmarksBuiltOriginKey = '';
+      rebuildJapanLandmarks();
+    }
     _jpLodRebuildCooldown = 0.45;
   }
 
@@ -28633,14 +29771,17 @@ function updateJapanModeTick(dt) {
     _jpHudTimer = 0;
     const ll = jpWorldXZToLatLon(player.x, player.z);
     const altM = player.y - SEA_LEVEL;
+    const gElevRes = jpGetExactElevationAtLatLon(ll.lat, ll.lon, false);
+    const gElevTxt = (gElevRes && gElevRes.ready && !Number.isNaN(gElevRes.elev))
+      ? `地表 ${Math.max(0, gElevRes.elev).toFixed(2)}m` : '';
     const pEl = document.getElementById('jp-hud-place');
     const eEl = document.getElementById('jp-hud-elev');
     const lEl = document.getElementById('jp-hud-latlon');
     const sEl = document.getElementById('jp-hud-status');
     if (pEl) pEl.textContent = japanPlaceLabel;
-    if (eEl) eEl.textContent = `標高 ${altM.toFixed(1)}m`;
+    if (eEl) eEl.textContent = `高度 ${altM.toFixed(2)}m${gElevTxt ? ' (' + gElevTxt + ')' : ''}`;
     if (lEl) lEl.textContent = `${ll.lat.toFixed(5)}°N, ${ll.lon.toFixed(5)}°E`;
-    if (sEl) sEl.textContent = `${_jpLastPrecisionLabel} | LOD:${japanLodKm > 0 ? japanLodKm + 'km' : 'OFF'} | [J:ワープ]`;
+    if (sEl) sEl.textContent = `1cm精度DEM・建築 / ${japanLodStyle === 'photo' ? '航空写真Z' + _jpActivePhotoZ : 'マイクラ色統一'} | LOD:${japanLodKm > 0 ? japanLodKm + 'km' : 'OFF'} | [J:ワープ]`;
   }
 }
 
